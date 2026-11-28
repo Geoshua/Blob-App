@@ -1,0 +1,96 @@
+{
+  "id": "unsure.en",
+  "version": 1,
+  "start": "q1",
+  "note": "Placeholder wording until a helpline and a child psychologist have reviewed it (SPEC-app.md 3.6).",
+  "nodes": {
+    "q1": {
+      "text": "Is something in a chat bothering you?",
+      "answers": [
+        {
+          "label": "Yes",
+          "icon": "yes",
+          "next": "q2",
+          "set": []
+        },
+        {
+          "label": "No",
+          "icon": "no",
+          "next": "end_ok"
+        },
+        {
+          "label": "I don't know / don't want to say",
+          "icon": "unsure",
+          "next": "end_unsure"
+        }
+      ]
+    },
+    "q2": {
+      "text": "Did someone threaten you?",
+      "answers": [
+        {
+          "label": "Yes",
+          "icon": "yes",
+          "next": "q3",
+          "set": [
+            "threat_made"
+          ]
+        },
+        {
+          "label": "No",
+          "icon": "no",
+          "next": "q3"
+        },
+        {
+          "label": "I don't know / don't want to say",
+          "icon": "unsure",
+          "next": "q3"
+        }
+      ]
+    },
+    "q3": {
+      "text": "Would you like help from an adult you trust?",
+      "answers": [
+        {
+          "label": "Yes",
+          "icon": "yes",
+          "next": "end_help",
+          "set": [
+            "wants_adult"
+          ]
+        },
+        {
+          "label": "No",
+          "icon": "no",
+          "next": "end_help"
+        },
+        {
+          "label": "I don't know / don't want to say",
+          "icon": "unsure",
+          "next": "end_help"
+        }
+      ]
+    },
+    "end_ok": {
+      "outcome": "ALL_OK",
+      "lines": [
+        "Thanks for checking in. You can always find me in the app."
+      ]
+    },
+    "end_unsure": {
+      "outcome": "UNSURE",
+      "lines": [
+        "If a chat ever feels wrong, you can stop answering.",
+        "You can always talk to an adult you trust, or call 116 111 for free."
+      ]
+    },
+    "end_help": {
+      "outcome": "NEEDS_HELP",
+      "lines": [
+        "This is not your fault.",
+        "Do not delete the chat. You may need it later.",
+        "You can block and report this person."
+      ]
+    }
+  }
+}

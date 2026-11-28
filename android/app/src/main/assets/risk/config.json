@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "note": "Risk engine settings (SPEC-app.md 3.3). Weights are per cue name of text-model/cues.json. Placeholder values, tuned only against the public benign persona chats (RiskEngineTest): the highest benign score there is 3.9, so check_in_score is 4.5. A flagged message gives at least a peek; hard combinations give Urgent. Recall on threat chats is not measured here (those chats are in the private repository).",
+  "weights": {
+    "image_ref": 0.4,
+    "share_threat": 1.0,
+    "payment_demand": 0.8,
+    "more_images_demand": 1.0,
+    "deadline": 0.4,
+    "conditional": 0.3,
+    "threat_violence": 0.6,
+    "silence": 0.5,
+    "age_probe": 0.4,
+    "alone_probe": 0.5,
+    "platform_switch": 0.4,
+    "gift_offer": 0.5,
+    "flattery_isolation": 0.4,
+    "meet_push": 0.6,
+    "photo_request": 0.7,
+    "pressure": 0.3
+  },
+  "half_life_hours": 48,
+  "new_contact_days": 14,
+  "new_contact_factor": 1.5,
+  "group_factor": 0.5,
+  "peek_score": 2.0,
+  "check_in_score": 4.5,
+  "hard_combinations": [
+    ["image_ref", "share_threat", "payment_demand"],
+    ["image_ref", "share_threat", "deadline"],
+    ["image_ref", "share_threat", "conditional"]
+  ],
+  "caps": {
+    "per_contact_hours": 24,
+    "per_week": 2,
+    "trust_days": 7
+  }
+}

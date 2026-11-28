@@ -15,12 +15,14 @@ import com.geoshua.childsafety.core.detect.CueSet
 import com.geoshua.childsafety.core.detect.FlagEngine
 import com.geoshua.childsafety.core.detect.FlagLog
 import com.geoshua.childsafety.core.detect.Thresholds
+import com.geoshua.childsafety.intervention.InterventionHub
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
  * Single meeting point of the two capture sources. Both services submit here. Each new message
  * is scored, stored with its verdict, counted, and announced; a flagged one also raises a
- * notification. Everything it holds is in memory.
+ * notification. Every scored message then goes to [InterventionHub], which decides whether to
+ * check in with the child. Everything this hub holds is in memory.
  */
 object CaptureHub {
     private const val TAG = "CaptureHub"
@@ -83,6 +85,7 @@ object CaptureHub {
             store.add(item)
             val flag = flagLog.record(item)
             if (flag != null) notifier?.notifyFlag(flag, flagLog.flaggedCount)
+            InterventionHub.onAssessed(item.event, item.assessment)
             log(item)
         }
         main.post { listeners.forEach { it.onEvents(assessed) } }

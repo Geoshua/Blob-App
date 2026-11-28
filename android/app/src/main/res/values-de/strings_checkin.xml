@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="checkin_peek_line">Hey, hast du kurz Zeit?</string>
+    <string name="checkin_blob_description">Safety Buddy. Zum Öffnen doppelt tippen.</string>
+    <string name="checkin_not_now">Jetzt nicht</string>
+    <string name="checkin_open">Okay</string>
+    <string name="checkin_back">Zurück</string>
+    <string name="checkin_stop">Stopp</string>
+    <string name="checkin_question_number">Frage %1$d</string>
+    <string name="checkin_trust">Dieser Person vertraue ich</string>
+    <string name="checkin_close">Schließen</string>
+    <string name="checkin_show_more">Mehr zeigen</string>
+    <string name="checkin_show_help">Zeig mir, was ich tun kann</string>
+    <string name="checkin_help_first">Das kannst du jetzt als Erstes tun:</string>
+    <string name="checkin_trust_saved">Okay. Ich frage eine Woche lang nicht nach diesem Chat.</string>
+
+    <string name="help_title">Was du jetzt tun kannst</string>
+    <string name="help_adult">Du kannst es einem Erwachsenen erzählen, dem du vertraust. Du musst das nicht allein schaffen.</string>
+    <string name="help_line">Nummer gegen Kummer: kostenlos 116 111 anrufen. Du kannst anonym bleiben.</string>
+    <string name="help_call">116 111 anrufen</string>
+    <string name="help_emergency">Gerade in Gefahr? Ruf 110 an.</string>
+    <string name="help_leave">Verlassen</string>
+    <string name="help_offline_note">Das ist die Anleitung in der App. Die ganze Hilfeseite ist noch nicht online.</string>
+    <string name="help_demo_url">Demo-Build: Die Übergabe würde öffnen\n%1$s</string>
+</resources>

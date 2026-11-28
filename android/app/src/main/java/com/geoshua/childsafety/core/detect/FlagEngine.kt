@@ -15,6 +15,8 @@ data class Assessment(
     val type: ThreatType?,
     /** Cues found in this message itself. */
     val cues: List<String>,
+    /** Cues of this chat's recent received messages, this one included. The risk engine reads them. */
+    val windowCues: Set<String> = emptySet(),
 ) {
     companion object {
         val NOT_SCORED = Assessment(false, 0.0, false, null, emptyList())
@@ -75,7 +77,7 @@ class FlagEngine(
         val type = ThreatType.entries
             .filter { t -> cues.any { it in t.cues } }
             .maxByOrNull { scores[it] - thresholds.byType.getValue(it) }
-            ?: return Assessment(true, 0.0, false, null, cues.toList())
+            ?: return Assessment(true, 0.0, false, null, cues.toList(), scores.cues)
         val confidence = scores[type]
         return Assessment(
             scored = true,
@@ -83,6 +85,7 @@ class FlagEngine(
             flagged = confidence >= thresholds.byType.getValue(type),
             type = type,
             cues = cues.toList(),
+            windowCues = scores.cues,
         )
     }
 

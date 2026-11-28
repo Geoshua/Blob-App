@@ -1,0 +1,117 @@
+{
+  "id": "grooming_signs.de",
+  "version": 1,
+  "start": "q1",
+  "note": "Placeholder wording until a helpline and a child psychologist have reviewed it (SPEC-app.md 3.6).",
+  "nodes": {
+    "q1": {
+      "text": "Fühlst du dich bei jemandem in einem Chat unwohl?",
+      "answers": [
+        {
+          "label": "Ja",
+          "icon": "yes",
+          "next": "q2",
+          "set": []
+        },
+        {
+          "label": "Nein",
+          "icon": "no",
+          "next": "end_ok"
+        },
+        {
+          "label": "Weiß nicht / sag ich nicht",
+          "icon": "unsure",
+          "next": "end_unsure"
+        }
+      ]
+    },
+    "q2": {
+      "text": "Kennst du die Person auch außerhalb vom Internet?",
+      "answers": [
+        {
+          "label": "Ja",
+          "icon": "yes",
+          "next": "q3",
+          "set": [
+            "knows_person_offline"
+          ]
+        },
+        {
+          "label": "Nein",
+          "icon": "no",
+          "next": "q3"
+        },
+        {
+          "label": "Weiß nicht / sag ich nicht",
+          "icon": "unsure",
+          "next": "q3"
+        }
+      ]
+    },
+    "q3": {
+      "text": "Hat die Person gesagt, dass du etwas geheim halten sollst?",
+      "answers": [
+        {
+          "label": "Ja",
+          "icon": "yes",
+          "next": "q4",
+          "set": []
+        },
+        {
+          "label": "Nein",
+          "icon": "no",
+          "next": "q4"
+        },
+        {
+          "label": "Weiß nicht / sag ich nicht",
+          "icon": "unsure",
+          "next": "q4"
+        }
+      ]
+    },
+    "q4": {
+      "text": "Möchtest du Hilfe von einem Erwachsenen, dem du vertraust?",
+      "answers": [
+        {
+          "label": "Ja",
+          "icon": "yes",
+          "next": "end_help",
+          "set": [
+            "wants_adult"
+          ]
+        },
+        {
+          "label": "Nein",
+          "icon": "no",
+          "next": "end_help"
+        },
+        {
+          "label": "Weiß nicht / sag ich nicht",
+          "icon": "unsure",
+          "next": "end_help"
+        }
+      ]
+    },
+    "end_ok": {
+      "outcome": "ALL_OK",
+      "lines": [
+        "Danke, dass du kurz geschaut hast. Du findest mich jederzeit in der App."
+      ]
+    },
+    "end_unsure": {
+      "outcome": "UNSURE",
+      "lines": [
+        "Wenn sich ein Chat komisch anfühlt, darfst du einfach aufhören zu antworten.",
+        "Du kannst immer mit einem Erwachsenen reden, dem du vertraust, oder kostenlos 116 111 anrufen."
+      ]
+    },
+    "end_help": {
+      "outcome": "NEEDS_HELP",
+      "lines": [
+        "Du machst nichts falsch.",
+        "Geheimnisse, die sich schlecht anfühlen, darfst du weitererzählen.",
+        "Du kannst aufhören zu antworten und die Person blockieren."
+      ]
+    }
+  }
+}

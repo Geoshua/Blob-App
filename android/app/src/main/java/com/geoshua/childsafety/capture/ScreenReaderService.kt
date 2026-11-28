@@ -1,22 +1,31 @@
 package com.geoshua.childsafety.capture
 
 import android.accessibilityservice.AccessibilityService
+import android.app.KeyguardManager
 import android.graphics.Rect
+import android.os.PowerManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import com.geoshua.childsafety.BuildConfig
 import com.geoshua.childsafety.core.AppId
 import com.geoshua.childsafety.core.Box
 import com.geoshua.childsafety.core.ScreenExtractor
 import com.geoshua.childsafety.core.ScreenTracker
 import com.geoshua.childsafety.core.UiNode
+import com.geoshua.childsafety.core.intervene.Env
+import com.geoshua.childsafety.intervention.CheckInOverlay
+import com.geoshua.childsafety.intervention.InterventionHub
 
 /**
  * Capture source 2: the text on screen while an allowlisted chat app is open. This is the
  * only route to messages the child sends, and to chats whose notifications carry no text.
+ *
+ * Also the host of the check-in overlay (SPEC-app.md D2): it draws the blob over any app and
+ * tells the intervention controller whether the keyboard is open or the screen is locked.
  */
 class ScreenReaderService : AccessibilityService() {
 
@@ -24,11 +33,14 @@ class ScreenReaderService : AccessibilityService() {
     private val extractor = ScreenExtractor()
     private lateinit var tracker: ScreenTracker
     private val readScreen = Runnable { readActiveWindow() }
+    private var overlay: CheckInOverlay? = null
 
     override fun onServiceConnected() {
         CaptureHub.init(this)
         tracker = ScreenTracker(CaptureHub.keyer, includeDebugTitle = BuildConfig.SHOW_CONTENT)
         connected = true
+        InterventionHub.init(this)
+        overlay = CheckInOverlay(this).also { InterventionHub.attach(it, ::environment) }
         Log.i(TAG, "connected")
     }
 
@@ -100,11 +112,26 @@ class ScreenReaderService : AccessibilityService() {
         sb.chunked(3000).forEach { Log.d(DUMP_TAG, it) }
     }
 
+    /** Keyboard open: do not interrupt typing. Locked or screen off: never show. */
+    private fun environment(): Env {
+        val keyboard = try {
+            windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        } catch (e: RuntimeException) {
+            false
+        }
+        val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        val off = !getSystemService(PowerManager::class.java).isInteractive
+        // Screen sharing and casting are not detected yet (SPEC-app.md 3.4 asks for it).
+        return Env(keyboardOpen = keyboard, blocked = locked || off)
+    }
+
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
         connected = false
         handler.removeCallbacks(readScreen)
+        overlay?.let(InterventionHub::detach)
+        overlay = null
         super.onDestroy()
     }
 

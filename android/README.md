@@ -1,8 +1,10 @@
 # Android app
 
-Milestones 1 and 2: capture and flagging. The app reads messages of chat apps from two sources,
+Capture, flagging and the check-in. The app reads messages of chat apps from two sources,
 scores every received message, and shows message, confidence and verdict on a debug screen.
-A flagged message raises a notification. No overlay yet (see `../SPEC-app.md`, build order).
+A flagged message raises a notification. The risk engine then decides whether to check in with
+the child: a blob appears over the chat, asks a few tap questions and, if needed, hands off to
+the help page (`../SPEC-app.md`, 3.3 to 3.7).
 
 ## What it does
 
@@ -40,12 +42,43 @@ notification: type, confidence, sender and cues in the demo build, a neutral lin
 After changing `cues.json` or `rules.py`, run `python3 ../text-model/export_parity.py`;
 `RuleParityTest` then checks the Kotlin port against the Python scores.
 
+## Check-in
+
+What happens after a message is scored:
+
+1. **Risk engine** (`core/risk/`): keeps a score per contact (cue weights, half-life 48 h, ×1.5 for
+   contacts first seen in the last 14 days, ×0.5 in groups). Settings are in `assets/risk/config.json`.
+   - A picture reference with a share threat and payment, a deadline or "or else" in the same chat
+     gives **Urgent** (sextortion).
+   - Score ≥ 4.5 gives **CheckIn**. A flagged message, or score ≥ 2.0, gives **Peek**.
+   - Caps (pilot only): one check-in per contact per day, two per week, none for 7 days for a
+     contact the child trusts. Urgent ignores them. Rows are stored content-free in
+     `noBackupFilesDir/risk.json`.
+2. **Controller** (`core/intervene/`): waits until the keyboard has been closed for 3 s (20 s at most;
+   Urgent 3 s), never on the lock screen. "Not now", a swipe or "Stop" snooze that contact for 24 h;
+   Urgent comes back once after 10 minutes.
+3. **Overlay** (`intervention/CheckInOverlay`): drawn by the accessibility service, so chat screen
+   reading must be on. Peek: the blob alone. CheckIn and Urgent: the blob says "Hey, got a second?".
+   Tapping opens the questionnaire card.
+4. **Questionnaire** (`core/questionnaire/`, `assets/questionnaire/<scenario>.<lang>.json`): at most 4
+   tap questions. Ends in all OK (with "this is someone I trust"), unsure (a tip) or needs help
+   (three first actions on the card). The wording is a placeholder until it has been reviewed.
+5. **Hand-off** (`core/handoff/`, `intervention/HandOff`): builds the fragment URL of SPEC-app 3.7
+   from enum values only. `HELP_BASE_URL` is empty until the help site is hosted, so the hand-off
+   opens the bundled guide (`ui/HelpActivity`) instead. The demo build shows the URL it would open.
+
+To see it without a threatening chat: "Try a check-in" on the main screen, then pick a scenario.
+The blob appears a few seconds later.
+
+`questionnaire/*.json` were generated once from one script so both languages share one shape;
+`QuestionnaireTest` checks that they still do. Edit the JSON files directly.
+
 ## Flavours
 
 | Flavour | Package | Message text |
 |---|---|---|
-| `demo` | `com.geoshua.childsafety.demo` | shown, logged to logcat, exportable through the share sheet |
-| `pilot` | `com.geoshua.childsafety` | never shown, logged or exported |
+| `demo` | `com.geoshua.childsafety.demo` | shown, logged to logcat, exportable through the share sheet; check-in caps off |
+| `pilot` | `com.geoshua.childsafety` | never shown, logged or exported; check-in caps on |
 
 ## Build
 
@@ -80,5 +113,16 @@ exposes its messages at all and to add exact view ids to `AppHints` in `core/Scr
 
 - `core/`: plain Kotlin, no Android imports, covered by unit tests in `src/test`.
 - `core/detect/`: cue matching, rule scores, verdict per message, counters.
+- `core/risk/`, `core/intervene/`, `core/questionnaire/`, `core/handoff/`: the check-in, plain Kotlin.
 - `capture/`: the two Android services, the hub and the flag notification.
-- `ui/`: status and debug screen.
+- `intervention/`: overlay, blob, hand-off, and the hub that connects them.
+- `ui/`: status and debug screen, bundled help guide.
+
+## Not built yet (SPEC-app.md)
+
+- Setup flow and settings: age band and region are never in the payload yet.
+- Screen sharing and casting are not detected; the blob is only held back on the lock screen.
+- Compose and Room: the overlay uses plain Views and the risk rows a JSON file, to keep the build
+  small. Same behaviour; swap later if wanted.
+- Chrome Custom Tab: the hand-off opens the default browser (once a host is set).
+- Check-in log (time, scenario, outcome), image sampler, text model.

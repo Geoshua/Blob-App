@@ -1,0 +1,121 @@
+{
+  "id": "sextortion.de",
+  "version": 1,
+  "start": "q1",
+  "note": "Placeholder wording until a helpline and a child psychologist have reviewed it (SPEC-app.md 3.6).",
+  "nodes": {
+    "q1": {
+      "text": "Macht dir gerade jemand in einem Chat Druck oder Angst?",
+      "answers": [
+        {
+          "label": "Ja",
+          "icon": "yes",
+          "next": "q2",
+          "set": [
+            "threat_made"
+          ]
+        },
+        {
+          "label": "Nein",
+          "icon": "no",
+          "next": "end_ok"
+        },
+        {
+          "label": "Weiß nicht / sag ich nicht",
+          "icon": "unsure",
+          "next": "end_unsure"
+        }
+      ]
+    },
+    "q2": {
+      "text": "Will die Person Geld oder etwas anderes von dir?",
+      "answers": [
+        {
+          "label": "Ja",
+          "icon": "yes",
+          "next": "q3",
+          "set": [
+            "payment_demanded"
+          ]
+        },
+        {
+          "label": "Nein",
+          "icon": "no",
+          "next": "q3"
+        },
+        {
+          "label": "Weiß nicht / sag ich nicht",
+          "icon": "unsure",
+          "next": "q3"
+        }
+      ]
+    },
+    "q3": {
+      "text": "Hast du der Person ein Bild von dir geschickt?",
+      "answers": [
+        {
+          "label": "Ja",
+          "icon": "yes",
+          "next": "q4",
+          "set": [
+            "image_sent"
+          ]
+        },
+        {
+          "label": "Nein",
+          "icon": "no",
+          "next": "q4"
+        },
+        {
+          "label": "Weiß nicht / sag ich nicht",
+          "icon": "unsure",
+          "next": "q4"
+        }
+      ]
+    },
+    "q4": {
+      "text": "Möchtest du Hilfe von einem Erwachsenen, dem du vertraust?",
+      "answers": [
+        {
+          "label": "Ja",
+          "icon": "yes",
+          "next": "end_help",
+          "set": [
+            "wants_adult"
+          ]
+        },
+        {
+          "label": "Nein",
+          "icon": "no",
+          "next": "end_help"
+        },
+        {
+          "label": "Weiß nicht / sag ich nicht",
+          "icon": "unsure",
+          "next": "end_help"
+        }
+      ]
+    },
+    "end_ok": {
+      "outcome": "ALL_OK",
+      "lines": [
+        "Danke, dass du kurz geschaut hast. Du findest mich jederzeit in der App."
+      ]
+    },
+    "end_unsure": {
+      "outcome": "UNSURE",
+      "lines": [
+        "Wenn sich ein Chat komisch anfühlt, darfst du einfach aufhören zu antworten.",
+        "Du kannst immer mit einem Erwachsenen reden, dem du vertraust, oder kostenlos 116 111 anrufen."
+      ]
+    },
+    "end_help": {
+      "outcome": "NEEDS_HELP",
+      "lines": [
+        "Das ist nicht deine Schuld.",
+        "Zahl nichts und schick nichts mehr.",
+        "Lösch den Chat nicht. Du brauchst ihn vielleicht noch."
+      ]
+    }
+  }
+}

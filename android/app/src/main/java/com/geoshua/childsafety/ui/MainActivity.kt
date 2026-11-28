@@ -27,6 +27,8 @@ import com.geoshua.childsafety.capture.NotificationReaderService
 import com.geoshua.childsafety.capture.ScreenReaderService
 import com.geoshua.childsafety.core.detect.AssessedEvent
 import com.geoshua.childsafety.core.detect.ThreatType
+import com.geoshua.childsafety.core.risk.Scenario
+import com.geoshua.childsafety.intervention.InterventionHub
 import kotlin.math.roundToInt
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -44,6 +46,7 @@ class MainActivity : Activity(), CaptureHub.Listener {
     private lateinit var alertStatus: TextView
     private lateinit var count: TextView
     private lateinit var counters: TextView
+    private lateinit var decision: TextView
     private var flaggedOnly = false
     private lateinit var adapter: ArrayAdapter<String>
     private val clock = SimpleDateFormat("HH:mm:ss", Locale.ROOT)
@@ -74,6 +77,9 @@ class MainActivity : Activity(), CaptureHub.Listener {
 
         alertStatus = TextView(this).also(column::addView)
 
+        // Setup step 6 / stage demo: the child sees the blob once before it matters.
+        column.addView(button(R.string.action_try_checkin) { tryCheckIn() })
+
         if (BuildConfig.SHOW_CONTENT) {
             column.addView(CheckBox(this).apply {
                 setText(R.string.toggle_dump_trees)
@@ -99,6 +105,7 @@ class MainActivity : Activity(), CaptureHub.Listener {
             }
         })
         counters = TextView(this).also(column::addView)
+        decision = TextView(this).also(column::addView)
         count = TextView(this).also(column::addView)
         adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, ArrayList<String>())
         column.addView(
@@ -169,6 +176,9 @@ class MainActivity : Activity(), CaptureHub.Listener {
             byType[ThreatType.GROOMING] ?: 0,
         )
         count.text = getString(R.string.captured_count, events.size)
+        val last = InterventionHub.lastDecision
+        decision.visibility = if (BuildConfig.SHOW_CONTENT && last != null) View.VISIBLE else View.GONE
+        decision.text = getString(R.string.last_decision, last ?: "")
         val shown = if (flaggedOnly) events.filter { it.assessment.flagged } else events
         adapter.clear()
         adapter.addAll(shown.asReversed().map(::line))
@@ -195,6 +205,21 @@ class MainActivity : Activity(), CaptureHub.Listener {
             a.flagged -> getString(R.string.verdict_flagged, type.key, percent, cues)
             else -> getString(R.string.verdict_cue, percent, type.key, cues)
         }
+    }
+
+    private fun tryCheckIn() {
+        if (!InterventionHub.overlayAvailable) {
+            Toast.makeText(this, R.string.checkin_needs_screen_reading, Toast.LENGTH_LONG).show()
+            return
+        }
+        val scenarios = Scenario.entries.filter { it != Scenario.SCAM }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.try_checkin_title)
+            .setItems(scenarios.map { it.key }.toTypedArray()) { _, i ->
+                InterventionHub.tryCheckIn(scenarios[i])
+                Toast.makeText(this, R.string.checkin_coming, Toast.LENGTH_SHORT).show()
+            }
+            .show()
     }
 
     private fun showSenders() {

@@ -27,6 +27,17 @@ class CueSet(private val cues: Map<String, List<Pattern>>) {
             Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE or Pattern.UNICODE_CHARACTER_CLASS
         private val whitespace = Regex("\\s+")
 
+        /**
+         * Android's regex engine (ICU) rejects UNICODE_CHARACTER_CLASS on some versions (seen on
+         * API 36) but already treats \w, \b and \d as Unicode, so the flag is not needed there.
+         * The JVM (unit tests) needs it for parity with Python.
+         */
+        private fun compile(regex: String): Pattern = try {
+            Pattern.compile(regex, FLAGS)
+        } catch (e: IllegalArgumentException) {
+            Pattern.compile(regex, Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE)
+        }
+
         fun fromJson(json: String): CueSet {
             val specs = JSONObject(json).getJSONObject("cues")
             val out = LinkedHashMap<String, List<Pattern>>()
@@ -35,7 +46,7 @@ class CueSet(private val cues: Map<String, List<Pattern>>) {
                 val patterns = ArrayList<Pattern>()
                 for (lang in listOf("en", "de")) {
                     val list = spec.getJSONArray(lang)
-                    for (i in 0 until list.length()) patterns.add(Pattern.compile(list.getString(i), FLAGS))
+                    for (i in 0 until list.length()) patterns.add(compile(list.getString(i)))
                 }
                 out[name] = patterns
             }

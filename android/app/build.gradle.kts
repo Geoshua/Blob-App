@@ -17,6 +17,12 @@ android {
 
     buildFeatures { buildConfig = true }
 
+    defaultConfig {
+        // Help platform base URL for the hand-off (SPEC-app.md 3.7). Empty until the site is hosted:
+        // the hand-off then opens the bundled offline guide.
+        buildConfigField("String", "HELP_BASE_URL", "\"\"")
+    }
+
     // demo: shows and exports captured text, for development and the stage.
     // pilot: never shows, logs or exports message content (SPEC-app.md, section 5).
     flavorDimensions += "mode"
@@ -26,10 +32,13 @@ android {
             applicationIdSuffix = ".demo"
             versionNameSuffix = "-demo"
             buildConfigField("boolean", "SHOW_CONTENT", "true")
+            // Demo: check-in caps off (SPEC-app.md 5), so the blob can be shown again and again.
+            buildConfigField("boolean", "RISK_CAPS", "false")
         }
         create("pilot") {
             dimension = "mode"
             buildConfigField("boolean", "SHOW_CONTENT", "false")
+            buildConfigField("boolean", "RISK_CAPS", "true")
         }
     }
 
@@ -43,7 +52,11 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 
-    lint { abortOnError = true }
+    lint {
+        abortOnError = true
+        // The child-facing check-in strings exist in English and German; the debug screen is English only.
+        disable += "MissingTranslation"
+    }
 
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/detectorAssets"))
 }

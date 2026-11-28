@@ -26,6 +26,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Bundled guide opened by the hand-off; not kept in recents. -->
+        <activity
+            android:name=".ui.HelpActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity="" />
+
         <service
             android:name=".capture.NotificationReaderService"
             android:exported="true"
