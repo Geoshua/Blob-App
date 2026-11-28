@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Safety Buddy</string>
+    <string name="notification_service_label">Safety Buddy: incoming messages</string>
+    <string name="accessibility_service_label">Safety Buddy: chat screens</string>
+    <string name="accessibility_service_summary">Reads chat messages on this phone to spot threats and pressure.</string>
+    <string name="accessibility_service_description">Safety Buddy reads the text of messages shown in your chat apps (WhatsApp, Instagram, Snapchat, Discord, Telegram, TikTok, Messages). It checks them on this phone only. It does not store them and does not send them anywhere.</string>
+
+    <string name="status_notifications_on">Notification access: ON</string>
+    <string name="status_notifications_off">Notification access: OFF</string>
+    <string name="status_screen_on">Chat screen reading: ON</string>
+    <string name="status_screen_off">Chat screen reading: OFF</string>
+    <string name="action_open_notification_settings">Open notification access</string>
+    <string name="action_open_accessibility_settings">Open accessibility settings</string>
+    <string name="action_open_app_info">App info (allow restricted settings)</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_share">Export</string>
+    <string name="toggle_dump_trees">Log screen layout of chat apps (logcat)</string>
+    <string name="captured_count">Captured messages: %1$d</string>
+    <string name="share_title">Export captured messages</string>
+    <string name="nothing_to_share">Nothing captured yet</string>
+    <string name="content_hidden">[%1$d characters, hidden in this build]</string>
+</resources>

@@ -12,6 +12,7 @@ attempts. Prototype.
 | `DOCS-detection-summary.md` | Status and measured results of both detectors |
 | `research/` | Research reports and dataset catalogues |
 | `image-model/` | Nudity detector: ONNX model, thresholds, calibration |
+| `android/` | Android app: message capture (notifications, chat screens); see `android/README.md` |
 | `text-model/` | Text detector: cue lists, classifier, evaluation, phrases for the child |
 
 Start with `DOCS-detection-summary.md`; run commands are in `text-model/README.md`.

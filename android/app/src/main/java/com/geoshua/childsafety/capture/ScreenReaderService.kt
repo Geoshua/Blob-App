@@ -1,0 +1,122 @@
+package com.geoshua.childsafety.capture
+
+import android.accessibilityservice.AccessibilityService
+import android.graphics.Rect
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import com.geoshua.childsafety.BuildConfig
+import com.geoshua.childsafety.core.AppId
+import com.geoshua.childsafety.core.Box
+import com.geoshua.childsafety.core.ScreenExtractor
+import com.geoshua.childsafety.core.ScreenTracker
+import com.geoshua.childsafety.core.UiNode
+
+/**
+ * Capture source 2: the text on screen while an allowlisted chat app is open. This is the
+ * only route to messages the child sends, and to chats whose notifications carry no text.
+ */
+class ScreenReaderService : AccessibilityService() {
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val extractor = ScreenExtractor()
+    private lateinit var tracker: ScreenTracker
+    private val readScreen = Runnable { readActiveWindow() }
+
+    override fun onServiceConnected() {
+        CaptureHub.init()
+        tracker = ScreenTracker(CaptureHub.keyer, includeDebugTitle = BuildConfig.SHOW_CONTENT)
+        connected = true
+        Log.i(TAG, "connected")
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (AppId.fromPackage(event?.packageName?.toString()) == null) return
+        // Chat screens fire bursts of changes; read once things have settled.
+        handler.removeCallbacks(readScreen)
+        handler.postDelayed(readScreen, DEBOUNCE_MS)
+    }
+
+    private fun readActiveWindow() {
+        if (!::tracker.isInitialized) return
+        val root = try {
+            rootInActiveWindow
+        } catch (e: RuntimeException) {
+            null
+        } ?: return
+        val app = AppId.fromPackage(root.packageName?.toString()) ?: return
+        try {
+            val budget = intArrayOf(MAX_NODES)
+            val snapshot = snapshot(root, 0, budget) ?: return
+            val metrics = resources.displayMetrics
+            if (BuildConfig.SHOW_CONTENT && CaptureHub.dumpTrees) dump(app, snapshot)
+            val screen = extractor.extract(app, snapshot, metrics.widthPixels, metrics.heightPixels)
+                ?: return
+            CaptureHub.submit(tracker.newEvents(app, screen, System.currentTimeMillis()))
+        } catch (e: RuntimeException) {
+            // Nodes can go stale while we walk them; the next change triggers another read.
+            Log.w(TAG, "screen read failed: ${e.javaClass.simpleName}")
+        }
+    }
+
+    private fun snapshot(node: AccessibilityNodeInfo, depth: Int, budget: IntArray): UiNode? {
+        if (depth > MAX_DEPTH || budget[0] <= 0) return null
+        budget[0]--
+        val rect = Rect().also(node::getBoundsInScreen)
+        val children = ArrayList<UiNode>(node.childCount)
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            if (child.isVisibleToUser) snapshot(child, depth + 1, budget)?.let(children::add)
+        }
+        return UiNode(
+            text = node.text?.toString(),
+            viewId = node.viewIdResourceName,
+            className = node.className?.toString(),
+            bounds = Box(rect.left, rect.top, rect.right, rect.bottom),
+            editable = node.isEditable,
+            children = children,
+        )
+    }
+
+    private fun dump(app: AppId, root: UiNode) {
+        val sb = StringBuilder("tree of $app\n")
+        fun walk(n: UiNode, depth: Int) {
+            if (n.text != null || n.viewId != null || n.editable) {
+                sb.append("  ".repeat(depth.coerceAtMost(20)))
+                    .append(n.className?.substringAfterLast('.')).append(' ')
+                    .append(n.viewId?.substringAfterLast(":id/") ?: "-").append(' ')
+                    .append(n.bounds.left).append(',').append(n.bounds.top).append('-')
+                    .append(n.bounds.right).append(',').append(n.bounds.bottom)
+                if (n.editable) sb.append(" [input]")
+                n.text?.let { sb.append(" \"").append(it.take(80)).append('"') }
+                sb.append('\n')
+            }
+            n.children.forEach { walk(it, depth + 1) }
+        }
+        walk(root, 0)
+        // logcat cuts long lines; write in chunks.
+        sb.chunked(3000).forEach { Log.d(DUMP_TAG, it) }
+    }
+
+    override fun onInterrupt() = Unit
+
+    override fun onDestroy() {
+        connected = false
+        handler.removeCallbacks(readScreen)
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val TAG = "ScreenReader"
+        private const val DUMP_TAG = "ScreenTree"
+        private const val DEBOUNCE_MS = 400L
+        private const val MAX_NODES = 2500
+        private const val MAX_DEPTH = 60
+
+        @Volatile
+        var connected: Boolean = false
+            private set
+    }
+}

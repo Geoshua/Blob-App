@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- packageNames must match AppId.kt; AllowlistSyncTest fails the build if they drift. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/accessibility_service_description"
+    android:isAccessibilityTool="false"
+    android:notificationTimeout="300"
+    android:packageNames="com.whatsapp,com.instagram.android,com.snapchat.android,com.discord,org.telegram.messenger,com.zhiliaoapp.musically,com.ss.android.ugc.trill,com.google.android.apps.messaging"
+    android:summary="@string/accessibility_service_summary" />
