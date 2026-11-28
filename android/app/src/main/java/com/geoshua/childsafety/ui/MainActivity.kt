@@ -23,8 +23,10 @@ import android.widget.Toast
 import com.geoshua.childsafety.BuildConfig
 import com.geoshua.childsafety.R
 import com.geoshua.childsafety.capture.CaptureHub
+import com.geoshua.childsafety.capture.Diagnostics
 import com.geoshua.childsafety.capture.NotificationReaderService
 import com.geoshua.childsafety.capture.ScreenReaderService
+import com.geoshua.childsafety.core.Direction
 import com.geoshua.childsafety.core.detect.AssessedEvent
 import com.geoshua.childsafety.core.detect.ThreatType
 import kotlin.math.roundToInt
@@ -90,6 +92,7 @@ class MainActivity : Activity(), CaptureHub.Listener {
         if (BuildConfig.SHOW_CONTENT) actions.addView(button(R.string.action_share) { export() })
         actions.addView(button(R.string.action_senders) { showSenders() })
         column.addView(actions)
+        if (Diagnostics.enabled) column.addView(button(R.string.action_diagnostics) { shareDiagnostics() })
 
         column.addView(CheckBox(this).apply {
             setText(R.string.toggle_flagged_only)
@@ -159,7 +162,8 @@ class MainActivity : Activity(), CaptureHub.Listener {
         val events = CaptureHub.store.snapshot()
         val log = CaptureHub.flagLog
         val byType = log.byType()
-        counters.text = if (!CaptureHub.detectorReady) getString(R.string.detector_missing)
+        val problem = CaptureHub.detectorProblem
+        counters.text = if (!CaptureHub.detectorReady) getString(R.string.detector_missing, problem ?: "")
         else getString(
             R.string.counters,
             log.scoredCount,
@@ -167,7 +171,7 @@ class MainActivity : Activity(), CaptureHub.Listener {
             byType[ThreatType.SEXTORTION] ?: 0,
             byType[ThreatType.BLACKMAIL] ?: 0,
             byType[ThreatType.GROOMING] ?: 0,
-        )
+        ) + (problem?.let { "\n$it" } ?: "")
         count.text = getString(R.string.captured_count, events.size)
         val shown = if (flaggedOnly) events.filter { it.assessment.flagged } else events
         adapter.clear()
@@ -190,11 +194,34 @@ class MainActivity : Activity(), CaptureHub.Listener {
         val cues = a.cues.joinToString(", ")
         val type = a.type
         return when {
+            !a.scored && item.event.direction != Direction.OUTGOING -> getString(R.string.verdict_no_detector)
             !a.scored -> getString(R.string.verdict_not_scored)
             type == null -> getString(R.string.verdict_clean)
             a.flagged -> getString(R.string.verdict_flagged, type.key, percent, cues)
             else -> getString(R.string.verdict_cue, percent, type.key, cues)
         }
+    }
+
+    /**
+     * Demo builds only: what each source saw and why it kept or dropped it, plus the latest
+     * screen layout of one app. The layout contains the text that was on that screen.
+     */
+    private fun shareDiagnostics() {
+        val apps = Diagnostics.appsWithScreens()
+        fun send(report: String) = startActivity(
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report),
+                getString(R.string.action_diagnostics),
+            )
+        )
+        if (apps.size <= 1) {
+            send(Diagnostics.report())
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.diagnostics_pick_app)
+            .setItems(apps.map { it.name }.toTypedArray()) { _, which -> send(Diagnostics.report(apps[which])) }
+            .show()
     }
 
     private fun showSenders() {

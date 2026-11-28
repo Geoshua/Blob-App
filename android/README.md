@@ -69,6 +69,12 @@ APK: `app/build/outputs/apk/demo/debug/app-demo-debug.apk`
 
 ## Checking a chat app
 
+Without adb (demo build): open the chat app, send and receive a message, return to Safety Buddy
+and tap "Share diagnostics". The report lists every notification and screen read of the chat
+apps with the reason it was kept or dropped, and the latest screen layout of one app.
+
+With adb:
+
 Tick "Log screen layout of chat apps", open a chat, then:
 
     adb logcat -s ScreenTree CaptureHub ScreenReader NotificationReader

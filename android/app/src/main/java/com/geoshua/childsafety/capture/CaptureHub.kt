@@ -49,6 +49,11 @@ object CaptureHub {
     /** False if the cue lists could not be loaded; messages are then captured but not scored. */
     val detectorReady: Boolean get() = engine != null
 
+    /** Why the detector is off, or which patterns were left out. Null when all is well. */
+    @Volatile
+    var detectorProblem: String? = null
+        private set
+
     /** Demo builds only: log the node tree of chat screens, to write app adapters from. */
     @Volatile
     var dumpTrees: Boolean = false
@@ -60,12 +65,16 @@ object CaptureHub {
         if (notifier == null) notifier = FlagNotifier(app)
         if (engine == null) {
             engine = try {
-                FlagEngine(
-                    CueSet.fromJson(readAsset(app, "detector/cues.json")),
-                    Thresholds.fromJson(readAsset(app, "detector/thresholds.json")),
-                )
+                val cues = CueSet.fromJson(readAsset(app, "detector/cues.json"))
+                if (cues.rejected.isNotEmpty()) {
+                    detectorProblem = "${cues.rejected.size} cue patterns left out: " +
+                        cues.rejected.take(3).joinToString("; ")
+                    Log.e(TAG, "cue patterns rejected: ${cues.rejected}")
+                }
+                FlagEngine(cues, Thresholds.fromJson(readAsset(app, "detector/thresholds.json")))
             } catch (e: Exception) {
                 Log.e(TAG, "detector could not be loaded; messages will not be scored", e)
+                detectorProblem = "${e.javaClass.simpleName}: ${e.message?.take(200)}"
                 null
             }
         }
@@ -74,9 +83,10 @@ object CaptureHub {
     private fun readAsset(context: Context, path: String): String =
         context.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() }
 
-    fun submit(events: List<MessageEvent>) {
+    /** Returns how many of [events] were new. */
+    fun submit(events: List<MessageEvent>): Int {
         val fresh = events.filter(deduper::isNew)
-        if (fresh.isEmpty()) return
+        if (fresh.isEmpty()) return 0
         val detector = engine
         val assessed = fresh.map { AssessedEvent(it, detector?.assess(it) ?: Assessment.NOT_SCORED) }
         for (item in assessed) {
@@ -86,6 +96,7 @@ object CaptureHub {
             log(item)
         }
         main.post { listeners.forEach { it.onEvents(assessed) } }
+        return fresh.size
     }
 
     private fun log(item: AssessedEvent) {

@@ -10,6 +10,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import com.geoshua.childsafety.BuildConfig
 import com.geoshua.childsafety.core.AppId
 import com.geoshua.childsafety.core.Box
+import com.geoshua.childsafety.core.ChatScreen
 import com.geoshua.childsafety.core.ScreenExtractor
 import com.geoshua.childsafety.core.ScreenTracker
 import com.geoshua.childsafety.core.UiNode
@@ -51,10 +52,16 @@ class ScreenReaderService : AccessibilityService() {
             val budget = intArrayOf(MAX_NODES)
             val snapshot = snapshot(root, 0, budget) ?: return
             val metrics = resources.displayMetrics
-            if (BuildConfig.SHOW_CONTENT && CaptureHub.dumpTrees) dump(app, snapshot)
+            if (Diagnostics.enabled) {
+                val dump = dump(app, snapshot)
+                Diagnostics.tree(app, dump)
+                // logcat cuts long lines; write in chunks.
+                if (CaptureHub.dumpTrees) dump.chunked(3000).forEach { Log.d(DUMP_TAG, it) }
+            }
             val screen = extractor.extract(app, snapshot, metrics.widthPixels, metrics.heightPixels)
-                ?: return
-            CaptureHub.submit(tracker.newEvents(app, screen, System.currentTimeMillis()))
+            val fresh = if (screen == null) 0
+            else CaptureHub.submit(tracker.newEvents(app, screen, System.currentTimeMillis()))
+            if (Diagnostics.enabled) Diagnostics.note(describe(app, snapshot, screen, fresh))
         } catch (e: RuntimeException) {
             // Nodes can go stale while we walk them; the next change triggers another read.
             Log.w(TAG, "screen read failed: ${e.javaClass.simpleName}")
@@ -76,14 +83,30 @@ class ScreenReaderService : AccessibilityService() {
             className = node.className?.toString(),
             bounds = Box(rect.left, rect.top, rect.right, rect.bottom),
             editable = node.isEditable,
+            description = node.contentDescription?.toString(),
             children = children,
         )
     }
 
-    private fun dump(app: AppId, root: UiNode) {
+    /** What the screen offered and what the extractor made of it. No message text. */
+    private fun describe(app: AppId, root: UiNode, screen: ChatScreen?, fresh: Int): String {
+        val nodes = root.flatten()
+        val inputs = nodes.count { it.editable }
+        val withText = nodes.count { !it.text.isNullOrBlank() }
+        val descriptionOnly = nodes.count { it.text.isNullOrBlank() && !it.description.isNullOrBlank() }
+        val result = when {
+            screen != null -> "chat screen, ${screen.bubbles.size} messages, $fresh new"
+            inputs == 0 -> "skipped: no message input field found"
+            else -> "skipped: no title found"
+        }
+        return "screen $app -> $result [nodes=${nodes.size} inputs=$inputs " +
+            "textNodes=$withText descriptionOnlyNodes=$descriptionOnly]"
+    }
+
+    private fun dump(app: AppId, root: UiNode): String {
         val sb = StringBuilder("tree of $app\n")
         fun walk(n: UiNode, depth: Int) {
-            if (n.text != null || n.viewId != null || n.editable) {
+            if (n.text != null || n.viewId != null || n.editable || n.description != null) {
                 sb.append("  ".repeat(depth.coerceAtMost(20)))
                     .append(n.className?.substringAfterLast('.')).append(' ')
                     .append(n.viewId?.substringAfterLast(":id/") ?: "-").append(' ')
@@ -91,13 +114,13 @@ class ScreenReaderService : AccessibilityService() {
                     .append(n.bounds.right).append(',').append(n.bounds.bottom)
                 if (n.editable) sb.append(" [input]")
                 n.text?.let { sb.append(" \"").append(it.take(80)).append('"') }
+                n.description?.let { sb.append(" desc=\"").append(it.take(80)).append('"') }
                 sb.append('\n')
             }
             n.children.forEach { walk(it, depth + 1) }
         }
         walk(root, 0)
-        // logcat cuts long lines; write in chunks.
-        sb.chunked(3000).forEach { Log.d(DUMP_TAG, it) }
+        return sb.toString()
     }
 
     override fun onInterrupt() = Unit

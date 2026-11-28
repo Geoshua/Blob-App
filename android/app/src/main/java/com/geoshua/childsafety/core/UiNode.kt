@@ -12,6 +12,8 @@ data class UiNode(
     val className: String? = null,
     val bounds: Box,
     val editable: Boolean = false,
+    /** Content description. Recorded for diagnostics; not read as message text. */
+    val description: String? = null,
     val children: List<UiNode> = emptyList(),
 ) {
     fun flatten(): List<UiNode> {

@@ -38,13 +38,44 @@ class NotificationReaderService : NotificationListenerService() {
     }
 
     private fun handle(sbn: StatusBarNotification) {
-        if (AppId.fromPackage(sbn.packageName) == null) return
+        if (AppId.fromPackage(sbn.packageName) == null) {
+            // A chat app under a package name that is not on the allowlist (Lite, beta, clone)?
+            if (Diagnostics.enabled && LOOKALIKE.containsMatchIn(sbn.packageName)) {
+                Diagnostics.note("notification from ${sbn.packageName}: package not on the allowlist")
+            }
+            return
+        }
         try {
-            CaptureHub.submit(normaliser.normalise(toRaw(sbn)))
+            val raw = toRaw(sbn)
+            val events = normaliser.normalise(raw)
+            val fresh = CaptureHub.submit(events)
+            if (Diagnostics.enabled) Diagnostics.note(describe(sbn, raw, events.size, fresh))
         } catch (e: RuntimeException) {
             // A malformed notification of another app must never take the listener down.
             Log.w(TAG, "could not read a notification from ${sbn.packageName}: ${e.javaClass.simpleName}")
         }
+    }
+
+    /** Structure of the notification and what became of it. No message text. */
+    private fun describe(sbn: StatusBarNotification, raw: RawNotification, events: Int, fresh: Int): String {
+        val extras = sbn.notification.extras
+        val result = when {
+            raw.isGroupSummary -> "dropped: group summary"
+            raw.isOngoing -> "dropped: ongoing"
+            events == 0 -> "dropped: no usable title or text"
+            fresh == 0 -> "$events messages, all seen before"
+            else -> "$events messages, $fresh new"
+        }
+        return "notification ${sbn.packageName} -> $result [" +
+            "style=${extras.getString(Notification.EXTRA_TEMPLATE)?.substringAfterLast('$') ?: "none"}" +
+            " styleMessages=${raw.messages.size}" +
+            " title=${raw.title?.length ?: "null"}ch" +
+            " convTitle=${raw.conversationTitle?.length ?: "null"}ch" +
+            " text=${raw.text?.length ?: "null"}ch" +
+            " textLines=${extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.size ?: 0}" +
+            " category=${sbn.notification.category}" +
+            " channel=${sbn.notification.channelId}" +
+            " group=${sbn.notification.group != null} tag=${sbn.tag != null}]"
     }
 
     private fun toRaw(sbn: StatusBarNotification): RawNotification {
@@ -76,5 +107,6 @@ class NotificationReaderService : NotificationListenerService() {
 
     private companion object {
         const val TAG = "NotificationReader"
+        val LOOKALIKE = Regex("instagram|whatsapp|snapchat|discord|telegram|tiktok|musically|messenger|messaging")
     }
 }
