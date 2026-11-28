@@ -1,0 +1,27 @@
+{
+  "model": "model/nsfw_vit_tiny_384.onnx",
+  "score": "P(NSFW) from softmax, see model/preprocess.json",
+  "thresholds": {
+    "product": 0.9,
+    "demo": 0.5
+  },
+  "basis": {
+    "date": "2026-11-28",
+    "calibration_set": "329 benign Wikimedia Commons photos: 170 skin-heavy adult sport, 159 everyday",
+    "false_alarms_fp32": {
+      "0.50": {
+        "hard": "9/170",
+        "easy": "0/159"
+      },
+      "0.90": {
+        "hard": "3/170",
+        "easy": "0/159"
+      },
+      "0.95": {
+        "hard": "0/170",
+        "easy": "0/159"
+      }
+    },
+    "not_measured": "detection rate (no explicit images were used), phone latency, skin-tone breakdown"
+  }
+}

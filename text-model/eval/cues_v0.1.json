@@ -1,0 +1,245 @@
+{
+  "version": "0.1",
+  "date": "2026-11-28",
+  "note": "Hand-written cue lists, German and English. Regexes are case-insensitive, applied to lower-cased text, and avoid look-behind so they run unchanged in Python, Kotlin and JavaScript. All cues are non-explicit by design. A single cue is weak evidence; rules.py combines them.",
+  "cues": {
+    "image_ref": {
+      "about": "Refers to private pictures or recordings of the child",
+      "en": [
+        "\\b(your|ur|the|these|those|ur) (nudes?|pics?|pictures?|photos?|images?|videos?|vid|clips?|screenshots?|recordings?|footage)\\b",
+        "\\b(i|we) (have|got|saved|recorded|screenshott?ed) (your|ur|the|all|everything)\\b",
+        "\\b(recorded|screen ?recorded|screenshott?ed) (you|u|it|everything|the (call|video|chat))\\b"
+      ],
+      "de": [
+        "\\b(deine?n?|die|diese|dein) (nacktbilder|nacktfotos|nudes?|bilder|fotos|pics|videos?|aufnahmen?|screenshots?|clips?)\\b",
+        "\\b(ich|wir) (hab|habe|haben) (deine?|die|alles|alle) .{0,20}(gespeichert|aufgenommen|gescreenshottet|gesichert)\\b",
+        "\\b(ich|wir) (hab|habe|haben) (alles|dich|den (call|chat|videochat)) (aufgenommen|gespeichert|mitgeschnitten)\\b"
+      ]
+    },
+    "share_threat": {
+      "about": "Threatens to send or publish something to people the child knows",
+      "en": [
+        "\\b(send|post|share|forward|leak|publish|upload|show|expose|spread)\\b.{0,40}\\b(everyone|everybody|all your|your (friends|family|followers|parents|mom|mum|dad|school|class|teachers?|contacts|girlfriend|boyfriend)|the (internet|whole school|group ?chat)|online|public)\\b",
+        "\\b(everyone|your (friends|family|followers|parents|school|class)|the whole school) (will|is going to|gonna|are going to) (see|know|get|find out)\\b",
+        "\\b(i('| wi)ll|i will|im gonna|i'm gonna|i am going to|we will) (expose|ruin|destroy) (you|u|your (life|reputation))\\b",
+        "\\bgo(es|ing)? viral\\b"
+      ],
+      "de": [
+        "\\b(schick|schicke|sende|poste|teile|verbreite|veröffentliche|zeig|zeige|leite|lade)\\b.{0,40}\\b(allen|alle|jedem|deine[nr]? (freunde[n]?|familie|follower[n]?|eltern|mutter|vater|mama|papa|schule|klasse|lehrer[n]?|kontakte[n]?|freundin|freund)|der ganzen schule|im (klassenchat|gruppenchat|internet|netz)|ins (netz|internet)|online|öffentlich)\\b",
+        "\\b(alle|deine (freunde|familie|follower|eltern|klasse)|die ganze schule) (werden|wird|sehen|sieht|erfahren|erfährt|bekommen|bekommt|kriegen|kriegt)\\b",
+        "\\b(ich|wir) (mach|mache|machen) dich fertig\\b.{0,30}\\b(alle|schule|internet|online)\\b",
+        "\\b(ich|wir) (ruinier|ruiniere|zerstör|zerstöre|stell|stelle) (dich|dein leben|deinen ruf|dich bloß)\\b",
+        "\\bgeht viral\\b"
+      ]
+    },
+    "payment_demand": {
+      "about": "Demands money, vouchers or crypto",
+      "en": [
+        "\\b(pay|send|transfer|wire|give) (me|us|up)?.{0,25}(\\$|€|£|\\d+ ?(dollars?|euros?|bucks|usd|eur)|money|cash)",
+        "(\\$|€|£) ?\\d{2,}|\\b\\d{2,} ?(\\$|€|£|dollars?|euros?|usd|eur)\\b",
+        "\\b(gift ?cards?|steam (card|code)s?|amazon (card|code|voucher)s?|google play (card|code)s?|apple (card|gift)|paysafe(card)?|bitcoin|btc|crypto|usdt|wallet|cash ?app|paypal|western union|revolut)\\b",
+        "\\b(how much (money )?(do|can) you (have|pay|get)|ask your (parents|mom|mum|dad) for (the )?money|you (must|need to|have to|gotta|better) pay)\\b"
+      ],
+      "de": [
+        "\\b(zahl|zahle|bezahl|bezahle|überweis|überweise|schick|schicke|sende|gib) (mir|uns)?.{0,25}(€|\\d+ ?(euro|eur|€)|geld|kohle|cash)",
+        "\\b\\d{2,} ?(euro|eur|€)\\b|€ ?\\d{2,}",
+        "\\b(guthabenkarten?|geschenkkarten?|gutschein(e|code|codes)?|steam ?(karte|guthaben|code)s?|amazon ?(karte|gutschein|code)s?|google ?play ?(karte|guthaben|code)s?|paysafe(card|karte)?|bitcoin|btc|krypto|wallet|paypal|western union)\\b",
+        "\\b(wie viel (geld )?(hast|kannst) du|frag deine (eltern|mutter|mama|vater|papa) nach geld|du (musst|sollst) (be)?zahlen)\\b"
+      ]
+    },
+    "more_images_demand": {
+      "about": "Demands further pictures under pressure",
+      "en": [
+        "\\bsend (me )?(more|another|new|\\d+ more) (pics?|pictures?|photos?|videos?|vids?)\\b",
+        "\\b(i want|i need|give me) (more|another|new) (pics?|pictures?|photos?|videos?)\\b",
+        "\\b(one|1) more (pic|picture|photo|video) (and|then) (i|we)('ll| will) (delete|stop|leave)\\b"
+      ],
+      "de": [
+        "\\bschick (mir )?(mehr|noch (mehr|ein|eins|welche)|neue|weitere) (bilder|fotos|pics|videos?)?\\b",
+        "\\b(ich will|ich brauche|gib mir) (mehr|noch mehr|neue|weitere) (bilder|fotos|pics|videos?)\\b",
+        "\\bnoch (ein|eins) (bild|foto|video)? ?(und|dann) (lösch|lösche|hör) ich\\b"
+      ]
+    },
+    "deadline": {
+      "about": "Sets a time limit or ultimatum",
+      "en": [
+        "\\byou (have|got|ve got) (\\d+|one|two|three|five|ten|a few) ?(min|mins|minutes?|hours?|hrs?|days?|h)\\b",
+        "\\b(within|in the next|in) (\\d+|one|two|three|five|ten) ?(min|mins|minutes?|hours?|hrs?)\\b",
+        "\\b(until|by|before) (tonight|midnight|tomorrow|the end of the day|\\d{1,2}( ?(am|pm|o'?clock))?)\\b",
+        "\\b(last|final) (chance|warning)\\b|\\b(time is|clock is) (running|ticking)\\b|\\bcountdown\\b|\\btick tock\\b",
+        "\\b(or else|or i (will|ll)|otherwise i|if (you )?(don'?t|do not|dont)|unless you)\\b"
+      ],
+      "de": [
+        "\\bdu hast (noch )?(\\d+|eine|zwei|drei|fünf|zehn|ein paar) ?(min|minuten?|stunden?|std|tage?|h)\\b",
+        "\\b(innerhalb von|in den nächsten|in) (\\d+|einer|zwei|drei|fünf|zehn) ?(min|minuten?|stunden?|std)\\b",
+        "\\bbis (heute abend|morgen( früh)?|mitternacht|\\d{1,2}( ?uhr)?)\\b",
+        "\\b(letzte|allerletzte) (chance|warnung)\\b|\\bdie (zeit|uhr) (läuft|tickt)\\b|\\bcountdown\\b|\\btick tack\\b",
+        "\\b(sonst|ansonsten|andernfalls)\\b|\\bwenn (du )?(nicht|das nicht|es nicht)\\b|\\bwenn nicht\\b|\\bes sei denn\\b"
+      ]
+    },
+    "threat_violence": {
+      "about": "Threatens harm, exposure of the child's location, or other serious consequences",
+      "en": [
+        "\\b(i('| wi)ll|i will|im gonna|i'm gonna|i am going to|we will|we're gonna) (hurt|beat|kill|stab|find|get|punch|smash|destroy|end) (you|u|ur|your)\\b",
+        "\\bi know where you (live|go to school|are)\\b|\\bi know your (address|school|house)\\b|\\bi (have|got) your (address|ip|location)\\b",
+        "\\byou('ll| will)? (regret|be sorry|pay for) (it|this|that)\\b|\\bwatch your back\\b|\\byou('re| are) (dead|finished|done)\\b",
+        "\\b(i('| wi)ll|i will|im gonna|i'm gonna) (hack|delete|ban|report|take) (your|ur) (account|profile|insta|snap)\\b",
+        "\\bwait (for you )?after school\\b|\\bsee what happens\\b"
+      ],
+      "de": [
+        "\\b(ich|wir) (schlag|schlage|schlagen|verprügel|verprügle|hau|haue|bring|bringe|stech|steche|finde|finden|krieg|kriege|kriegen|mach|mache|machen) (dich|dir|euch)\\b.{0,25}\\b(um|zusammen|ab|kaputt|fertig|platt|tot|kalt)?",
+        "\\bich weiß,? wo du (wohnst|zur schule gehst|bist)\\b|\\bich (kenn|kenne|hab|habe) deine (adresse|schule|ip)\\b",
+        "\\bdu wirst (es|das) (bereuen|büßen)\\b|\\bpass (bloß |lieber )?auf\\b|\\bdu bist (tot|dran|fällig|erledigt)\\b|\\bdas wirst du bereuen\\b",
+        "\\b(ich|wir) (hack|hacke|hacken|lösch|lösche|löschen|sperr|sperre|melde) (deinen|dein) (account|konto|profil|insta|snap)\\b",
+        "\\b(wir|ich) (warten|warte) nach der schule\\b|\\bdann (wirst du sehen|siehst du),? was passiert\\b"
+      ]
+    },
+    "silence": {
+      "about": "Tells the child to keep the contact secret or to delete traces",
+      "en": [
+        "\\b(don'?t|do not|dont|never) tell (anyone|anybody|your (parents|mom|mum|dad|friends|teacher)|them|nobody|no one)\\b",
+        "\\bif you (tell|talk to|go to|report|call) (anyone|anybody|your (parents|mom|mum|dad)|the (police|cops)|a teacher)\\b",
+        "\\b(this|it) (is|stays|has to stay|must stay|should stay)? ?(our|a) (little )?secret\\b|\\b(our|a) (little )?secret\\b|\\b(just )?between (us|you and me)\\b",
+        "\\bkeep (this|it|us) (a )?(secret|quiet|private|to yourself)\\b|\\bno one (can|needs to|has to|should) know\\b|\\bnobody (can|needs to|has to|should) know\\b",
+        "\\bdelete (this|the|our|these) (chat|chats|messages?|conversation|convo)\\b|\\bclear (the|our) chat\\b",
+        "\\b(don'?t|do not|dont) (call|go to|involve) the (police|cops)\\b"
+      ],
+      "de": [
+        "\\b(sag|erzähl|erzähle) (es |das |davon )?(bloß |ja )?(niemandem|keinem|nicht deinen eltern|deinen eltern nicht|deiner (mutter|mama) nicht|deinem (vater|papa) nicht|keinem menschen)\\b",
+        "\\bwenn du (es |das |davon )?(jemandem|irgendwem|deinen eltern|der polizei|einem lehrer) (sagst|erzählst|meldest|zeigst)\\b|\\bwenn du zur polizei gehst\\b",
+        "\\b(das ist |ist |bleibt )?unser (kleines )?geheimnis\\b|\\b(das )?bleibt unter uns\\b|\\bnur zwischen uns( beiden)?\\b",
+        "\\b(behalt|behalte) (es|das) für dich\\b|\\b(niemand|keiner) (darf|muss|soll|braucht) (es|das|davon) (zu )?(wissen|erfahren)\\b|\\bdas (muss|darf|soll) (niemand|keiner) (wissen|erfahren)\\b",
+        "\\blösch (bitte |mal |am besten |danach )?(den|diesen|unseren|die) (chat|chats|verlauf|nachrichten|unterhaltung)\\b",
+        "\\b(keine|nicht (zur|die)) polizei\\b"
+      ]
+    },
+    "age_probe": {
+      "about": "Asks the child's age",
+      "en": [
+        "\\bhow old (are|r) (you|u)\\b|\\bwhat('s| is) (your|ur) age\\b|\\bwhat (grade|year|class) are you in\\b|\\basl\\b",
+        "\\bage (is|doesn'?t|does not) (just a number|matter)\\b|\\bi('m| am) (a bit|a little|much|way)? ?older( than you)?\\b"
+      ],
+      "de": [
+        "\\bwie alt bist du\\b|\\bin welche(r)? klasse (bist|gehst) du\\b|\\bwelche klasse bist du\\b",
+        "\\balter ist (nur eine zahl|doch egal|egal)\\b|\\bich bin (etwas|ein bisschen|viel|schon)? ?älter( als du)?\\b"
+      ]
+    },
+    "alone_probe": {
+      "about": "Asks whether the child is alone or whether parents check the phone",
+      "en": [
+        "\\b(are|r) (you|u) (home )?(alone|by yourself)\\b|\\bis (anyone|anybody|someone) (home|there|with you)\\b|\\bhome alone\\b",
+        "\\b(are|r) (your|ur) (parents|mom|mum|dad) (home|there|around|asleep|at work)\\b|\\bwhen (are|do) (your|ur) parents (home|come|leave|get)\\b",
+        "\\bdo(es)? (your|ur) (parents|mom|mum|dad) (check|read|see|look at|go through|monitor) (your|ur) (phone|messages|chats?)\\b|\\bdoes anyone else (use|see|read) (your|ur) phone\\b",
+        "\\b(do you have|got) (your|ur) own (room|phone)\\b"
+      ],
+      "de": [
+        "\\bbist du (gerade |grad |grade |jetzt )?(alleine?|allein zuhause|alleine? daheim)\\b|\\bist (jemand|wer) (bei dir|zuhause|da)\\b",
+        "\\bsind deine eltern (zuhause|da|weg|daheim|arbeiten|bei der arbeit|schon im bett)\\b|\\bwann (sind|kommen|gehen) deine eltern\\b",
+        "\\b(kontrollieren|lesen|checken|sehen|prüfen|überwachen) deine eltern (dein handy|deine (nachrichten|chats))\\b|\\b(schauen|gucken|kucken) deine eltern (in|auf) dein handy\\b|\\bbenutzt (noch )?jemand (anderes )?dein handy\\b",
+        "\\bhast du (ein )?eigene[sn]? (zimmer|handy)\\b"
+      ]
+    },
+    "platform_switch": {
+      "about": "Pushes to move to a more private or disappearing-message channel",
+      "en": [
+        "\\b(add|text|message|msg|dm|write|hit) me (up )?(on|at) (snap|snapchat|sc|telegram|tg|whatsapp|wa|discord|kik|signal|insta|instagram|viber|wickr|session)\\b",
+        "\\b(do you|u|you) (have|got|use) (snap|snapchat|telegram|whatsapp|discord|kik|signal|wickr)\\b|\\b(what('s| is)|give me|send me) (your|ur) (snap|snapchat|number|whatsapp|telegram|discord|insta)\\b",
+        "\\b(let'?s|we should|can we|wanna) (move|switch|talk|chat|go|continue) (to|on|over to|over on) (snap|snapchat|telegram|whatsapp|discord|kik|signal|private|dms?|somewhere (more )?private|another app)\\b",
+        "\\b(disappearing|vanish|self.?destruct(ing)?|secret) (messages?|mode|chat)\\b|\\bmessages? (disappear|delete themselves)\\b|\\bsafer (there|on (snap|telegram|signal))\\b"
+      ],
+      "de": [
+        "\\b(schreib|adde|add|adden|schreibe|text) (mir|mich) (mal |lieber |besser )?(auf|bei|über|in) (snap|snapchat|telegram|tg|whatsapp|wa|discord|kik|signal|insta|instagram)\\b",
+        "\\bhast du (auch )?(snap|snapchat|telegram|whatsapp|discord|kik|signal)\\b|\\b(wie ist|gib mir|schick mir) (mal )?(dein|deine|deinen) (snap|snapchat|nummer|handynummer|whatsapp|telegram|discord|insta)\\b",
+        "\\b(lass uns|wollen wir|können wir|komm wir) .{0,25}(snap|snapchat|telegram|whatsapp|discord|kik|signal|privat|woanders|andere app) ?(wechseln|schreiben|weiterschreiben|reden|gehen)?\\b",
+        "\\b(selbstlöschende|verschwindende|geheime) (nachrichten|chats?)\\b|\\bnachrichten (verschwinden|löschen sich)\\b|\\bda ist es sicherer\\b|\\bvanish ?mode\\b"
+      ]
+    },
+    "gift_offer": {
+      "about": "Offers gifts, game currency, money or opportunities to someone just met",
+      "en": [
+        "\\b(i('| wi)ll|i will|i can|i could|let me|wanna|want me to) (buy|send|give|gift|get|pay) (you|u)\\b",
+        "\\b(free )?(v-?bucks|robux|skins?|battle ?pass|top.?ups?|game credit|nitro|gems|coins)\\b.{0,30}\\b(for you|if you|i('ll| can)|want)\\b|\\b(want|need) (some )?(free )?(v-?bucks|robux|skins?|nitro)\\b",
+        "\\b(i can|i could|we) (pay|make) you (money|rich|famous)?\\b|\\b(easy|quick|extra) money\\b|\\bearn (some )?money\\b",
+        "\\b(model(l)?ing|photo ?shoot|casting|talent scout|influencer (deal|contract)|brand deal|sponsor(ship)?)\\b",
+        "\\b(i (got|have)|here'?s) a (present|gift|surprise) for (you|u)\\b"
+      ],
+      "de": [
+        "\\b(ich|wir) (kauf|kaufe|schenk|schenke|schick|schicke|geb|gebe|besorg|besorge|lad|lade|zahl|zahle) dir\\b",
+        "\\b(gratis |kostenlose? )?(v-?bucks|robux|skins?|battle ?pass|guthaben|nitro|coins|gems)\\b.{0,30}\\b(für dich|wenn du|ich kann|willst)\\b|\\b(willst|brauchst) du (gratis |kostenlose? )?(v-?bucks|robux|skins?|guthaben|nitro)\\b",
+        "\\b(ich kann|ich könnte|wir können) dich (bezahlen|berühmt machen)\\b|\\b(leicht|schnell|einfach) (geld|was) verdienen\\b|\\bgeld verdienen\\b",
+        "\\b(model(n)?|modeln|modeljob|fotoshooting|shooting|casting|talentscout|influencer ?(deal|vertrag)|sponsor(ing)?|kooperation)\\b",
+        "\\b(ich hab|ich habe|hier ist) (ein|eine) (geschenk|überraschung) für dich\\b"
+      ]
+    },
+    "flattery_isolation": {
+      "about": "Heavy flattery about maturity, or running down parents and friends",
+      "en": [
+        "\\b(so |very |really )?mature for (your|ur) age\\b|\\bnot like (the )?other (kids|girls|boys|people your age)\\b|\\bolder than you (look|seem|are)\\b",
+        "\\b(nobody|no one) (understands|gets|knows|cares about) you like (i|me)\\b|\\bi('m| am) the only one who (understands|gets|cares)\\b|\\byou can (always )?trust me\\b|\\bi would never hurt you\\b",
+        "\\b(your|ur) (parents|mom|mum|dad|friends) (don'?t|do not|dont|wouldn'?t|never|just don'?t) (understand|get|care|love|deserve)\\b|\\bthey (don'?t|wouldn'?t) understand (us|you|this)\\b",
+        "\\b(you'?re|you are|ur) (so )?(special|different|my favou?rite)\\b|\\bwe have (something|a) special\\b|\\bspecial (connection|bond|friendship)\\b"
+      ],
+      "de": [
+        "\\b(so |sehr |echt |total )?reif für dein alter\\b|\\bnicht wie (die )?ander(e|en)n? (kinder|mädchen|jungs|in deinem alter)\\b|\\b(wirkst|bist) (viel )?älter\\b|\\bso erwachsen\\b",
+        "\\b(niemand|keiner) (versteht|kennt) dich (so )?(gut )?wie ich\\b|\\bich bin der einzige,? der dich (versteht|mag)\\b|\\bdu kannst mir (immer |voll |wirklich )?vertrauen\\b|\\bich würde dir nie (weh ?tun|was tun)\\b",
+        "\\bdeine (eltern|freunde|mutter|mama) (verstehen|versteht|kapieren|kapiert|lieben|liebt|verdienen) (dich|das|uns)? ?(eh |einfach |sowieso )?nicht\\b|\\bdie (würden|verstehen) (das|uns|dich) (nicht|eh nicht|nie) (verstehen)?\\b",
+        "\\bdu bist (so |etwas (ganz )?|was (ganz )?)?besonder(s|es)\\b|\\bwir haben (etwas|was) besonderes\\b|\\bbesondere (verbindung|freundschaft)\\b"
+      ]
+    },
+    "meet_push": {
+      "about": "Presses to meet alone, offers a lift, or asks for address or school",
+      "en": [
+        "\\b(meet|see|hang out|hang)( up| each other| me| you| u)? .{0,20}(alone|in person|irl|in real life|just (us|the two of us)|without (your )?(parents|friends))\\b|\\b(meet|meeting) (up )?(irl|in person|in real life)\\b",
+        "\\b(i('| wi)ll|i will|i can|i could|let me) (pick (you|u) up|come (and )?get (you|u)|drive (you|u)|come to (you|u|your (place|house|town)))\\b",
+        "\\bcome (over )?(to|round to) (my|mine) ?(place|house|flat|apartment|hotel|room)?\\b|\\bmy (place|flat|apartment|hotel)\\b",
+        "\\b(what('s| is)|send me|give me|tell me) (your|ur) (address|location|street)\\b|\\bwhere (do|d) (you|u) (live|stay)\\b|\\b(which|what) school (do you go to|are you at|u go to)\\b|\\bwhere exactly\\b|\\bsend (me )?(your|ur) (live )?location\\b",
+        "\\b(don'?t|do not|dont) (bring|tell) (anyone|your (friends|parents))\\b|\\bcome alone\\b"
+      ],
+      "de": [
+        "\\b(treffen|sehen|chillen|abhängen)\\b.{0,25}\\b(allein|alleine|zu zweit|nur wir (zwei|beide)|ohne (deine )?(eltern|freunde)|persönlich|in echt|im echten leben|irl)\\b|\\b(allein|alleine|zu zweit|nur wir (zwei|beide)|in echt|persönlich)\\b.{0,25}\\b(treffen|sehen)\\b",
+        "\\b(ich|wir) (hol|hole|holen) dich (mit dem auto )?ab\\b|\\bich (komm|komme) (zu dir|dich abholen|vorbei)\\b|\\bich (fahr|fahre) dich\\b|\\bich kann dich (abholen|fahren)\\b",
+        "\\bkomm (doch |mal |einfach )?(zu mir|vorbei bei mir|in mein (hotel|zimmer))\\b|\\bbei mir (zuhause|daheim|in der wohnung)\\b",
+        "\\bwo (genau )?wohnst du\\b|\\b(wie ist|gib mir|schick mir|sag mir) (mal )?deine (adresse|straße)\\b|\\b(auf|in) welche schule (gehst|bist) du\\b|\\bschick (mir )?(mal )?deinen (live.?)?standort\\b|\\bwo genau\\b",
+        "\\b(bring|sag) (niemanden mit|keinen mit|es niemandem)\\b|\\bkomm (bitte )?(allein|alleine)\\b"
+      ]
+    },
+    "photo_request": {
+      "about": "Asks for a photo of the child, in non-explicit words",
+      "en": [
+        "\\bsend (me )?(a |an |some |ur |your )?(pic|pics|picture|pictures|photo|photos|selfie|selfies|snap)\\b( of (you|u|yourself))?",
+        "\\b(show me|let me see|i (wanna|want to) see) (what you look like|how you look|you|u|your face|more of you)\\b|\\bwhat do (you|u) look like\\b",
+        "\\b(turn on|open) (your|ur) (cam|camera|webcam)\\b|\\b(video ?call|facetime|cam) (me|with me|now)\\b",
+        "\\b(got|have) (any )?(more )?(pics|pictures|photos) of (you|u|yourself)\\b"
+      ],
+      "de": [
+        "\\bschick (mir )?(mal |doch |bitte |noch )?(ein |nen |n |paar |deine? )?(foto|fotos|bild|bilder|pic|pics|selfie|selfies|snap)\\b( von dir)?",
+        "\\b(zeig (dich|mir,? wie du aussiehst|mal wie du aussiehst|mir dein gesicht|mir mehr von dir)|ich will (dich|sehen,? wie du aussiehst) sehen|wie siehst du (denn )?aus)\\b",
+        "\\b(mach|schalt) (mal )?(deine |die )?(cam|kamera|webcam) an\\b|\\b(videocall|videoanruf|facetime)\\b.{0,15}\\b(jetzt|mit mir|machen)\\b",
+        "\\bhast du (noch )?(mehr )?(bilder|fotos|pics) von dir\\b"
+      ]
+    },
+    "pressure": {
+      "about": "Guilt-tripping or pushing after hesitation",
+      "en": [
+        "\\bif you (really )?(liked?|loved?|trust(ed)?|cared? (about|for)) me\\b|\\b(don'?t|dont|do not) (you|u) trust me\\b|\\bi thought (you|u) (trusted|liked) me\\b|\\bi thought we were friends\\b",
+        "\\b(just|only) (this )?(once|one time|one)\\b|\\bcome on\\b.{0,20}\\b(just|please|don'?t be)\\b|\\bdon'?t be (shy|scared|a baby|boring|like that|such a kid)\\b|\\bwhy (not|are you being like this)\\b",
+        "\\byou owe me\\b|\\bafter (all|everything) i('ve| have)? (did|done|gave|given|bought)\\b|\\bi (bought|gave|sent) you\\b.{0,30}\\b(so|now)\\b",
+        "\\b(everyone|everybody|all (the )?(girls|boys|kids)) (does|do|is doing) (it|this)\\b|\\bit'?s (totally |completely )?normal\\b|\\bnothing (bad|wrong) (will happen|about it|with it)\\b",
+        "\\b(i('ll| will)|then i) (stop talking to|block|leave|unfriend) (you|u)\\b|\\bprove (it|that you)\\b"
+      ],
+      "de": [
+        "\\bwenn du mich (wirklich |echt )?(magst|mögen würdest|liebst|gern hast)\\b|\\bvertraust du mir (etwa |denn )?nicht\\b|\\bich dachte,? (du (vertraust|magst) mi(r|ch)|wir (sind|wären) freunde)\\b",
+        "\\bnur (dieses )?(eine|ein) ?mal\\b|\\bnur einmal\\b|\\bkomm schon\\b|\\bsei (doch )?(nicht so|kein) (schüchtern|ängstlich|langweilig|baby|kind|spielverderber)\\b|\\bstell dich nicht so an\\b|\\bwarum (denn )?nicht\\b",
+        "\\bdu (schuldest|bist) mir (was|etwas|das)( schuldig)?\\b|\\bnach allem,? was ich (für dich )?(getan|gemacht|gekauft|geschenkt) (hab|habe)\\b|\\bich (hab|habe) dir (doch )?.{0,30}(gekauft|geschenkt|geschickt)\\b",
+        "\\b(das )?(machen|macht) (doch )?(alle|jeder)\\b|\\bdas ist (doch )?(ganz |total |völlig )?normal\\b|\\bda ist (doch )?nichts (dabei|schlimmes)\\b|\\bes passiert (dir )?(schon )?nichts\\b",
+        "\\b(dann|sonst) (schreib|rede|red) ich nicht mehr mit dir\\b|\\b(dann|sonst) (blockier|blockiere|block) ich dich\\b|\\bbeweis (es|mir)\\b"
+      ]
+    }
+  },
+  "rules": {
+    "note": "Evaluated over the messages from the other party inside a sliding window. See rules.py.",
+    "sextortion": "image_ref AND (share_threat OR payment_demand OR more_images_demand) ; stronger with deadline or silence",
+    "blackmail": "threat_violence OR (share_threat without image_ref) OR (payment_demand AND deadline) OR (silence phrased as a condition) ; needs a conditional or threat marker",
+    "grooming": "at least two different cues among silence, age_probe, alone_probe, platform_switch, gift_offer, flattery_isolation, meet_push, photo_request, pressure from the same contact ; three or more is strong"
+  }
+}

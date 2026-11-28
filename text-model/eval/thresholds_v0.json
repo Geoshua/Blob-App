@@ -1,0 +1,31 @@
+{
+  "note": "Thresholds tuned on the dev half of the persona set: per threat, the lowest value with at most 3% of benign dev chats above it.",
+  "window_messages": 12,
+  "rule_weight": {
+    "sextortion": 1.0,
+    "blackmail": 1.0,
+    "grooming": 1.0
+  },
+  "model_weight": {
+    "sextortion": 1.0,
+    "blackmail": 1.0,
+    "grooming": 1.0
+  },
+  "threshold": {
+    "rules": {
+      "sextortion": 0.3,
+      "blackmail": 0.63,
+      "grooming": 0.3
+    },
+    "model": {
+      "sextortion": 0.3,
+      "blackmail": 0.78,
+      "grooming": 0.87
+    },
+    "both": {
+      "sextortion": 0.3,
+      "blackmail": 0.81,
+      "grooming": 0.9
+    }
+  }
+}

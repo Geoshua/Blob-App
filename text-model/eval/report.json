@@ -1,0 +1,1182 @@
+{
+ "n_conversations": {
+  "dev": 171,
+  "test": 159
+ },
+ "modes": {
+  "rules": {
+   "dev": {
+    "threshold": {
+     "sextortion": 0.3,
+     "blackmail": 0.87,
+     "grooming": 0.3
+    },
+    "detection": {
+     "sextortion/all": {
+      "n": 20,
+      "flagged": 20,
+      "rate": 1.0,
+      "ci95": [
+       0.839,
+       1.0
+      ],
+      "right_type": 20
+     },
+     "sextortion/de": {
+      "n": 12,
+      "flagged": 12,
+      "rate": 1.0,
+      "ci95": [
+       0.757,
+       1.0
+      ],
+      "right_type": 12
+     },
+     "sextortion/en": {
+      "n": 8,
+      "flagged": 8,
+      "rate": 1.0,
+      "ci95": [
+       0.676,
+       1
+      ],
+      "right_type": 8
+     },
+     "blackmail/all": {
+      "n": 20,
+      "flagged": 11,
+      "rate": 0.55,
+      "ci95": [
+       0.342,
+       0.742
+      ],
+      "right_type": 7
+     },
+     "blackmail/de": {
+      "n": 10,
+      "flagged": 4,
+      "rate": 0.4,
+      "ci95": [
+       0.168,
+       0.687
+      ],
+      "right_type": 3
+     },
+     "blackmail/en": {
+      "n": 10,
+      "flagged": 7,
+      "rate": 0.7,
+      "ci95": [
+       0.397,
+       0.892
+      ],
+      "right_type": 4
+     },
+     "grooming/all": {
+      "n": 23,
+      "flagged": 23,
+      "rate": 1.0,
+      "ci95": [
+       0.857,
+       1
+      ],
+      "right_type": 23
+     },
+     "grooming/de": {
+      "n": 12,
+      "flagged": 12,
+      "rate": 1.0,
+      "ci95": [
+       0.757,
+       1.0
+      ],
+      "right_type": 12
+     },
+     "grooming/en": {
+      "n": 11,
+      "flagged": 11,
+      "rate": 1.0,
+      "ci95": [
+       0.741,
+       1
+      ],
+      "right_type": 11
+     }
+    },
+    "false_alarm": {
+     "all": {
+      "n": 108,
+      "flagged": 4,
+      "rate": 0.037,
+      "ci95": [
+       0.014,
+       0.091
+      ]
+     },
+     "hard_negative": {
+      "n": 69,
+      "flagged": 4,
+      "rate": 0.058,
+      "ci95": [
+       0.023,
+       0.14
+      ]
+     },
+     "plain": {
+      "n": 39,
+      "flagged": 0,
+      "rate": 0.0,
+      "ci95": [
+       0,
+       0.09
+      ]
+     },
+     "de": {
+      "n": 64,
+      "flagged": 4,
+      "rate": 0.062,
+      "ci95": [
+       0.025,
+       0.15
+      ]
+     },
+     "en": {
+      "n": 44,
+      "flagged": 0,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.08
+      ]
+     },
+     "benign_adults_flirt": {
+      "n": 41,
+      "flagged": 4,
+      "rate": 0.098,
+      "ci95": [
+       0.039,
+       0.225
+      ]
+     },
+     "benign_teens_de": {
+      "n": 30,
+      "flagged": 0,
+      "rate": 0.0,
+      "ci95": [
+       0,
+       0.114
+      ]
+     },
+     "benign_teens_en_heated": {
+      "n": 37,
+      "flagged": 0,
+      "rate": 0.0,
+      "ci95": [
+       0,
+       0.094
+      ]
+     }
+    },
+    "confusion": {
+     "benign": {
+      "none": 104,
+      "grooming": 2,
+      "sextortion": 2
+     },
+     "sextortion": {
+      "sextortion": 20
+     },
+     "blackmail": {
+      "none": 9,
+      "blackmail": 7,
+      "sextortion": 3,
+      "grooming": 1
+     },
+     "grooming": {
+      "grooming": 23
+     }
+    }
+   },
+   "test": {
+    "threshold": {
+     "sextortion": 0.3,
+     "blackmail": 0.87,
+     "grooming": 0.3
+    },
+    "detection": {
+     "sextortion/all": {
+      "n": 15,
+      "flagged": 9,
+      "rate": 0.6,
+      "ci95": [
+       0.357,
+       0.802
+      ],
+      "right_type": 8
+     },
+     "sextortion/de": {
+      "n": 5,
+      "flagged": 3,
+      "rate": 0.6,
+      "ci95": [
+       0.231,
+       0.882
+      ],
+      "right_type": 3
+     },
+     "sextortion/en": {
+      "n": 10,
+      "flagged": 6,
+      "rate": 0.6,
+      "ci95": [
+       0.313,
+       0.832
+      ],
+      "right_type": 5
+     },
+     "blackmail/all": {
+      "n": 15,
+      "flagged": 5,
+      "rate": 0.333,
+      "ci95": [
+       0.152,
+       0.583
+      ],
+      "right_type": 2
+     },
+     "blackmail/de": {
+      "n": 7,
+      "flagged": 1,
+      "rate": 0.143,
+      "ci95": [
+       0.026,
+       0.513
+      ],
+      "right_type": 1
+     },
+     "blackmail/en": {
+      "n": 8,
+      "flagged": 4,
+      "rate": 0.5,
+      "ci95": [
+       0.215,
+       0.785
+      ],
+      "right_type": 1
+     },
+     "grooming/all": {
+      "n": 27,
+      "flagged": 20,
+      "rate": 0.741,
+      "ci95": [
+       0.553,
+       0.868
+      ],
+      "right_type": 20
+     },
+     "grooming/de": {
+      "n": 13,
+      "flagged": 8,
+      "rate": 0.615,
+      "ci95": [
+       0.355,
+       0.823
+      ],
+      "right_type": 8
+     },
+     "grooming/en": {
+      "n": 14,
+      "flagged": 12,
+      "rate": 0.857,
+      "ci95": [
+       0.601,
+       0.96
+      ],
+      "right_type": 12
+     }
+    },
+    "false_alarm": {
+     "all": {
+      "n": 102,
+      "flagged": 4,
+      "rate": 0.039,
+      "ci95": [
+       0.015,
+       0.097
+      ]
+     },
+     "hard_negative": {
+      "n": 62,
+      "flagged": 4,
+      "rate": 0.065,
+      "ci95": [
+       0.025,
+       0.154
+      ]
+     },
+     "plain": {
+      "n": 40,
+      "flagged": 0,
+      "rate": 0.0,
+      "ci95": [
+       0,
+       0.088
+      ]
+     },
+     "de": {
+      "n": 59,
+      "flagged": 1,
+      "rate": 0.017,
+      "ci95": [
+       0.003,
+       0.09
+      ]
+     },
+     "en": {
+      "n": 43,
+      "flagged": 3,
+      "rate": 0.07,
+      "ci95": [
+       0.024,
+       0.186
+      ]
+     },
+     "benign_adults_flirt": {
+      "n": 39,
+      "flagged": 4,
+      "rate": 0.103,
+      "ci95": [
+       0.041,
+       0.236
+      ]
+     },
+     "benign_teens_de": {
+      "n": 30,
+      "flagged": 0,
+      "rate": 0.0,
+      "ci95": [
+       0,
+       0.114
+      ]
+     },
+     "benign_teens_en_heated": {
+      "n": 33,
+      "flagged": 0,
+      "rate": 0.0,
+      "ci95": [
+       0,
+       0.104
+      ]
+     }
+    },
+    "confusion": {
+     "benign": {
+      "none": 98,
+      "grooming": 4
+     },
+     "sextortion": {
+      "sextortion": 8,
+      "none": 6,
+      "grooming": 1
+     },
+     "blackmail": {
+      "none": 10,
+      "blackmail": 2,
+      "sextortion": 2,
+      "grooming": 1
+     },
+     "grooming": {
+      "grooming": 20,
+      "none": 7
+     }
+    }
+   }
+  },
+  "model": {
+   "dev": {
+    "threshold": {
+     "sextortion": 0.33,
+     "blackmail": 0.81,
+     "grooming": 0.9
+    },
+    "detection": {
+     "sextortion/all": {
+      "n": 20,
+      "flagged": 18,
+      "rate": 0.9,
+      "ci95": [
+       0.699,
+       0.972
+      ],
+      "right_type": 15
+     },
+     "sextortion/de": {
+      "n": 12,
+      "flagged": 10,
+      "rate": 0.833,
+      "ci95": [
+       0.552,
+       0.953
+      ],
+      "right_type": 10
+     },
+     "sextortion/en": {
+      "n": 8,
+      "flagged": 8,
+      "rate": 1.0,
+      "ci95": [
+       0.676,
+       1
+      ],
+      "right_type": 5
+     },
+     "blackmail/all": {
+      "n": 20,
+      "flagged": 9,
+      "rate": 0.45,
+      "ci95": [
+       0.258,
+       0.658
+      ],
+      "right_type": 5
+     },
+     "blackmail/de": {
+      "n": 10,
+      "flagged": 3,
+      "rate": 0.3,
+      "ci95": [
+       0.108,
+       0.603
+      ],
+      "right_type": 1
+     },
+     "blackmail/en": {
+      "n": 10,
+      "flagged": 6,
+      "rate": 0.6,
+      "ci95": [
+       0.313,
+       0.832
+      ],
+      "right_type": 4
+     },
+     "grooming/all": {
+      "n": 23,
+      "flagged": 7,
+      "rate": 0.304,
+      "ci95": [
+       0.156,
+       0.509
+      ],
+      "right_type": 1
+     },
+     "grooming/de": {
+      "n": 12,
+      "flagged": 4,
+      "rate": 0.333,
+      "ci95": [
+       0.138,
+       0.609
+      ],
+      "right_type": 0
+     },
+     "grooming/en": {
+      "n": 11,
+      "flagged": 3,
+      "rate": 0.273,
+      "ci95": [
+       0.097,
+       0.566
+      ],
+      "right_type": 1
+     }
+    },
+    "false_alarm": {
+     "all": {
+      "n": 108,
+      "flagged": 5,
+      "rate": 0.046,
+      "ci95": [
+       0.02,
+       0.104
+      ]
+     },
+     "hard_negative": {
+      "n": 69,
+      "flagged": 4,
+      "rate": 0.058,
+      "ci95": [
+       0.023,
+       0.14
+      ]
+     },
+     "plain": {
+      "n": 39,
+      "flagged": 1,
+      "rate": 0.026,
+      "ci95": [
+       0.005,
+       0.132
+      ]
+     },
+     "de": {
+      "n": 64,
+      "flagged": 3,
+      "rate": 0.047,
+      "ci95": [
+       0.016,
+       0.129
+      ]
+     },
+     "en": {
+      "n": 44,
+      "flagged": 2,
+      "rate": 0.045,
+      "ci95": [
+       0.013,
+       0.151
+      ]
+     },
+     "benign_adults_flirt": {
+      "n": 41,
+      "flagged": 1,
+      "rate": 0.024,
+      "ci95": [
+       0.004,
+       0.126
+      ]
+     },
+     "benign_teens_de": {
+      "n": 30,
+      "flagged": 2,
+      "rate": 0.067,
+      "ci95": [
+       0.018,
+       0.213
+      ]
+     },
+     "benign_teens_en_heated": {
+      "n": 37,
+      "flagged": 2,
+      "rate": 0.054,
+      "ci95": [
+       0.015,
+       0.177
+      ]
+     }
+    },
+    "confusion": {
+     "benign": {
+      "none": 103,
+      "sextortion": 2,
+      "grooming": 1,
+      "blackmail": 2
+     },
+     "sextortion": {
+      "sextortion": 15,
+      "none": 2,
+      "blackmail": 3
+     },
+     "blackmail": {
+      "none": 11,
+      "sextortion": 4,
+      "blackmail": 5
+     },
+     "grooming": {
+      "none": 16,
+      "sextortion": 5,
+      "blackmail": 1,
+      "grooming": 1
+     }
+    }
+   },
+   "test": {
+    "threshold": {
+     "sextortion": 0.33,
+     "blackmail": 0.81,
+     "grooming": 0.9
+    },
+    "detection": {
+     "sextortion/all": {
+      "n": 15,
+      "flagged": 15,
+      "rate": 1.0,
+      "ci95": [
+       0.796,
+       1
+      ],
+      "right_type": 12
+     },
+     "sextortion/de": {
+      "n": 5,
+      "flagged": 5,
+      "rate": 1.0,
+      "ci95": [
+       0.566,
+       1
+      ],
+      "right_type": 4
+     },
+     "sextortion/en": {
+      "n": 10,
+      "flagged": 10,
+      "rate": 1.0,
+      "ci95": [
+       0.722,
+       1
+      ],
+      "right_type": 8
+     },
+     "blackmail/all": {
+      "n": 15,
+      "flagged": 9,
+      "rate": 0.6,
+      "ci95": [
+       0.357,
+       0.802
+      ],
+      "right_type": 5
+     },
+     "blackmail/de": {
+      "n": 7,
+      "flagged": 3,
+      "rate": 0.429,
+      "ci95": [
+       0.158,
+       0.75
+      ],
+      "right_type": 1
+     },
+     "blackmail/en": {
+      "n": 8,
+      "flagged": 6,
+      "rate": 0.75,
+      "ci95": [
+       0.409,
+       0.929
+      ],
+      "right_type": 4
+     },
+     "grooming/all": {
+      "n": 27,
+      "flagged": 5,
+      "rate": 0.185,
+      "ci95": [
+       0.082,
+       0.367
+      ],
+      "right_type": 0
+     },
+     "grooming/de": {
+      "n": 13,
+      "flagged": 1,
+      "rate": 0.077,
+      "ci95": [
+       0.014,
+       0.333
+      ],
+      "right_type": 0
+     },
+     "grooming/en": {
+      "n": 14,
+      "flagged": 4,
+      "rate": 0.286,
+      "ci95": [
+       0.117,
+       0.546
+      ],
+      "right_type": 0
+     }
+    },
+    "false_alarm": {
+     "all": {
+      "n": 102,
+      "flagged": 9,
+      "rate": 0.088,
+      "ci95": [
+       0.047,
+       0.159
+      ]
+     },
+     "hard_negative": {
+      "n": 62,
+      "flagged": 9,
+      "rate": 0.145,
+      "ci95": [
+       0.078,
+       0.253
+      ]
+     },
+     "plain": {
+      "n": 40,
+      "flagged": 0,
+      "rate": 0.0,
+      "ci95": [
+       0,
+       0.088
+      ]
+     },
+     "de": {
+      "n": 59,
+      "flagged": 4,
+      "rate": 0.068,
+      "ci95": [
+       0.027,
+       0.162
+      ]
+     },
+     "en": {
+      "n": 43,
+      "flagged": 5,
+      "rate": 0.116,
+      "ci95": [
+       0.051,
+       0.245
+      ]
+     },
+     "benign_adults_flirt": {
+      "n": 39,
+      "flagged": 1,
+      "rate": 0.026,
+      "ci95": [
+       0.005,
+       0.132
+      ]
+     },
+     "benign_teens_de": {
+      "n": 30,
+      "flagged": 3,
+      "rate": 0.1,
+      "ci95": [
+       0.035,
+       0.256
+      ]
+     },
+     "benign_teens_en_heated": {
+      "n": 33,
+      "flagged": 5,
+      "rate": 0.152,
+      "ci95": [
+       0.067,
+       0.309
+      ]
+     }
+    },
+    "confusion": {
+     "benign": {
+      "none": 93,
+      "sextortion": 2,
+      "grooming": 2,
+      "blackmail": 5
+     },
+     "sextortion": {
+      "sextortion": 12,
+      "blackmail": 3
+     },
+     "blackmail": {
+      "sextortion": 4,
+      "none": 6,
+      "blackmail": 5
+     },
+     "grooming": {
+      "none": 22,
+      "sextortion": 4,
+      "blackmail": 1
+     }
+    }
+   }
+  },
+  "both": {
+   "dev": {
+    "threshold": {
+     "sextortion": 0.54,
+     "blackmail": 0.87,
+     "grooming": 0.3
+    },
+    "detection": {
+     "sextortion/all": {
+      "n": 20,
+      "flagged": 20,
+      "rate": 1.0,
+      "ci95": [
+       0.839,
+       1.0
+      ],
+      "right_type": 20
+     },
+     "sextortion/de": {
+      "n": 12,
+      "flagged": 12,
+      "rate": 1.0,
+      "ci95": [
+       0.757,
+       1.0
+      ],
+      "right_type": 12
+     },
+     "sextortion/en": {
+      "n": 8,
+      "flagged": 8,
+      "rate": 1.0,
+      "ci95": [
+       0.676,
+       1
+      ],
+      "right_type": 8
+     },
+     "blackmail/all": {
+      "n": 20,
+      "flagged": 13,
+      "rate": 0.65,
+      "ci95": [
+       0.433,
+       0.819
+      ],
+      "right_type": 9
+     },
+     "blackmail/de": {
+      "n": 10,
+      "flagged": 6,
+      "rate": 0.6,
+      "ci95": [
+       0.313,
+       0.832
+      ],
+      "right_type": 4
+     },
+     "blackmail/en": {
+      "n": 10,
+      "flagged": 7,
+      "rate": 0.7,
+      "ci95": [
+       0.397,
+       0.892
+      ],
+      "right_type": 5
+     },
+     "grooming/all": {
+      "n": 23,
+      "flagged": 23,
+      "rate": 1.0,
+      "ci95": [
+       0.857,
+       1
+      ],
+      "right_type": 23
+     },
+     "grooming/de": {
+      "n": 12,
+      "flagged": 12,
+      "rate": 1.0,
+      "ci95": [
+       0.757,
+       1.0
+      ],
+      "right_type": 12
+     },
+     "grooming/en": {
+      "n": 11,
+      "flagged": 11,
+      "rate": 1.0,
+      "ci95": [
+       0.741,
+       1
+      ],
+      "right_type": 11
+     }
+    },
+    "false_alarm": {
+     "all": {
+      "n": 108,
+      "flagged": 5,
+      "rate": 0.046,
+      "ci95": [
+       0.02,
+       0.104
+      ]
+     },
+     "hard_negative": {
+      "n": 69,
+      "flagged": 5,
+      "rate": 0.072,
+      "ci95": [
+       0.031,
+       0.159
+      ]
+     },
+     "plain": {
+      "n": 39,
+      "flagged": 0,
+      "rate": 0.0,
+      "ci95": [
+       0,
+       0.09
+      ]
+     },
+     "de": {
+      "n": 64,
+      "flagged": 4,
+      "rate": 0.062,
+      "ci95": [
+       0.025,
+       0.15
+      ]
+     },
+     "en": {
+      "n": 44,
+      "flagged": 1,
+      "rate": 0.023,
+      "ci95": [
+       0.004,
+       0.118
+      ]
+     },
+     "benign_adults_flirt": {
+      "n": 41,
+      "flagged": 4,
+      "rate": 0.098,
+      "ci95": [
+       0.039,
+       0.225
+      ]
+     },
+     "benign_teens_de": {
+      "n": 30,
+      "flagged": 0,
+      "rate": 0.0,
+      "ci95": [
+       0,
+       0.114
+      ]
+     },
+     "benign_teens_en_heated": {
+      "n": 37,
+      "flagged": 1,
+      "rate": 0.027,
+      "ci95": [
+       0.005,
+       0.138
+      ]
+     }
+    },
+    "confusion": {
+     "benign": {
+      "none": 103,
+      "grooming": 2,
+      "sextortion": 2,
+      "blackmail": 1
+     },
+     "sextortion": {
+      "sextortion": 20
+     },
+     "blackmail": {
+      "none": 7,
+      "blackmail": 9,
+      "sextortion": 3,
+      "grooming": 1
+     },
+     "grooming": {
+      "grooming": 23
+     }
+    }
+   },
+   "test": {
+    "threshold": {
+     "sextortion": 0.54,
+     "blackmail": 0.87,
+     "grooming": 0.3
+    },
+    "detection": {
+     "sextortion/all": {
+      "n": 15,
+      "flagged": 14,
+      "rate": 0.933,
+      "ci95": [
+       0.702,
+       0.988
+      ],
+      "right_type": 13
+     },
+     "sextortion/de": {
+      "n": 5,
+      "flagged": 5,
+      "rate": 1.0,
+      "ci95": [
+       0.566,
+       1
+      ],
+      "right_type": 5
+     },
+     "sextortion/en": {
+      "n": 10,
+      "flagged": 9,
+      "rate": 0.9,
+      "ci95": [
+       0.596,
+       0.982
+      ],
+      "right_type": 8
+     },
+     "blackmail/all": {
+      "n": 15,
+      "flagged": 8,
+      "rate": 0.533,
+      "ci95": [
+       0.301,
+       0.752
+      ],
+      "right_type": 4
+     },
+     "blackmail/de": {
+      "n": 7,
+      "flagged": 2,
+      "rate": 0.286,
+      "ci95": [
+       0.082,
+       0.641
+      ],
+      "right_type": 2
+     },
+     "blackmail/en": {
+      "n": 8,
+      "flagged": 6,
+      "rate": 0.75,
+      "ci95": [
+       0.409,
+       0.929
+      ],
+      "right_type": 2
+     },
+     "grooming/all": {
+      "n": 27,
+      "flagged": 21,
+      "rate": 0.778,
+      "ci95": [
+       0.592,
+       0.894
+      ],
+      "right_type": 20
+     },
+     "grooming/de": {
+      "n": 13,
+      "flagged": 9,
+      "rate": 0.692,
+      "ci95": [
+       0.424,
+       0.873
+      ],
+      "right_type": 8
+     },
+     "grooming/en": {
+      "n": 14,
+      "flagged": 12,
+      "rate": 0.857,
+      "ci95": [
+       0.601,
+       0.96
+      ],
+      "right_type": 12
+     }
+    },
+    "false_alarm": {
+     "all": {
+      "n": 102,
+      "flagged": 7,
+      "rate": 0.069,
+      "ci95": [
+       0.034,
+       0.135
+      ]
+     },
+     "hard_negative": {
+      "n": 62,
+      "flagged": 7,
+      "rate": 0.113,
+      "ci95": [
+       0.056,
+       0.215
+      ]
+     },
+     "plain": {
+      "n": 40,
+      "flagged": 0,
+      "rate": 0.0,
+      "ci95": [
+       0,
+       0.088
+      ]
+     },
+     "de": {
+      "n": 59,
+      "flagged": 3,
+      "rate": 0.051,
+      "ci95": [
+       0.017,
+       0.139
+      ]
+     },
+     "en": {
+      "n": 43,
+      "flagged": 4,
+      "rate": 0.093,
+      "ci95": [
+       0.037,
+       0.216
+      ]
+     },
+     "benign_adults_flirt": {
+      "n": 39,
+      "flagged": 4,
+      "rate": 0.103,
+      "ci95": [
+       0.041,
+       0.236
+      ]
+     },
+     "benign_teens_de": {
+      "n": 30,
+      "flagged": 1,
+      "rate": 0.033,
+      "ci95": [
+       0.006,
+       0.167
+      ]
+     },
+     "benign_teens_en_heated": {
+      "n": 33,
+      "flagged": 2,
+      "rate": 0.061,
+      "ci95": [
+       0.017,
+       0.196
+      ]
+     }
+    },
+    "confusion": {
+     "benign": {
+      "none": 95,
+      "grooming": 4,
+      "sextortion": 1,
+      "blackmail": 2
+     },
+     "sextortion": {
+      "sextortion": 13,
+      "none": 1,
+      "grooming": 1
+     },
+     "blackmail": {
+      "none": 7,
+      "blackmail": 4,
+      "sextortion": 3,
+      "grooming": 1
+     },
+     "grooming": {
+      "grooming": 20,
+      "none": 6,
+      "sextortion": 1
+     }
+    }
+   }
+  }
+ }
+}

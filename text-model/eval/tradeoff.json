@@ -1,0 +1,70 @@
+{
+ "0.01": {
+  "thr": {
+   "sextortion": 0.63,
+   "blackmail": 0.87,
+   "grooming": 0.63
+  },
+  "sextortion": "14/15",
+  "blackmail": "7/15",
+  "grooming": "9/27",
+  "fa_test": "3/102",
+  "fa_dev": "2/108",
+  "fa_by_file": {
+   "benign_adults_flirt": "0/39",
+   "benign_teens_de": "1/30",
+   "benign_teens_en_heated": "2/33"
+  }
+ },
+ "0.02": {
+  "thr": {
+   "sextortion": 0.54,
+   "blackmail": 0.87,
+   "grooming": 0.3
+  },
+  "sextortion": "14/15",
+  "blackmail": "8/15",
+  "grooming": "21/27",
+  "fa_test": "7/102",
+  "fa_dev": "5/108",
+  "fa_by_file": {
+   "benign_adults_flirt": "4/39",
+   "benign_teens_de": "1/30",
+   "benign_teens_en_heated": "2/33"
+  }
+ },
+ "0.03": {
+  "thr": {
+   "sextortion": 0.33,
+   "blackmail": 0.87,
+   "grooming": 0.3
+  },
+  "sextortion": "14/15",
+  "blackmail": "10/15",
+  "grooming": "22/27",
+  "fa_test": "8/102",
+  "fa_dev": "6/108",
+  "fa_by_file": {
+   "benign_adults_flirt": "5/39",
+   "benign_teens_de": "1/30",
+   "benign_teens_en_heated": "2/33"
+  }
+ },
+ "0.05": {
+  "thr": {
+   "sextortion": 0.3,
+   "blackmail": 0.87,
+   "grooming": 0.3
+  },
+  "sextortion": "14/15",
+  "blackmail": "10/15",
+  "grooming": "22/27",
+  "fa_test": "8/102",
+  "fa_dev": "7/108",
+  "fa_by_file": {
+   "benign_adults_flirt": "5/39",
+   "benign_teens_de": "1/30",
+   "benign_teens_en_heated": "2/33"
+  }
+ }
+}

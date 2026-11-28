@@ -1,0 +1,9 @@
+# Third-party data and build outputs: rebuild locally
+text-model/data/
+image-model/data/benign/
+
+# Local noise
+__pycache__/
+*.pyc
+*.log
+.venv/

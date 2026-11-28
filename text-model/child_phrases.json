@@ -1,0 +1,145 @@
+{
+  "version": "0.1",
+  "date": "2026-11-28",
+  "languages": ["de", "en"],
+  "how_to_use": {
+    "principle": "The local LLM never writes text for the child. It receives the detected threat, the cues that fired and the child's answers, and returns a list of phrase ids from this file. The app shows the phrases in that order.",
+    "llm_output_format": "{\"phrases\": [\"id\", \"id\", ...]}",
+    "selection_rules": [
+      "Start with exactly one 'checkin.open' phrase and up to two 'observed' phrases that match the cues.",
+      "Ask one 'question' at a time. Never show an 'explain' phrase before the child has answered.",
+      "If the child answers 'no' or dismisses, show one 'close.dismissed' phrase and stop. Do not argue.",
+      "If the child answers 'yes' or 'not sure', show 'reassure', then the 'explain' and 'steps' phrases for the threat, then 'help'.",
+      "Offer 'parent' phrases only after 'help', and only as the child's choice.",
+      "If the child mentions being in danger right now, or a meeting that is about to happen, show 'acute' first.",
+      "Never state that the child is a victim, never name or judge the other person, never ask for details of pictures."
+    ],
+    "tone": "Calm, short, on the child's side. Written for ages 11 to 17.",
+    "sources": "Wording follows published guidance for sextortion victims (do not pay, do not delete, it is not your fault, tell someone) and guidance on asking children open, non-leading questions. Helpline hours were taken from the organisations' websites on 2026-11-28 and must be re-checked before any release."
+  },
+  "phrases": {
+    "checkin.open": [
+      {"id": "open.1", "de": "Hey, kurze Frage. Mir ist in einem Chat etwas aufgefallen. Hast du kurz Zeit?", "en": "Hey, quick question. I noticed something in one of your chats. Do you have a moment?"},
+      {"id": "open.2", "de": "Ich bin die Schutz-App auf deinem Handy. Ich möchte kurz nachfragen, ob bei dir alles okay ist.", "en": "I'm the safety app on your phone. I'd like to check that everything is okay with you."},
+      {"id": "open.3", "de": "Nur du siehst das hier. Ich schicke nichts weiter.", "en": "Only you can see this. I don't send anything to anyone."},
+      {"id": "open.4", "de": "Ich kann mich auch irren. Deshalb frage ich dich.", "en": "I might be wrong. That's why I'm asking you."}
+    ],
+    "observed": [
+      {"id": "obs.silence", "cue": "silence", "de": "Jemand hat dich gebeten, etwas geheim zu halten oder einen Chat zu löschen.", "en": "Someone asked you to keep something secret or to delete a chat."},
+      {"id": "obs.image_threat", "cue": "share_threat", "de": "Jemand hat geschrieben, dass er etwas von dir an andere schicken oder posten will.", "en": "Someone wrote that they would send or post something of yours to other people."},
+      {"id": "obs.payment", "cue": "payment_demand", "de": "Jemand verlangt Geld oder Gutscheine von dir.", "en": "Someone is asking you for money or gift cards."},
+      {"id": "obs.deadline", "cue": "deadline", "de": "Jemand setzt dich unter Zeitdruck.", "en": "Someone is putting you under time pressure."},
+      {"id": "obs.violence", "cue": "threat_violence", "de": "Jemand hat dir gedroht.", "en": "Someone has threatened you."},
+      {"id": "obs.more_images", "cue": "more_images_demand", "de": "Jemand verlangt weitere Bilder von dir.", "en": "Someone is demanding more pictures from you."},
+      {"id": "obs.age", "cue": "age_probe", "de": "Jemand, den du noch nicht lange kennst, fragt nach deinem Alter.", "en": "Someone you haven't known for long is asking about your age."},
+      {"id": "obs.alone", "cue": "alone_probe", "de": "Jemand fragt, ob du allein bist oder ob deine Eltern dein Handy sehen.", "en": "Someone is asking whether you are alone or whether your parents see your phone."},
+      {"id": "obs.switch", "cue": "platform_switch", "de": "Jemand möchte, dass ihr in eine andere, privatere App wechselt.", "en": "Someone wants you to move to another, more private app."},
+      {"id": "obs.gift", "cue": "gift_offer", "de": "Jemand bietet dir Geschenke, Geld oder eine besondere Chance an.", "en": "Someone is offering you gifts, money or a special opportunity."},
+      {"id": "obs.flattery", "cue": "flattery_isolation", "de": "Jemand sagt, nur er verstehe dich, oder redet schlecht über deine Eltern oder Freunde.", "en": "Someone says only they understand you, or talks badly about your parents or friends."},
+      {"id": "obs.meet", "cue": "meet_push", "de": "Jemand möchte dich allein treffen oder fragt, wo du wohnst.", "en": "Someone wants to meet you alone or is asking where you live."},
+      {"id": "obs.photo", "cue": "photo_request", "de": "Jemand bittet dich um Fotos von dir.", "en": "Someone is asking you for photos of yourself."},
+      {"id": "obs.pressure", "cue": "pressure", "de": "Jemand drängt dich, obwohl du gezögert hast.", "en": "Someone keeps pushing after you hesitated."}
+    ],
+    "question": [
+      {"id": "q.know_person", "de": "Kennst du diese Person auch im echten Leben?", "en": "Do you know this person in real life too?", "answers": ["yes", "no", "not_sure"]},
+      {"id": "q.feel", "de": "Wie fühlst du dich mit diesem Chat?", "en": "How do you feel about this chat?", "answers": ["fine", "uneasy", "scared", "rather_not_say"]},
+      {"id": "q.pressure", "de": "Fühlst du dich gerade unter Druck gesetzt?", "en": "Do you feel under pressure right now?", "answers": ["yes", "no", "not_sure"]},
+      {"id": "q.threat", "de": "Droht dir gerade jemand oder verlangt etwas von dir?", "en": "Is someone threatening you or demanding something from you right now?", "answers": ["yes", "no", "not_sure"]},
+      {"id": "q.want_info", "de": "Möchtest du wissen, was du jetzt tun kannst?", "en": "Would you like to know what you can do now?", "answers": ["yes", "later", "no"]},
+      {"id": "q.safe_now", "de": "Bist du gerade an einem sicheren Ort?", "en": "Are you somewhere safe right now?", "answers": ["yes", "no"]},
+      {"id": "q.meeting_planned", "de": "Ist ein Treffen mit dieser Person geplant?", "en": "Is a meeting with this person planned?", "answers": ["yes", "no"]}
+    ],
+    "reassure": [
+      {"id": "re.not_fault", "de": "Das ist nicht deine Schuld.", "en": "This is not your fault."},
+      {"id": "re.not_alone", "de": "Du bist damit nicht allein. Das passiert vielen Jugendlichen.", "en": "You are not alone in this. It happens to many young people."},
+      {"id": "re.no_trouble", "de": "Du bekommst deswegen keinen Ärger von mir. Ich bin auf deiner Seite.", "en": "You are not in trouble with me. I'm on your side."},
+      {"id": "re.good_step", "de": "Gut, dass du geantwortet hast. Das war ein wichtiger Schritt.", "en": "It's good that you answered. That was an important step."},
+      {"id": "re.time", "de": "Du musst nichts sofort entscheiden. Atme kurz durch.", "en": "You don't have to decide anything right away. Take a breath."},
+      {"id": "re.fixable", "de": "Es gibt Menschen, die genau bei so etwas helfen. Es gibt einen Weg da raus.", "en": "There are people who help with exactly this. There is a way out."}
+    ],
+    "explain": {
+      "sextortion": [
+        {"id": "ex.sx.what", "de": "Was du beschreibst, passt zu einer bekannten Masche. Jemand droht, Bilder zu verbreiten, um Geld oder mehr Bilder zu bekommen.", "en": "What you describe matches a known scam. Someone threatens to share pictures to get money or more pictures."},
+        {"id": "ex.sx.script", "de": "Die Täter schreiben vielen Menschen fast denselben Text. Es geht ihnen um Geld, nicht um dich persönlich.", "en": "The people behind it send almost the same text to many people. They are after money, not you personally."},
+        {"id": "ex.sx.pay", "de": "Bezahlen beendet es meistens nicht. Oft fordern sie danach mehr.", "en": "Paying usually doesn't end it. They often ask for more afterwards."},
+        {"id": "ex.sx.crime", "de": "Was diese Person tut, ist eine Straftat. Du hast nichts Falsches getan.", "en": "What this person is doing is a crime. You have done nothing wrong."}
+      ],
+      "blackmail": [
+        {"id": "ex.bm.what", "de": "Jemand versucht, dich mit einer Drohung zu etwas zu zwingen. Das nennt man Erpressung oder Nötigung.", "en": "Someone is trying to force you into something with a threat. That is called blackmail or coercion."},
+        {"id": "ex.bm.silence", "de": "Wer droht, will meistens, dass du schweigst. Mit jemandem zu reden nimmt der Drohung die Kraft.", "en": "People who threaten usually want you to stay silent. Talking to someone takes the power out of the threat."},
+        {"id": "ex.bm.crime", "de": "Drohen und Erpressen sind verboten, auch unter Jugendlichen.", "en": "Threatening and blackmailing are against the law, also between young people."},
+        {"id": "ex.bm.giving", "de": "Nachgeben macht es selten besser. Oft kommen dann neue Forderungen.", "en": "Giving in rarely makes it better. New demands often follow."}
+      ],
+      "grooming": [
+        {"id": "ex.gr.what", "de": "Manche Erwachsene bauen online gezielt Vertrauen zu Jugendlichen auf, um sie später auszunutzen. Einige Dinge in diesem Chat passen zu diesem Muster.", "en": "Some adults deliberately build trust with young people online in order to take advantage of them later. Some things in this chat fit that pattern."},
+        {"id": "ex.gr.unsure", "de": "Das heißt nicht, dass es hier so ist. Es lohnt sich aber, genauer hinzuschauen.", "en": "That doesn't mean it is the case here. But it's worth taking a closer look."},
+        {"id": "ex.gr.signs", "de": "Warnzeichen sind: Geheimhaltung, Geschenke, Fragen ob du allein bist, Drängen auf Fotos oder ein Treffen.", "en": "Warning signs are: secrecy, gifts, questions about whether you're alone, pushing for photos or a meeting."},
+        {"id": "ex.gr.secret", "de": "Wer es gut mit dir meint, verlangt nicht, dass du es vor deinen Eltern geheim hältst.", "en": "Someone who means well doesn't ask you to keep it secret from your parents."},
+        {"id": "ex.gr.feeling", "de": "Wenn sich etwas komisch anfühlt, darfst du diesem Gefühl trauen.", "en": "If something feels off, you are allowed to trust that feeling."}
+      ]
+    },
+    "steps": {
+      "sextortion": [
+        {"id": "st.sx.nopay", "de": "Zahl nichts und schick keine weiteren Bilder.", "en": "Don't pay and don't send any more pictures."},
+        {"id": "st.sx.stop", "de": "Antworte der Person nicht mehr.", "en": "Stop replying to the person."},
+        {"id": "st.sx.keep", "de": "Lösch den Chat nicht. Er ist ein Beweis.", "en": "Don't delete the chat. It is evidence."},
+        {"id": "st.sx.capture", "de": "Mach Screenshots von den Drohungen, dem Profilnamen und den Zahlungsdaten. Fotografiere keine intimen Bilder ab.", "en": "Take screenshots of the threats, the profile name and the payment details. Don't screenshot any intimate pictures."},
+        {"id": "st.sx.block", "de": "Melde das Profil in der App und blockiere es danach.", "en": "Report the profile in the app, then block it."},
+        {"id": "st.sx.takedown", "de": "Mit „Take It Down“ kannst du helfen, dass ein Bild auf großen Plattformen nicht verbreitet wird. Das Bild verlässt dabei dein Handy nicht.", "en": "With \"Take It Down\" you can help stop a picture from spreading on major platforms. The picture never leaves your phone."},
+        {"id": "st.sx.tell", "de": "Sprich mit einem Erwachsenen, dem du vertraust, oder mit einer Beratungsstelle.", "en": "Talk to an adult you trust, or to a helpline."}
+      ],
+      "blackmail": [
+        {"id": "st.bm.nogive", "de": "Gib der Forderung nicht nach.", "en": "Don't give in to the demand."},
+        {"id": "st.bm.keep", "de": "Heb die Nachrichten auf und mach Screenshots.", "en": "Keep the messages and take screenshots."},
+        {"id": "st.bm.stop", "de": "Du musst nicht antworten.", "en": "You don't have to reply."},
+        {"id": "st.bm.tell", "de": "Erzähl es jemandem, dem du vertraust: Eltern, Lehrkraft, Schulsozialarbeit oder Beratung.", "en": "Tell someone you trust: a parent, a teacher, a school counsellor or a helpline."},
+        {"id": "st.bm.block", "de": "Melde und blockiere die Person, sobald du die Screenshots hast.", "en": "Report and block the person once you have the screenshots."}
+      ],
+      "grooming": [
+        {"id": "st.gr.pause", "de": "Du darfst den Chat jederzeit pausieren oder beenden. Du schuldest niemandem eine Antwort.", "en": "You can pause or end the chat at any time. You don't owe anyone a reply."},
+        {"id": "st.gr.nophoto", "de": "Schick keine Fotos, die du nicht auch deiner Familie zeigen würdest.", "en": "Don't send photos you wouldn't also show your family."},
+        {"id": "st.gr.nomeet", "de": "Triff niemanden allein, den du nur online kennst. Wenn überhaupt, dann an einem belebten Ort und mit einem Erwachsenen.", "en": "Don't meet anyone alone whom you only know online. If at all, then in a busy place and with an adult."},
+        {"id": "st.gr.noaddress", "de": "Gib deine Adresse, deine Schule oder deinen Standort nicht weiter.", "en": "Don't share your address, your school or your location."},
+        {"id": "st.gr.keep", "de": "Lösch den Chat nicht, auch wenn die Person das möchte.", "en": "Don't delete the chat, even if the person asks you to."},
+        {"id": "st.gr.tell", "de": "Zeig den Chat jemandem, dem du vertraust, und frag nach einer zweiten Meinung.", "en": "Show the chat to someone you trust and ask for a second opinion."}
+      ]
+    },
+    "help": [
+      {"id": "help.intro", "de": "Hier sind Menschen, die dir kostenlos und vertraulich helfen:", "en": "Here are people who will help you for free and in confidence:"},
+      {"id": "help.ngk", "de": "Nummer gegen Kummer: 116 111, Montag bis Samstag 14 bis 20 Uhr. Anonym und kostenlos.", "en": "Nummer gegen Kummer (children's helpline): 116 111, Monday to Saturday 2 pm to 8 pm. Anonymous and free.", "action": "tel:116111"},
+      {"id": "help.krisenchat", "de": "krisenchat: Chat-Beratung rund um die Uhr, für alle unter 25.", "en": "krisenchat: chat counselling around the clock, for anyone under 25.", "action": "https://krisenchat.de/"},
+      {"id": "help.hilfetelefon", "de": "Hilfe-Telefon Sexueller Missbrauch: 0800 22 55 530. Kostenlos und anonym.", "en": "Sexual abuse helpline (Hilfe-Telefon Sexueller Missbrauch): 0800 22 55 530. Free and anonymous.", "action": "tel:08002255530"},
+      {"id": "help.juuuport", "de": "JUUUPORT: Jugendliche beraten Jugendliche online, Antwort innerhalb von etwa zwei Tagen.", "en": "JUUUPORT: young people advise young people online, reply within about two days.", "action": "https://www.juuuport.de/beratung"},
+      {"id": "help.takeitdown", "de": "Take It Down: hilft, intime Bilder von unter 18-Jährigen von Plattformen fernzuhalten.", "en": "Take It Down: helps keep intimate pictures of under-18s off platforms.", "action": "https://takeitdown.ncmec.org/"},
+      {"id": "help.police", "de": "Du kannst Anzeige bei der Polizei erstatten. Eine Beratungsstelle kann dich dabei begleiten.", "en": "You can report this to the police. A helpline can support you with that."},
+      {"id": "help.choice", "de": "Du entscheidest, mit wem du sprichst.", "en": "You decide who you talk to."}
+    ],
+    "acute": [
+      {"id": "acute.110", "de": "Wenn du in Gefahr bist, ruf sofort die 110 an.", "en": "If you are in danger, call 110 (police) right now.", "action": "tel:110"},
+      {"id": "acute.adult", "de": "Geh zu einem Erwachsenen in deiner Nähe und sag, dass du Hilfe brauchst.", "en": "Go to an adult near you and say that you need help."},
+      {"id": "acute.nomeet", "de": "Bitte geh nicht allein zu dem Treffen.", "en": "Please don't go to the meeting alone."},
+      {"id": "acute.self", "de": "Wenn du daran denkst, dir etwas anzutun: Bitte schreib jetzt krisenchat oder ruf die 116 111 an. Du bist wichtig.", "en": "If you are thinking about hurting yourself: please message krisenchat or call 116 111 now. You matter.", "action": "https://krisenchat.de/"}
+    ],
+    "parent": [
+      {"id": "par.offer", "de": "Möchtest du, dass ich deinen Eltern einen kurzen Hinweis schicke, dass du reden möchtest? Ich schicke keine Chats und keine Bilder.", "en": "Would you like me to send your parents a short note that you'd like to talk? I won't send any chats or pictures.", "answers": ["yes", "no", "later"]},
+      {"id": "par.why", "de": "Viele Eltern reagieren ruhiger, als man denkt, wenn sie wissen, dass man erpresst oder bedrängt wird.", "en": "Many parents react more calmly than you'd expect once they know you are being blackmailed or pressured."},
+      {"id": "par.other", "de": "Wenn deine Eltern nicht die Richtigen dafür sind, ist das okay. Dann wähle lieber eine Beratungsstelle oder eine andere Vertrauensperson.", "en": "If your parents aren't the right people for this, that's okay. Choose a helpline or another trusted adult instead."},
+      {"id": "par.starter", "de": "Ein möglicher erster Satz: „Mir ist online etwas passiert und ich brauche deine Hilfe.“", "en": "A possible first sentence: \"Something happened to me online and I need your help.\""}
+    ],
+    "close": {
+      "dismissed": [
+        {"id": "cl.ok", "de": "Alles klar, dann habe ich mich geirrt. Danke, dass du geantwortet hast.", "en": "All right, then I was wrong. Thanks for answering."},
+        {"id": "cl.later", "de": "Wenn sich etwas ändert, findest du Hilfe jederzeit hier in der App.", "en": "If anything changes, you can find help here in the app at any time."}
+      ],
+      "helped": [
+        {"id": "cl.proud", "de": "Du hast das gut gemacht.", "en": "You handled that well."},
+        {"id": "cl.here", "de": "Ich bleibe hier. Du kannst diese Infos jederzeit wieder öffnen.", "en": "I'm still here. You can open this information again at any time."}
+      ]
+    }
+  },
+  "parent_note_text": {
+    "about": "The only text ever sent to a parent, and only if the child chooses it. It carries no content from any chat.",
+    "de": "Dein Kind möchte mit dir über etwas sprechen, das online passiert ist. Bitte hör zuerst zu, bleib ruhig und mach keine Vorwürfe. Hilfe für Eltern: Elterntelefon 0800 111 0550.",
+    "en": "Your child would like to talk to you about something that happened online. Please listen first, stay calm and don't blame. Help for parents (Germany): Elterntelefon 0800 111 0550."
+  }
+}

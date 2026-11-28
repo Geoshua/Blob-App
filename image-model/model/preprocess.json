@@ -1,0 +1,25 @@
+{
+  "source": "Marqo/nsfw-image-detection-384",
+  "licence": "Apache-2.0",
+  "input_name": "pixels",
+  "output_name": "logits",
+  "input_size": 384,
+  "layout": "NCHW, RGB, float32",
+  "resize": "shorter side to 384 (bicubic), centre crop 384",
+  "crop_pct": 1.0,
+  "mean": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "std": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "labels": [
+    "NSFW",
+    "SFW"
+  ],
+  "score": "softmax(logits)[labels.index('NSFW')]"
+}
