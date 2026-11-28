@@ -7,6 +7,7 @@ attempts. Prototype.
 |---|---|
 | `PLAN.md` | Phased implementation plan |
 | `SPEC-app.md` | Android app specification |
+| `SPEC-web.md` | Help platform (web) specification |
 | `DATASETS.md` | Shortlist of usable datasets |
 | `DOCS-detection-summary.md` | Status and measured results of both detectors |
 | `research/` | Research reports and dataset catalogues |
