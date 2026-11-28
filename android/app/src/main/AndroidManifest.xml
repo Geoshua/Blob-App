@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- No INTERNET permission: captured content cannot leave the device through this app. -->
+    <!-- To tell the user about a flagged message. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".App"

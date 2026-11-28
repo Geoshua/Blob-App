@@ -13,6 +13,7 @@ Status 2026-11-28: first working version, German and English. Prototype quality.
 | `encoder.py`, `train.py` | Frozen `intfloat/multilingual-e5-small` + logistic regression, saved as `model/head.json` |
 | `detect.py` | Rule layer + classifier, one decision per chat window |
 | `thresholds.json` | Thresholds tuned on the dev half of the persona chats |
+| `export_parity.py` | Writes the fixtures that keep the Android port of the rule layer equal to `rules.py` |
 | `evaluate.py` | Scores the persona chats, writes `eval/report.json` |
 | `eval/personas/*.jsonl` | The 210 harmless test chats; the 120 threat and warning-sign chats are private |
 | `child_phrases.json` | 82 pre-written sentences for the child (DE + EN) |

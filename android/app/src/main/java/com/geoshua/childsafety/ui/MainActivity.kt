@@ -1,9 +1,14 @@
 package com.geoshua.childsafety.ui
 
+import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -20,20 +25,26 @@ import com.geoshua.childsafety.R
 import com.geoshua.childsafety.capture.CaptureHub
 import com.geoshua.childsafety.capture.NotificationReaderService
 import com.geoshua.childsafety.capture.ScreenReaderService
-import com.geoshua.childsafety.core.MessageEvent
+import com.geoshua.childsafety.core.detect.AssessedEvent
+import com.geoshua.childsafety.core.detect.ThreatType
+import kotlin.math.roundToInt
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
  * Capture status and debug screen: shows whether both sources are switched on, links to the
- * settings pages that switch them on, and lists what was captured since the app started.
+ * settings pages that switch them on, and lists what was captured since the app started, each
+ * message with its verdict. Above the list: how many messages were scored and flagged.
  */
 class MainActivity : Activity(), CaptureHub.Listener {
 
     private lateinit var notificationStatus: TextView
     private lateinit var screenStatus: TextView
+    private lateinit var alertStatus: TextView
     private lateinit var count: TextView
+    private lateinit var counters: TextView
+    private var flaggedOnly = false
     private lateinit var adapter: ArrayAdapter<String>
     private val clock = SimpleDateFormat("HH:mm:ss", Locale.ROOT)
 
@@ -61,6 +72,8 @@ class MainActivity : Activity(), CaptureHub.Listener {
             )
         })
 
+        alertStatus = TextView(this).also(column::addView)
+
         if (BuildConfig.SHOW_CONTENT) {
             column.addView(CheckBox(this).apply {
                 setText(R.string.toggle_dump_trees)
@@ -75,8 +88,17 @@ class MainActivity : Activity(), CaptureHub.Listener {
             refreshList()
         })
         if (BuildConfig.SHOW_CONTENT) actions.addView(button(R.string.action_share) { export() })
+        actions.addView(button(R.string.action_senders) { showSenders() })
         column.addView(actions)
 
+        column.addView(CheckBox(this).apply {
+            setText(R.string.toggle_flagged_only)
+            setOnCheckedChangeListener { _, checked ->
+                flaggedOnly = checked
+                refreshList()
+            }
+        })
+        counters = TextView(this).also(column::addView)
         count = TextView(this).also(column::addView)
         adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, ArrayList<String>())
         column.addView(
@@ -84,6 +106,18 @@ class MainActivity : Activity(), CaptureHub.Listener {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
         )
         setContentView(column)
+
+        // Android 13+ shows no notification until the user has allowed it.
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        refreshStatus()
     }
 
     override fun onResume() {
@@ -98,7 +132,7 @@ class MainActivity : Activity(), CaptureHub.Listener {
         super.onPause()
     }
 
-    override fun onEvents(events: List<MessageEvent>) = refreshList()
+    override fun onEvents(events: List<AssessedEvent>) = refreshList()
 
     private fun refreshStatus() {
         notificationStatus.setText(
@@ -109,6 +143,9 @@ class MainActivity : Activity(), CaptureHub.Listener {
             if (ScreenReaderService.connected) R.string.status_screen_on
             else R.string.status_screen_off
         )
+        val alertsOn = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+        alertStatus.visibility = if (alertsOn) View.GONE else View.VISIBLE
+        alertStatus.setText(R.string.status_alerts_off)
     }
 
     private fun notificationAccessGranted(): Boolean {
@@ -120,32 +157,76 @@ class MainActivity : Activity(), CaptureHub.Listener {
 
     private fun refreshList() {
         val events = CaptureHub.store.snapshot()
+        val log = CaptureHub.flagLog
+        val byType = log.byType()
+        counters.text = if (!CaptureHub.detectorReady) getString(R.string.detector_missing)
+        else getString(
+            R.string.counters,
+            log.scoredCount,
+            log.flaggedCount,
+            byType[ThreatType.SEXTORTION] ?: 0,
+            byType[ThreatType.BLACKMAIL] ?: 0,
+            byType[ThreatType.GROOMING] ?: 0,
+        )
         count.text = getString(R.string.captured_count, events.size)
+        val shown = if (flaggedOnly) events.filter { it.assessment.flagged } else events
         adapter.clear()
-        adapter.addAll(events.asReversed().map(::line))
+        adapter.addAll(shown.asReversed().map(::line))
     }
 
-    private fun line(e: MessageEvent): String {
+    private fun line(item: AssessedEvent): String {
+        val e = item.event
         val head = "${clock.format(Date(e.observedAtMillis))}  ${e.app}  ${e.source}  ${e.direction}"
-        val who = e.debugTitle ?: e.contactKey.take(8)
+        val who = listOfNotNull(e.debugTitle, e.debugSender?.takeIf { it != e.debugTitle })
+            .joinToString(" / ").ifEmpty { e.contactKey.take(8) }
         val body = if (BuildConfig.SHOW_CONTENT) e.text
         else getString(R.string.content_hidden, e.text.length)
-        return "$head\n$who: $body"
+        return "$head\n$who: $body\n${verdict(item)}"
+    }
+
+    private fun verdict(item: AssessedEvent): String {
+        val a = item.assessment
+        val percent = (a.confidence * 100).roundToInt()
+        val cues = a.cues.joinToString(", ")
+        val type = a.type
+        return when {
+            !a.scored -> getString(R.string.verdict_not_scored)
+            type == null -> getString(R.string.verdict_clean)
+            a.flagged -> getString(R.string.verdict_flagged, type.key, percent, cues)
+            else -> getString(R.string.verdict_cue, percent, type.key, cues)
+        }
+    }
+
+    private fun showSenders() {
+        val senders = CaptureHub.flagLog.bySender()
+        val text = if (senders.isEmpty()) getString(R.string.senders_empty)
+        else senders.joinToString("\n\n") { s ->
+            val types = s.byType.entries.joinToString(", ") { "${it.key.key} ${it.value}" }
+            "${s.senderLabel ?: s.contactKey.take(8)} (${s.app})\n" +
+                "${s.flagged} flagged: $types\nlast ${clock.format(Date(s.lastFlagAtMillis))}"
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.senders_title)
+            .setMessage(text)
+            .setPositiveButton(R.string.action_ok, null)
+            .show()
     }
 
     /** Demo builds only: hand the in-memory buffer to another app as JSON lines. */
     private fun export() {
         // Intents carry about 1 MB at most; keep the newest messages that fit well below that.
         var budget = EXPORT_MAX_CHARS
-        val events = CaptureHub.store.snapshot().takeLastWhile { e ->
-            budget -= e.text.length + 200
+        val events = CaptureHub.store.snapshot().takeLastWhile { item ->
+            budget -= item.event.text.length + 300
             budget >= 0
         }
         if (events.isEmpty()) {
             Toast.makeText(this, R.string.nothing_to_share, Toast.LENGTH_SHORT).show()
             return
         }
-        val jsonl = events.joinToString("\n") { e ->
+        val jsonl = events.joinToString("\n") { item ->
+            val e = item.event
+            val a = item.assessment
             org.json.JSONObject()
                 .put("app", e.app.name)
                 .put("contact", e.contactKey)
@@ -156,6 +237,12 @@ class MainActivity : Activity(), CaptureHub.Listener {
                 .put("observed_at", e.observedAtMillis)
                 .put("sent_at", e.sentAtMillis ?: org.json.JSONObject.NULL)
                 .put("text", e.text)
+                .put("sender", e.debugSender ?: org.json.JSONObject.NULL)
+                .put("scored", a.scored)
+                .put("confidence", a.confidence)
+                .put("flagged", a.flagged)
+                .put("flag_type", a.type?.key ?: org.json.JSONObject.NULL)
+                .put("cues", org.json.JSONArray(a.cues))
                 .toString()
         }
         val send = Intent(Intent.ACTION_SEND)

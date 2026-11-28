@@ -11,8 +11,8 @@ android {
         applicationId = "com.geoshua.childsafety"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     buildFeatures { buildConfig = true }
@@ -44,9 +44,20 @@ android {
     kotlinOptions { jvmTarget = "17" }
 
     lint { abortOnError = true }
+
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/detectorAssets"))
 }
+
+// The cue lists and thresholds have one source, ../text-model. The build copies them into the APK.
+val copyDetectorAssets = tasks.register<Copy>("copyDetectorAssets") {
+    from(rootProject.file("../text-model")) { include("cues.json", "thresholds.json") }
+    into(layout.buildDirectory.dir("generated/detectorAssets/detector"))
+}
+tasks.named("preBuild") { dependsOn(copyDetectorAssets) }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     testImplementation("junit:junit:4.13.2")
+    // android.jar only has stubs of org.json; unit tests need the real one.
+    testImplementation("org.json:json:20240303")
 }

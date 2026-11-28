@@ -26,7 +26,7 @@ class ScreenReaderService : AccessibilityService() {
     private val readScreen = Runnable { readActiveWindow() }
 
     override fun onServiceConnected() {
-        CaptureHub.init()
+        CaptureHub.init(this)
         tracker = ScreenTracker(CaptureHub.keyer, includeDebugTitle = BuildConfig.SHOW_CONTENT)
         connected = true
         Log.i(TAG, "connected")

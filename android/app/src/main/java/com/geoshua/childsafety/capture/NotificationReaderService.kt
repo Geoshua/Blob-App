@@ -18,7 +18,7 @@ import com.geoshua.childsafety.core.RawNotification
 class NotificationReaderService : NotificationListenerService() {
 
     private val normaliser by lazy {
-        CaptureHub.init()
+        CaptureHub.init(this)
         NotificationNormaliser(CaptureHub.keyer, includeDebugTitle = BuildConfig.SHOW_CONTENT)
     }
 

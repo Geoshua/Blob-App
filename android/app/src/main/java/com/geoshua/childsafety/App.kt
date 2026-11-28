@@ -6,6 +6,6 @@ import com.geoshua.childsafety.capture.CaptureHub
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
-        CaptureHub.init()
+        CaptureHub.init(this)
     }
 }

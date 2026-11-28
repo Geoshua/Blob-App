@@ -54,6 +54,7 @@ class NotificationNormaliser(
                 source = Source.NOTIFICATION,
                 sentAtMillis = m.timestampMillis.takeIf { it > 0 },
                 debugTitle = title.takeIf { includeDebugTitle },
+                debugSender = m.sender?.takeIf { includeDebugTitle && !outgoing },
             )
         }
     }
