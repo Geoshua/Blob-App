@@ -13,6 +13,10 @@ class FlagEngineTest {
         assertEquals(realCues.names, used)
     }
 
+    @Test fun noCuePatternIsRejected() {
+        assertEquals(emptyList<String>(), realCues.rejected)
+    }
+
     @Test fun harmlessMessageScoresZeroAndIsNotFlagged() {
         val a = newEngine().assess(incoming("kommst du morgen zum training?"))
         assertTrue(a.scored)

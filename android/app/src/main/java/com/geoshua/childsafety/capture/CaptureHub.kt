@@ -84,6 +84,11 @@ object CaptureHub {
             }
         }
 
+    /** Why the detector is off, or which patterns were left out. Null when all is well. */
+    @Volatile
+    var detectorProblem: String? = null
+        private set
+
     /** Demo builds only: log the node tree of chat screens, to write app adapters from. */
     @Volatile
     var dumpTrees: Boolean = false
@@ -95,6 +100,12 @@ object CaptureHub {
         if (notifier == null) notifier = FlagNotifier(app)
         if (engine == null) {
             engine = try {
+                val cues = CueSet.fromJson(readAsset(app, "detector/cues.json"))
+                if (cues.rejected.isNotEmpty()) {
+                    detectorProblem = "${cues.rejected.size} cue patterns left out: " +
+                        cues.rejected.take(3).joinToString("; ")
+                    Log.e(TAG, "cue patterns rejected: ${cues.rejected}")
+                }
                 val fusion = try {
                     FusionConfig.fromJson(readAsset(app, "detector/fusion.json"))
                 } catch (e: Exception) {
@@ -103,13 +114,14 @@ object CaptureHub {
                 }
                 modelBundled = app.assets.list("model")?.contains("model.onnx") == true
                 FlagEngine(
-                    CueSet.fromJson(readAsset(app, "detector/cues.json")),
+                    cues,
                     Thresholds.fromJson(readAsset(app, "detector/thresholds.json")),
                     stageModel = if (modelBundled && fusion.mode != FusionMode.OFF) lazyModel(app) else null,
                     fusion = fusion,
                 )
             } catch (e: Exception) {
                 Log.e(TAG, "detector could not be loaded; messages will not be scored", e)
+                detectorProblem = "${e.javaClass.simpleName}: ${e.message?.take(200)}"
                 null
             }
         }
@@ -127,15 +139,17 @@ object CaptureHub {
         return StageModel { text -> loaded?.scores(text) }
     }
 
-    fun submit(events: List<MessageEvent>) {
-        if (events.isEmpty()) return
-        if (engine?.modelMode != FusionMode.OFF && engine != null) modelWorker.execute { process(events) }
-        else process(events)
+    /** Returns how many of [events] were new. With the stage model they are scored on its thread. */
+    fun submit(events: List<MessageEvent>): Int {
+        val fresh = events.filter(deduper::isNew)
+        if (fresh.isEmpty()) return 0
+        val detector = engine
+        if (detector != null && detector.modelMode != FusionMode.OFF) modelWorker.execute { process(fresh) }
+        else process(fresh)
+        return fresh.size
     }
 
-    private fun process(events: List<MessageEvent>) {
-        val fresh = events.filter(deduper::isNew)
-        if (fresh.isEmpty()) return
+    private fun process(fresh: List<MessageEvent>) {
         val detector = engine
         val assessed = fresh.map { AssessedEvent(it, detector?.assess(it) ?: Assessment.NOT_SCORED) }
         for (item in assessed) {

@@ -27,7 +27,7 @@
     <string name="flag_text_demo">From %1$s · %2$s · cues: %3$s</string>
     <string name="flag_text_neutral">Tap to open Safety Buddy</string>
     <string name="counters">Scored: %1$d · Flagged: %2$d (sextortion %3$d, blackmail %4$d, grooming %5$d)</string>
-    <string name="detector_missing">Detector not loaded: messages are captured but not scored.</string>
+    <string name="detector_missing">Detector not loaded: messages are captured but not scored. %1$s</string>
     <string name="toggle_flagged_only">Show flagged only</string>
     <string name="action_senders">Flags by sender</string>
     <string name="senders_title">Flagged messages by sender</string>
@@ -35,6 +35,7 @@
     <string name="verdict_flagged">FLAGGED as %1$s · confidence %2$d%% · cues: %3$s</string>
     <string name="verdict_cue">not flagged · confidence %1$d%% for %2$s · cues: %3$s</string>
     <string name="verdict_clean">not flagged · confidence 0%% · no cue</string>
+    <string name="verdict_no_detector">not scored (detector not loaded)</string>
     <string name="verdict_not_scored">not scored (sent from this phone)</string>
     <string name="status_alerts_off">Alerts: OFF (allow notifications for Safety Buddy)</string>
     <string name="action_ok">OK</string>
@@ -44,4 +45,6 @@
     <string name="checkin_coming">The blob appears in a few seconds.</string>
     <string name="checkin_needs_screen_reading">Switch on chat screen reading first: the blob is drawn by that service.</string>
     <string name="last_decision">Last check-in decision: %1$s</string>
+    <string name="action_diagnostics">Share diagnostics</string>
+    <string name="diagnostics_pick_app">Include the screen layout of</string>
 </resources>
