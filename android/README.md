@@ -36,6 +36,29 @@ runs on rules alone. `text-model/fusion.json` sets what the model does:
 
 If the model fails to load or run, the app falls back to rules alone and says so on the debug screen.
 
+**Category model.** `app/src/main/assets/model/category.onnx` (118 MB, not in git) is built by
+`../text-model/dataset/export_category.py`; copy it in from `../text-model/dataset/pilot/model/`.
+Without the file the app runs as before. It reads the last 10 messages of a chat, both sides
+(text held in memory only), after every received message and names one of seven threat
+categories or harmless (`core/detect/model/CategoryModel.kt`, `capture/OnnxCategoryModel.kt`).
+`text-model/category.json` sets what it does:
+
+| `mode` | Effect |
+|---|---|
+| `off` | Model not run |
+| `shadow` (pilot flavour) | Model runs; its reading (`chat: blackmail 0.99`) appears under each message on the debug screen and in logcat; it decides nothing |
+| `on` (demo flavour, via `demo_mode`) | It can flag a message the rules did not flag |
+
+- **Alert rule:** threat share at least 0.98 on one received message, or 0.93 on two in a row. A
+  chat alerts once, and again only after it has calmed down.
+- **A model-only flag is weak on purpose:** it raises a peek at most, never an urgent check-in,
+  not in group chats, and it does not override a contact the child asked for quiet about.
+- **Flag type:** the three types the app knows (sextortion; blackmail for blackmail, threat and
+  scam; grooming for grooming, image pressure and emotional coercion). The precise category is
+  shown in the demo notification and on the debug screen.
+- **Limit:** trained and tested on LLM-written chats only. Keep the pilot flavour on `shadow`
+  until it has been checked against real chats.
+
 1. Each received message is matched against the 16 cues. Messages sent from the phone are not scored.
 2. Per chat, the cues (not the text) of the last 12 received messages are kept, with their times.
    The newest messages at most 10 minutes apart (6 at most) are the **burst**; in a group chat the

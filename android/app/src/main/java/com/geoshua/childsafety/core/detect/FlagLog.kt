@@ -16,6 +16,8 @@ data class FlagRecord(
     val type: ThreatType,
     val confidence: Double,
     val cues: List<String>,
+    /** The category model's name for it, where that model flagged or agreed. */
+    val category: String? = null,
 )
 
 /** Flags per sender. */
@@ -58,7 +60,7 @@ class FlagLog(private val capacity: Int = 500) {
             e.debugSender != null && e.isGroup && e.debugTitle != null -> "${e.debugSender} in ${e.debugTitle}"
             else -> e.debugSender ?: e.debugTitle
         }
-        val record = FlagRecord(e.observedAtMillis, e.app, e.contactKey, label, type, a.confidence, a.cues)
+        val record = FlagRecord(e.observedAtMillis, e.app, e.contactKey, label, type, a.confidence, a.cues, a.category?.category)
         records.addLast(record)
         while (records.size > capacity) records.removeFirst()
         flaggedCount++

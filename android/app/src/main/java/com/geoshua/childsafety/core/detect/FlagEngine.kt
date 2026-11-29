@@ -2,6 +2,10 @@ package com.geoshua.childsafety.core.detect
 
 import com.geoshua.childsafety.core.Direction
 import com.geoshua.childsafety.core.MessageEvent
+import com.geoshua.childsafety.core.detect.model.CategoryConfig
+import com.geoshua.childsafety.core.detect.model.CategoryModel
+import com.geoshua.childsafety.core.detect.model.CategoryVerdict
+import com.geoshua.childsafety.core.detect.model.CategoryWindow
 import com.geoshua.childsafety.core.detect.model.CueFusion
 import com.geoshua.childsafety.core.detect.model.FusionConfig
 import com.geoshua.childsafety.core.detect.model.FusionMode
@@ -43,6 +47,13 @@ data class Assessment(
      * looks like, and there the model may raise at most a peek (SPEC-v2.1.md 1.5).
      */
     val ruleBacked: Boolean = true,
+    /** The category model's reading of the chat after this message; null when it did not run. */
+    val category: CategoryVerdict? = null,
+    /**
+     * True when only the category model flagged this message: the rules did not. Such a flag
+     * raises a peek at most and does not override a contact the child asked for quiet about.
+     */
+    val flaggedByModel: Boolean = false,
 ) {
     companion object {
         val NOT_SCORED = Assessment(false, 0.0, false, null, emptyList())
@@ -80,6 +91,11 @@ data class Thresholds(val byType: Map<ThreatType, Double>, val windowMessages: I
  *
  * With a [stageModel] and a [fusion] config the cues of a message are the fused ones
  * (SPEC-v2.1.md 1.4). In shadow mode the model only reports its scores; cues stay rule cues.
+ *
+ * With a [categoryModel] the engine also keeps the text of each chat's last messages, both
+ * sides, in memory, and asks the model what is going on after every received message
+ * (text-model/category.json). In shadow mode the answer is only reported. Switched on, it can
+ * flag a message the rules did not flag, in one-to-one chats only.
  */
 class FlagEngine(
     private val cueSet: CueSet,
@@ -87,6 +103,8 @@ class FlagEngine(
     private val maxChats: Int = 200,
     private val stageModel: StageModel? = null,
     private val fusion: FusionConfig = FusionConfig.OFF,
+    private val categoryModel: CategoryModel? = null,
+    private val category: CategoryConfig = CategoryConfig.OFF,
     val burstGapMillis: Long = 10 * 60_000L,
     val burstMaxMessages: Int = 6,
 ) {
@@ -107,10 +125,52 @@ class FlagEngine(
     /** What the stage model does right now: OFF without a model or after a failure. */
     val modelMode: FusionMode get() = if (stageModel == null || modelFailed) FusionMode.OFF else fusion.mode
 
+    private val chats = object : LinkedHashMap<String, CategoryWindow>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CategoryWindow>?): Boolean = size > maxChats
+    }
+
+    /** Set once the category model failed; from then on it is not asked again. */
+    @Volatile
+    var categoryFailed: Boolean = false
+        private set
+
+    /** What the category model does right now: OFF without a model or after a failure. */
+    val categoryMode: FusionMode get() = if (categoryModel == null || categoryFailed) FusionMode.OFF else category.mode
+
     @Synchronized
     fun assess(event: MessageEvent): Assessment {
-        if (event.direction == Direction.OUTGOING) return Assessment.NOT_SCORED
+        val outgoing = event.direction == Direction.OUTGOING
+        val chat = if (categoryMode == FusionMode.OFF) null
+        else chats.getOrPut(event.contactKey) { CategoryWindow(category) }.also { it.add(event.text, outgoing) }
+        if (outgoing) return Assessment.NOT_SCORED
 
+        val byRules = assessByRules(event)
+        val verdict = chat?.let(::categoryVerdict) ?: return byRules
+        val seen = byRules.copy(category = verdict)
+        // Group chats: the senders are not told apart and the model was trained on one-to-one chats.
+        if (category.mode != FusionMode.ON || !verdict.alert || byRules.flagged || event.isGroup) return seen
+        val type = category.types[verdict.category] ?: return seen
+        return seen.copy(flagged = true, type = type, confidence = verdict.threatShare.toDouble(), flaggedByModel = true)
+    }
+
+    /** The model must never take the detector down: any failure switches it off. */
+    private fun categoryVerdict(chat: CategoryWindow): CategoryVerdict? {
+        val model = categoryModel ?: return null
+        return try {
+            val p = model.probabilities(chat.text())
+            if (p == null || p.size != category.categories.size) {
+                categoryFailed = true
+                null
+            } else {
+                chat.judge(p)
+            }
+        } catch (e: Exception) {
+            categoryFailed = true
+            null
+        }
+    }
+
+    private fun assessByRules(event: MessageEvent): Assessment {
         val ruleCues = cueSet.match(event.text)
         val scores = modelScores(event.text)
         val fused = if (scores != null && fusion.mode == FusionMode.ON) CueFusion.fuse(ruleCues, scores, fusion) else null
@@ -186,5 +246,8 @@ class FlagEngine(
     }
 
     @Synchronized
-    fun clear() = windows.clear()
+    fun clear() {
+        windows.clear()
+        chats.clear()
+    }
 }

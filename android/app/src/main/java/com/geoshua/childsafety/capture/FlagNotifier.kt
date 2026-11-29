@@ -49,7 +49,7 @@ class FlagNotifier(private val context: Context) {
         val text: String
         if (BuildConfig.SHOW_CONTENT) {
             val percent = (flag.confidence * 100).roundToInt()
-            title = context.getString(R.string.flag_title_demo, flag.type.key, percent)
+            title = context.getString(R.string.flag_title_demo, flag.category ?: flag.type.key, percent)
             text = context.getString(
                 R.string.flag_text_demo,
                 flag.senderLabel ?: flag.contactKey.take(8),

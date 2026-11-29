@@ -67,7 +67,7 @@ class RiskEngine(
         if (assessment.cues.isNotEmpty()) contact.lastCues = assessment.cues.toSortedSet()
 
         val window = assessment.windowCues + assessment.cues
-        val scenario = scenarioFor(window, assessment.type)
+        val scenario = scenarioFor(window, assessment.type, assessment.category?.takeIf { assessment.flaggedByModel }?.category)
 
         // Urgent skips caps and the trust mark, so it has to be sure (SPEC-v2.1.md 1.5): the whole
         // combination in one burst and, where the stage model decides too, backed by it.
@@ -143,12 +143,13 @@ class RiskEngine(
         private val groomingCues = ThreatType.GROOMING.cues
 
         /** Picks the questionnaire from the chat's recent cues. */
-        fun scenarioFor(window: Set<String>, type: ThreatType?): Scenario = when {
+        fun scenarioFor(window: Set<String>, type: ThreatType?, category: String? = null): Scenario = when {
             type == ThreatType.SEXTORTION ||
                 ("image_ref" in window && ("share_threat" in window || "payment_demand" in window)) ->
                 Scenario.SEXTORTION
             "meet_push" in window -> Scenario.MEETING
-            "more_images_demand" in window || "photo_request" in window -> Scenario.IMAGE_PRESSURE
+            "more_images_demand" in window || "photo_request" in window || category == "image_pressure" ->
+                Scenario.IMAGE_PRESSURE
             type == ThreatType.GROOMING || groomingCues.count { it in window } >= 2 -> Scenario.GROOMING_SIGNS
             // Blackmail and scams without pictures: the general "is someone pressuring you" tree.
             else -> Scenario.UNSURE

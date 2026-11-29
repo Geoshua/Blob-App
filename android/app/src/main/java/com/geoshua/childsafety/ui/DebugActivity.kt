@@ -294,6 +294,9 @@ class DebugActivity : Activity(), CaptureHub.Listener {
                 .put("confidence", a.confidence)
                 .put("flagged", a.flagged)
                 .put("flag_type", a.type?.key ?: org.json.JSONObject.NULL)
+                .put("category", a.category?.category ?: org.json.JSONObject.NULL)
+                .put("category_score", a.category?.threatShare?.toDouble() ?: org.json.JSONObject.NULL)
+                .put("flagged_by_model", a.flaggedByModel)
                 .put("cues", org.json.JSONArray(a.cues))
                 .toString()
         }

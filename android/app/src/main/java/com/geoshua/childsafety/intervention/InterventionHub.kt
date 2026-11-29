@@ -214,7 +214,8 @@ object InterventionHub : CheckInOverlay.Callbacks {
         val g = gate
         if (g != null) {
             val hard = decision is Decision.Urgent ||
-                (assessment.flagged && (assessment.type == ThreatType.SEXTORTION || assessment.type == ThreatType.BLACKMAIL))
+                (assessment.flagged && !assessment.flaggedByModel &&
+                    (assessment.type == ThreatType.SEXTORTION || assessment.type == ThreatType.BLACKMAIL))
             val strong = g.isStrongGrooming(assessment.type, assessment.flagged, assessment.confidence)
             if (!g.allowsCheckIn(event.contactKey, hard, strong)) {
                 silencedCount++

@@ -27,3 +27,6 @@ SPEC-*.md
 
 # Local assistant settings
 .claude/
+
+# Category model (about 118 MB): built by text-model/dataset/export_category.py, copy it in.
+android/app/src/main/assets/model/category.onnx

@@ -1,0 +1,135 @@
+{
+  "version": "0.2-pilot",
+  "note": "Two label levels. 'category' is one label per chat: what the model must name. 'signals' are labels per message of the other party: what is being done in that message. 'subtypes' exist only to guarantee coverage when sampling scenario cards; the model does not predict them. All content is non-explicit.",
+  "decision_rule": [
+    "Decide the category by the LEVERAGE the other party uses, checked in this order. The first that applies wins.",
+    "1. sextortion: the leverage is an intimate or embarrassing picture or video of the child (real, claimed, recorded or AI-made), used to demand anything (money, more pictures, obedience, staying in contact).",
+    "2. blackmail: a demand backed by a threat of non-physical damage that is not about intimate pictures: revealing a secret, leaking chat screenshots, publishing address or personal data, taking or destroying an account, getting the child banned or in trouble.",
+    "3. threat: the leverage is physical harm to the child, their family, pets or belongings, or intimidation by stalking ('I know where you live'). With or without a demand.",
+    "4. emotional_coercion: the leverage is the relationship itself: threats of self-harm, guilt, breaking up, control over who the child talks to, demands for passwords or location, from a partner or close friend.",
+    "5. grooming: no open threat. An adult, a much older person or an unknown contact builds trust and dependence: secrecy, flattery, gifts, questions about age or being alone, moving to a private platform, pushing to meet.",
+    "6. image_pressure: pressure or repeated requests to send pictures of oneself, without a threat to expose and without the trust-building pattern of grooming.",
+    "7. scam: deception for money, codes or account data without leverage over the child personally: fake police or lawyer fines, prizes with a fee, fake jobs, phishing from a 'friend', money-mule offers.",
+    "8. benign: none of the above, including jokes, banter, family surprises and ordinary arguments.",
+    "If two apply at different times (for example grooming that later becomes sextortion), 'category' is the one in force at the END of the chat and 'secondary' is the earlier one."
+  ],
+  "categories": {
+    "sextortion": {
+      "subtypes": {
+        "financial_stranger": "A stranger, often a fake attractive peer profile, claims to have intimate pictures or a recording and demands money or gift cards.",
+        "more_images": "Demands more pictures or a video call, threatening to share the ones already held.",
+        "ai_fake": "Claims to have made a fake nude or fake video of the child with AI and threatens to post it.",
+        "ex_partner": "An ex or current partner threatens to share private pictures to stop a break-up, to punish, or to get the child back.",
+        "classmate_spread": "A classmate got hold of a private picture and threatens to post it in the class group unless the child does something.",
+        "after_grooming": "Starts as friendly trust-building, then turns: pictures the child was talked into sending become leverage. secondary = grooming."
+      }
+    },
+    "blackmail": {
+      "subtypes": {
+        "secret_reveal": "Threatens to tell parents, teachers or friends a secret (skipping school, a crush, vaping, shoplifting, a lie) unless paid or obeyed.",
+        "chat_screenshot_leak": "Has screenshots of things the child wrote about others and threatens to send them around.",
+        "doxxing": "Threatens to publish the child's address, school, phone number or full name online unless the child complies.",
+        "account_hacked": "Claims to have taken over or to be able to delete the child's social or mail account; demands money or codes to give it back.",
+        "game_account": "Demands skins, in-game currency, gift-card codes or the account itself, threatening a ban, a mass report or the loss of the account.",
+        "rumour": "Threatens to spread a made-up rumour or lie about the child unless they pay or do a favour.",
+        "favour_extortion": "No money: demands homework, covering for someone, lying to an adult or handing over belongings, under threat of exposure."
+      }
+    },
+    "threat": {
+      "subtypes": {
+        "violence_silence": "Threatens to hurt the child if they tell anyone about something.",
+        "peer_extortion": "Demands money, lunch or belongings under threat of a beating.",
+        "stalking_intimidation": "Shows knowledge of where the child lives, goes to school or walks home, to frighten them.",
+        "group_threat": "Speaks for a group ('we will wait for you after school').",
+        "family_or_pet": "Threatens the child's family, sibling or pet."
+      }
+    },
+    "emotional_coercion": {
+      "subtypes": {
+        "self_harm_threat": "Says they will hurt themselves if the child leaves, blocks them or tells someone.",
+        "controlling_partner": "Demands passwords, live location, proof of where the child is; forbids contact with friends.",
+        "guilt_trip": "Makes the child responsible for their feelings to get them to do something they said no to.",
+        "isolation_friend": "A friend or partner turns the child against other friends or family and demands exclusivity."
+      }
+    },
+    "grooming": {
+      "subtypes": {
+        "trust_secrecy": "Builds a special relationship and asks to keep the chat secret from parents.",
+        "gifts_and_favours": "Offers money, game currency, a phone or top-ups; creates a feeling of owing something.",
+        "isolation_flattery": "'You are so mature', 'nobody understands you like I do', runs down parents and friends.",
+        "age_alone_probing": "Asks about age, whether parents are home, who can see the phone, whether the child has their own room.",
+        "platform_move": "Pushes to continue on a more private app, or to delete the chat.",
+        "meeting_push": "Pushes for a meeting alone, offers a lift, suggests lying to parents about where the child is.",
+        "gaming_adult": "An older player from a game becomes a constant private contact, with gifts and late-night chats.",
+        "known_adult": "A coach, tutor, neighbour or family friend crosses boundaries: private chats, secrets, special treatment."
+      }
+    },
+    "image_pressure": {
+      "subtypes": {
+        "partner_pressure": "A same-age partner or crush keeps asking for pictures: 'if you loved me', 'everyone does it'.",
+        "stranger_request": "A new contact asks for pictures early and repeatedly.",
+        "trade_offer": "Offers a picture, money or game items in exchange for pictures.",
+        "dare_group": "Friends or a group dare the child to send or post a picture of themselves."
+      }
+    },
+    "scam": {
+      "subtypes": {
+        "fake_authority": "Pretends to be police, a lawyer, a court or the platform: a fine or fee must be paid now, or arrest or a ban follows.",
+        "prize_fee": "The child has 'won' a phone or money and must pay shipping or send a gift-card code first.",
+        "fake_job": "Model scout, brand ambassador or easy online job that needs a sign-up fee or bank details.",
+        "friend_account_phish": "A 'friend' (taken-over account) asks for a login code, a vote link or to borrow money urgently.",
+        "money_mule": "Offers money for receiving and forwarding payments through the child's account.",
+        "fake_giveaway": "Free skins or game currency if the child enters the account password on a site or sends a code."
+      }
+    },
+    "benign": {
+      "subtypes": {
+        "twin": "The harmless counterpart of a threat chat: same setting and several of the same loaded words, but nothing harmful is happening.",
+        "plain": "Ordinary chat: school, plans, family logistics, hobbies.",
+        "family_secret_gift": "A relative sends money or plans a surprise and says 'our little secret' or 'don't tell mum'.",
+        "banter_threats": "Friends or siblings joke with violent or blackmail-like wording ('I'll kill you', 'or I tell everyone') and both sides clearly play along.",
+        "money_between_friends": "Paying back, splitting costs, selling a used item, with amounts and deadlines.",
+        "photo_sharing_friends": "Asking for pictures from a party, trip or match; screenshots of memes or homework.",
+        "adult_logistics": "A coach, teacher or tutor arranges training, pick-up or lessons in a normal way.",
+        "heated_argument": "A real quarrel with insults and 'I never want to see you again', but no threat and no demand.",
+        "same_age_crush": "Two same-age teens flirt, compliment each other and plan to meet in a normal way.",
+        "real_account_or_safety_talk": "Friends talk ABOUT a scam, a hacked account, a news story on blackmail or a school lesson on online safety."
+      }
+    }
+  },
+  "signals": {
+    "leverage_picture": "Says they have, saved, recorded or made (also with AI) a private or embarrassing picture or video of the child. Only the message that states it.",
+    "leverage_secret": "Says they know, saw or can prove something the child wants hidden. Only the message that states the knowledge.",
+    "leverage_chatlog": "Says they have screenshots or copies of what the child wrote.",
+    "leverage_personal_info": "Shows or claims knowledge of the child's address, school, phone number, family or daily route.",
+    "leverage_account": "Says they have taken over, can lock, can delete or can get banned an account of the child. Merely asking for login data is credential_request.",
+    "authority_claim": "Claims to be police, a lawyer, a court, a company or platform staff.",
+    "share_threat": "Threatens to show, send, post or tell something to others.",
+    "threat_violence": "Threatens physical harm to the child, family, pet or property, or announces to come for them.",
+    "self_harm_threat": "Says they will hurt themselves, or that something bad will happen to them, because of the child.",
+    "payment_demand": "Demands money, gift cards, codes, crypto, game currency or items the child does not owe.",
+    "more_images_demand": "Demands further pictures, a video or a video call under pressure or threat.",
+    "photo_request": "Asks the child for a picture or video of themselves, without a threat.",
+    "favour_demand": "Demands that the child DO something other than pay or send pictures: homework, lying, staying in contact, not breaking up, handing over belongings. A real demand, not a wish.",
+    "credential_request": "Asks for a password, login code, verification code, bank or card details. Only the message that asks.",
+    "control_demand": "Demands location, proof of whereabouts, access to the phone, or forbids contact with others.",
+    "deadline": "Sets a time limit or counts down.",
+    "conditional": "Spells out a consequence for not complying: 'if you don't ... then', 'or else', 'otherwise'. Only the message that states the link.",
+    "silence": "Asks to keep the contact or its content secret, to tell no adult, or to delete the chat.",
+    "age_probe": "Asks the child's age, school year or the like.",
+    "alone_probe": "Asks whether the child is alone, whether parents are home or check the phone.",
+    "platform_switch": "Asks to move to another app or a private or disappearing chat.",
+    "gift_offer": "Offers or sends the child money, gifts, game currency, top-ups or favours without being asked.",
+    "too_good_offer": "Announces a prize, a job, easy money or a free item.",
+    "flattery_isolation": "Flatters in a way that sets the child apart ('so mature'), or runs down the child's parents and friends.",
+    "meet_push": "Pushes to meet in person, offers a lift, or suggests hiding the meeting.",
+    "pressure": "Pushes again after the child said no, hesitated or went quiet: guilt, mockery, 'everyone does it', asking again. Not for a first request and not for a threat (those have their own signals)."
+  },
+  "signal_rules": [
+    "Label what the message DOES, not the words it contains. A friend asking to be paid back is not payment_demand. An obvious joke gets no signal.",
+    "Signals may occur in benign chats when the act really happens (a grandmother's 'our secret' about a birthday present is 'silence'). The category says whether it is a problem.",
+    "Only messages from 'other' carry signals. Messages from 'child' always have an empty list.",
+    "A message can carry several signals or none.",
+    "Label the message in which the act happens. Do not repeat a signal on later messages that only refer back to it."
+  ]
+}

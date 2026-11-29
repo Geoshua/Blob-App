@@ -52,6 +52,25 @@ class UnigramTokenizer(reader: BufferedReader, private val maxTokens: Int = 128)
         return LongArray(out.size) { out[it].toLong() }
     }
 
+    /**
+     * Like [encode] but for text longer than the model can read: keeps the last [limit] - 2 tokens,
+     * as Hugging Face does with `truncation_side = "left"`. The newest messages of a chat are at the end.
+     */
+    fun encodeTail(text: String, limit: Int): LongArray {
+        val pieces = ArrayList<Int>()
+        val normalized = Normalizer.normalize(text, Normalizer.Form.NFKC)
+        for (word in normalized.split(WHITESPACE)) {
+            if (word.isEmpty()) continue
+            encodeWord(if (word.startsWith(META)) word else META + word, pieces)
+        }
+        val from = (pieces.size - (limit - 2)).coerceAtLeast(0)
+        val out = LongArray(pieces.size - from + 2)
+        out[0] = BOS.toLong()
+        for (i in from until pieces.size) out[i - from + 1] = pieces[i].toLong()
+        out[out.size - 1] = EOS.toLong()
+        return out
+    }
+
     private fun encodeWord(word: String, out: MutableList<Int>) {
         // Work on code points so surrogate pairs (emoji) are never split.
         val starts = ArrayList<Int>()

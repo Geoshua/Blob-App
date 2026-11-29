@@ -15,6 +15,8 @@ import com.geoshua.childsafety.core.detect.CueSet
 import com.geoshua.childsafety.core.detect.FlagEngine
 import com.geoshua.childsafety.core.detect.FlagLog
 import com.geoshua.childsafety.core.detect.Thresholds
+import com.geoshua.childsafety.core.detect.model.CategoryConfig
+import com.geoshua.childsafety.core.detect.model.CategoryModel
 import com.geoshua.childsafety.core.detect.model.FusionConfig
 import com.geoshua.childsafety.core.detect.model.FusionMode
 import com.geoshua.childsafety.core.detect.model.StageLabel
@@ -70,18 +72,29 @@ object CaptureHub {
     @Volatile
     private var modelBundled = false
 
-    /** For the status and debug screens: what the stage model is doing. */
+    @Volatile
+    private var categoryBundled = false
+
+    /** For the status and debug screens: what the two models are doing. */
     val modelStatus: String
         get() {
             val e = engine
-            return when {
-                e == null -> "no detector"
+            val stage = when {
+                e == null -> return "no detector"
                 !modelBundled -> "rules only (model not in this build)"
                 e.modelFailed -> "rules only (model failed)"
                 e.modelMode == FusionMode.ON -> "rules + model"
                 e.modelMode == FusionMode.SHADOW -> "rules decide, model in shadow mode"
                 else -> "rules only (model switched off)"
             }
+            val category = when {
+                !categoryBundled -> "category model not in this build"
+                e.categoryFailed -> "category model failed"
+                e.categoryMode == FusionMode.ON -> "category model can flag"
+                e.categoryMode == FusionMode.SHADOW -> "category model in shadow mode"
+                else -> "category model switched off"
+            }
+            return "$stage; $category"
         }
 
     /** Why the detector is off, or which patterns were left out. Null when all is well. */
@@ -112,12 +125,21 @@ object CaptureHub {
                     Log.w(TAG, "fusion config unreadable; rules only", e)
                     FusionConfig.OFF
                 }
+                val category = try {
+                    CategoryConfig.fromJson(readAsset(app, "detector/category.json"), demo = BuildConfig.SHOW_CONTENT)
+                } catch (e: Exception) {
+                    Log.w(TAG, "category config unreadable; category model off", e)
+                    CategoryConfig.OFF
+                }
                 modelBundled = app.assets.list("model")?.contains("model.onnx") == true
+                categoryBundled = OnnxCategoryModel.bundled(app)
                 FlagEngine(
                     cues,
                     Thresholds.fromJson(readAsset(app, "detector/thresholds.json")),
                     stageModel = if (modelBundled && fusion.mode != FusionMode.OFF) lazyModel(app) else null,
                     fusion = fusion,
+                    categoryModel = if (categoryBundled && category.mode != FusionMode.OFF) lazyCategoryModel(app, category.maxTokens) else null,
+                    category = category,
                 )
             } catch (e: Exception) {
                 Log.e(TAG, "detector could not be loaded; messages will not be scored", e)
@@ -139,12 +161,18 @@ object CaptureHub {
         return StageModel { text -> loaded?.scores(text) }
     }
 
-    /** Returns how many of [events] were new. With the stage model they are scored on its thread. */
+    private fun lazyCategoryModel(app: Context, maxTokens: Int): CategoryModel {
+        val loaded by lazy { OnnxCategoryModel.loadOrNull(app, maxTokens) }
+        return CategoryModel { text -> loaded?.probabilities(text) }
+    }
+
+    /** Returns how many of [events] were new. With a model they are scored on its thread. */
     fun submit(events: List<MessageEvent>): Int {
         val fresh = events.filter(deduper::isNew)
         if (fresh.isEmpty()) return 0
         val detector = engine
-        if (detector != null && detector.modelMode != FusionMode.OFF) modelWorker.execute { process(fresh) }
+        val models = detector != null && (detector.modelMode != FusionMode.OFF || detector.categoryMode != FusionMode.OFF)
+        if (models) modelWorker.execute { process(fresh) }
         else process(fresh)
         return fresh.size
     }
@@ -178,13 +206,22 @@ object CaptureHub {
         }
     }
 
-    /** The stage model's opinion on a message, for the debug screen and logcat: labels at 0.15 or more. */
+    /**
+     * The models' opinion on a message, for the debug screen and logcat: stage labels at 0.15 or
+     * more, and the category model's reading of the chat so far.
+     */
     fun modelLine(a: Assessment): String? {
-        val p = a.modelScores ?: return null
-        val shown = StageLabel.entries
-            .filter { it != StageLabel.NEUTRAL && p[it.ordinal] >= 0.15f }
-            .joinToString(", ") { "${it.name.lowercase()} ${"%.2f".format(p[it.ordinal])}" }
-        return "model: " + shown.ifEmpty { "nothing" }
+        val stage = a.modelScores?.let { p ->
+            val shown = StageLabel.entries
+                .filter { it != StageLabel.NEUTRAL && p[it.ordinal] >= 0.15f }
+                .joinToString(", ") { "${it.name.lowercase()} ${"%.2f".format(p[it.ordinal])}" }
+            "model: " + shown.ifEmpty { "nothing" }
+        }
+        val category = a.category?.let { c ->
+            val mark = if (a.flaggedByModel) ", flagged by it" else if (c.alert) ", alert" else ""
+            "chat: ${c.category} ${"%.2f".format(c.threatShare)}$mark"
+        }
+        return listOfNotNull(stage, category).joinToString(" | ").ifEmpty { null }
     }
 
     fun addListener(listener: Listener) = listeners.add(listener)

@@ -11,8 +11,9 @@ android {
         applicationId = "com.geoshua.childsafety"
         minSdk = 30
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.2.2"
+        versionCode = 5
+        versionName = "0.2.3"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildFeatures { buildConfig = true }
@@ -22,7 +23,7 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     androidResources {
-        // The stage model is copied out of the APK once; compressing it only costs build and start time.
+        // The models are copied out of the APK once; compressing it only costs build and start time.
         noCompress += listOf("onnx", "bin")
     }
 
@@ -72,11 +73,13 @@ android {
     }
 
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/detectorAssets"))
+    // The on-device model check reads the same vectors as the unit tests.
+    sourceSets["androidTest"].assets.srcDir("src/test/resources")
 }
 
 // The cue lists and thresholds have one source, ../text-model. The build copies them into the APK.
 val copyDetectorAssets = tasks.register<Copy>("copyDetectorAssets") {
-    from(rootProject.file("../text-model")) { include("cues.json", "thresholds.json", "fusion.json") }
+    from(rootProject.file("../text-model")) { include("cues.json", "thresholds.json", "fusion.json", "category.json") }
     into(layout.buildDirectory.dir("generated/detectorAssets/detector"))
 }
 tasks.named("preBuild") { dependsOn(copyDetectorAssets) }
@@ -88,4 +91,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // android.jar only has stubs of org.json; unit tests need the real one.
     testImplementation("org.json:json:20240303")
+    // On-device check of the bundled models (app/src/androidTest); run by hand, see android/README.md.
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

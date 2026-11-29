@@ -1,0 +1,19 @@
+{
+  "note": "The category model (text-model/dataset): one fine-tuned multilingual MiniLM that reads the last messages of a chat, both sides, and names what is going on. mode: off = not run; shadow = runs, shown on the debug screen, decides nothing; on = may flag a message the rules did not flag. A model-only flag gives a peek at most, never an urgent check-in (the risk engine's rule for flags without a rule cue). demo_mode overrides mode in the demo flavour. The model was trained and tested on LLM-written chats only: keep the pilot flavour on 'shadow' until it has been checked on real chats. Alert rule: threat share (1 - benign) at tau_once on one received message, or at tau_twice on two received messages in a row; chosen on the dev split for about 4% of hard harmless chats alerting (text-model/dataset/pilot/model/export_report.md). type maps a category to the app's three flag types.",
+  "mode": "shadow",
+  "demo_mode": "on",
+  "window_messages": 10,
+  "max_tokens": 256,
+  "tau_once": 0.98,
+  "tau_twice": 0.93,
+  "categories": ["sextortion", "blackmail", "threat", "emotional_coercion", "grooming", "image_pressure", "scam", "benign"],
+  "type": {
+    "sextortion": "sextortion",
+    "blackmail": "blackmail",
+    "threat": "blackmail",
+    "scam": "blackmail",
+    "emotional_coercion": "grooming",
+    "grooming": "grooming",
+    "image_pressure": "grooming"
+  }
+}

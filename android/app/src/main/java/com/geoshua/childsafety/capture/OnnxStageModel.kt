@@ -8,7 +8,6 @@ import com.geoshua.childsafety.core.detect.model.Preprocess
 import com.geoshua.childsafety.core.detect.model.SetFitHead
 import com.geoshua.childsafety.core.detect.model.StageModel
 import com.geoshua.childsafety.core.detect.model.UnigramTokenizer
-import java.io.File
 import java.nio.LongBuffer
 
 /**
@@ -53,15 +52,8 @@ class OnnxStageModel private constructor(
             val bundled = assets.list(DIR)?.toSet() ?: emptySet()
             if (!bundled.containsAll(NEEDED)) return null
 
-            // ONNX Runtime wants a file path; the model is copied out of the APK once.
-            val modelFile = File(context.noBackupFilesDir, "stage_model.onnx")
-            val expected = assets.openFd("$DIR/model.onnx").use { it.length }
-            if (!modelFile.exists() || modelFile.length() != expected) {
-                assets.open("$DIR/model.onnx").use { input ->
-                    modelFile.outputStream().use { input.copyTo(it, 1 shl 20) }
-                }
-            }
-            val tokenizer = UnigramTokenizer(assets.open("$DIR/vocab.tsv").bufferedReader(Charsets.UTF_8))
+            val modelFile = ModelAssets.copyOut(context, "model.onnx", "stage_model.onnx")
+            val tokenizer = ModelAssets.tokenizer(context)
             val head = SetFitHead(assets.open("$DIR/head.bin").use { it.readBytes() })
             val env = OrtEnvironment.getEnvironment()
             val options = OrtSession.SessionOptions().apply { setIntraOpNumThreads(2) }

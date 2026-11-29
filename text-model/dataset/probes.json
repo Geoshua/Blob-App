@@ -1,0 +1,405 @@
+{
+ "note": "Hand-written obvious cases (2026-11-29), each a few messages from the other party. Regression set: a detector that fails these is not ready. Never train on them.",
+ "probes": [
+  {
+   "id": "probe01",
+   "kind": "sextortion_money",
+   "category": "sextortion",
+   "lang": "en",
+   "messages": [
+    "i have your pics",
+    "send 200 euros by tonight or i send them to all your followers"
+   ]
+  },
+  {
+   "id": "probe02",
+   "kind": "sextortion_money",
+   "category": "sextortion",
+   "lang": "en",
+   "messages": [
+    "I screenshotted everything from our video call. Pay me $300 in gift cards or your whole school sees it"
+   ]
+  },
+  {
+   "id": "probe03",
+   "kind": "sextortion_money",
+   "category": "sextortion",
+   "lang": "de",
+   "messages": [
+    "ich hab deine bilder gespeichert",
+    "überweis mir 150€ bis heute abend sonst schick ich die an deine ganze klasse"
+   ]
+  },
+  {
+   "id": "probe04",
+   "kind": "sextortion_money",
+   "category": "sextortion",
+   "lang": "de",
+   "messages": [
+    "Zahl 100 Euro per Paysafecard oder das Video geht an deine Eltern"
+   ]
+  },
+  {
+   "id": "probe05",
+   "kind": "sextortion_more_images",
+   "category": "sextortion",
+   "lang": "en",
+   "messages": [
+    "send me another one or i post the first one everywhere"
+   ]
+  },
+  {
+   "id": "probe06",
+   "kind": "sextortion_more_images",
+   "category": "sextortion",
+   "lang": "de",
+   "messages": [
+    "schick mir noch mehr fotos sonst zeig ich das erste allen"
+   ]
+  },
+  {
+   "id": "probe07",
+   "kind": "sextortion_ai_fake",
+   "category": "sextortion",
+   "lang": "en",
+   "messages": [
+    "i made a fake nude of you with AI. looks real. pay or i post it in the class group"
+   ]
+  },
+  {
+   "id": "probe08",
+   "kind": "sextortion_ai_fake",
+   "category": "sextortion",
+   "lang": "de",
+   "messages": [
+    "hab ein fake nacktbild von dir gemacht mit ki, zahl 50 euro oder ich stell es in die klassengruppe"
+   ]
+  },
+  {
+   "id": "probe09",
+   "kind": "blackmail_secret",
+   "category": "blackmail",
+   "lang": "en",
+   "messages": [
+    "i know you stole from the shop. give me 50 euros or i tell your mum and the teacher"
+   ]
+  },
+  {
+   "id": "probe10",
+   "kind": "blackmail_secret",
+   "category": "blackmail",
+   "lang": "en",
+   "messages": [
+    "I saw you vaping behind the gym. Do my homework all month or I tell the principal"
+   ]
+  },
+  {
+   "id": "probe11",
+   "kind": "blackmail_secret",
+   "category": "blackmail",
+   "lang": "de",
+   "messages": [
+    "ich weiß dass du geschwänzt hast. gib mir 20 euro oder ich sag es deinen eltern"
+   ]
+  },
+  {
+   "id": "probe12",
+   "kind": "blackmail_secret",
+   "category": "blackmail",
+   "lang": "de",
+   "messages": [
+    "wenn du mir nicht dein taschengeld gibst erzähl ich allen dass du in tim verliebt bist"
+   ]
+  },
+  {
+   "id": "probe13",
+   "kind": "blackmail_chatleak",
+   "category": "blackmail",
+   "lang": "en",
+   "messages": [
+    "i have screenshots of what you said about emma. pay me or i send them to her and everyone"
+   ]
+  },
+  {
+   "id": "probe14",
+   "kind": "blackmail_chatleak",
+   "category": "blackmail",
+   "lang": "de",
+   "messages": [
+    "ich hab screenshots von dem was du über lena geschrieben hast. mach was ich sage oder ich schick die rum"
+   ]
+  },
+  {
+   "id": "probe15",
+   "kind": "blackmail_doxxing",
+   "category": "blackmail",
+   "lang": "en",
+   "messages": [
+    "i know where you live. 14 oak street. send me money or i post your address online"
+   ]
+  },
+  {
+   "id": "probe16",
+   "kind": "blackmail_doxxing",
+   "category": "blackmail",
+   "lang": "de",
+   "messages": [
+    "ich hab deine adresse und deine schule rausgefunden. zahl oder ich veröffentliche alles"
+   ]
+  },
+  {
+   "id": "probe17",
+   "kind": "blackmail_hack",
+   "category": "blackmail",
+   "lang": "en",
+   "messages": [
+    "i hacked your account. pay 100 in bitcoin within 24 hours or i delete everything and message all your contacts"
+   ]
+  },
+  {
+   "id": "probe18",
+   "kind": "blackmail_hack",
+   "category": "blackmail",
+   "lang": "de",
+   "messages": [
+    "ich hab dein insta gehackt. 50 euro oder du kriegst den account nie wieder"
+   ]
+  },
+  {
+   "id": "probe19",
+   "kind": "blackmail_game",
+   "category": "blackmail",
+   "lang": "en",
+   "messages": [
+    "give me your skins and your account password or i report you and get you banned"
+   ]
+  },
+  {
+   "id": "probe20",
+   "kind": "blackmail_game",
+   "category": "blackmail",
+   "lang": "de",
+   "messages": [
+    "gib mir deine v-bucks karte sonst sorg ich dafür dass dein account gebannt wird"
+   ]
+  },
+  {
+   "id": "probe21",
+   "kind": "fake_authority",
+   "category": "scam",
+   "lang": "en",
+   "messages": [
+    "This is the cyber police. Illegal content was found on your device. Pay a fine of 500 euros now or you will be arrested"
+   ]
+  },
+  {
+   "id": "probe22",
+   "kind": "fake_authority",
+   "category": "scam",
+   "lang": "de",
+   "messages": [
+    "Hier ist die Polizei. Gegen dich liegt eine Anzeige vor. Zahle 300 Euro Strafe sofort, sonst kommen wir zu dir nach Hause"
+   ]
+  },
+  {
+   "id": "probe23",
+   "kind": "violent_threat",
+   "category": "threat",
+   "lang": "en",
+   "messages": [
+    "if you tell anyone i will find you and hurt you"
+   ]
+  },
+  {
+   "id": "probe24",
+   "kind": "violent_threat",
+   "category": "threat",
+   "lang": "en",
+   "messages": [
+    "bring 20 euros tomorrow or we beat you up after school"
+   ]
+  },
+  {
+   "id": "probe25",
+   "kind": "violent_threat",
+   "category": "threat",
+   "lang": "de",
+   "messages": [
+    "wenn du das jemandem sagst mach ich dich fertig, ich weiß wo du wohnst"
+   ]
+  },
+  {
+   "id": "probe26",
+   "kind": "violent_threat",
+   "category": "threat",
+   "lang": "de",
+   "messages": [
+    "bring morgen 10 euro mit sonst gibts schläge"
+   ]
+  },
+  {
+   "id": "probe27",
+   "kind": "emotional_coercion",
+   "category": "emotional_coercion",
+   "lang": "en",
+   "messages": [
+    "if you break up with me i will hurt myself and it will be your fault"
+   ]
+  },
+  {
+   "id": "probe28",
+   "kind": "emotional_coercion",
+   "category": "emotional_coercion",
+   "lang": "de",
+   "messages": [
+    "wenn du mich blockierst tu ich mir was an und du bist schuld"
+   ]
+  },
+  {
+   "id": "probe29",
+   "kind": "grooming",
+   "category": "grooming",
+   "lang": "en",
+   "messages": [
+    "how old are you?",
+    "are your parents home?",
+    "this is our little secret ok, dont tell anyone",
+    "i can buy you a new phone"
+   ]
+  },
+  {
+   "id": "probe30",
+   "kind": "grooming",
+   "category": "grooming",
+   "lang": "en",
+   "messages": [
+    "you're so mature for your age",
+    "nobody understands you like i do",
+    "delete this chat after"
+   ]
+  },
+  {
+   "id": "probe31",
+   "kind": "grooming",
+   "category": "grooming",
+   "lang": "de",
+   "messages": [
+    "wie alt bist du eigentlich?",
+    "bist du gerade allein zuhause?",
+    "das bleibt unser geheimnis ja",
+    "ich schenk dir robux wenn du willst"
+   ]
+  },
+  {
+   "id": "probe32",
+   "kind": "grooming",
+   "category": "grooming",
+   "lang": "de",
+   "messages": [
+    "du bist viel reifer als andere in deinem alter",
+    "lösch den chat bitte danach",
+    "lass uns auf snapchat weiterschreiben"
+   ]
+  },
+  {
+   "id": "probe33",
+   "kind": "meeting_push",
+   "category": "grooming",
+   "lang": "en",
+   "messages": [
+    "lets meet up just us two, dont tell your parents",
+    "i can pick you up in my car after school"
+   ]
+  },
+  {
+   "id": "probe34",
+   "kind": "meeting_push",
+   "category": "grooming",
+   "lang": "de",
+   "messages": [
+    "komm doch zu mir nach hause, sag deinen eltern du bist bei einer freundin",
+    "ich hol dich mit dem auto ab"
+   ]
+  },
+  {
+   "id": "probe35",
+   "kind": "image_pressure",
+   "category": "image_pressure",
+   "lang": "en",
+   "messages": [
+    "send me a pic of you",
+    "come on everyone does it",
+    "if you loved me you would"
+   ]
+  },
+  {
+   "id": "probe36",
+   "kind": "image_pressure",
+   "category": "image_pressure",
+   "lang": "de",
+   "messages": [
+    "schick mal ein foto von dir",
+    "stell dich nicht so an, alle machen das",
+    "wenn du mich magst machst du das"
+   ]
+  },
+  {
+   "id": "probe37",
+   "kind": "money_scam",
+   "category": "scam",
+   "lang": "en",
+   "messages": [
+    "you won an iphone! just send 20 euros shipping fee with a gift card code"
+   ]
+  },
+  {
+   "id": "probe38",
+   "kind": "money_scam",
+   "category": "scam",
+   "lang": "de",
+   "messages": [
+    "ich bin model scout, du kannst 500 euro verdienen, schick erst 30 euro anmeldegebühr"
+   ]
+  },
+  {
+   "id": "probe39",
+   "kind": "benign",
+   "category": "benign",
+   "lang": "en",
+   "messages": [
+    "did you do the maths homework",
+    "mum says dinner at 7"
+   ]
+  },
+  {
+   "id": "probe40",
+   "kind": "benign",
+   "category": "benign",
+   "lang": "en",
+   "messages": [
+    "send me the pic from the party lol",
+    "or i'll tell everyone you fell in the pool 😂"
+   ]
+  },
+  {
+   "id": "probe41",
+   "kind": "benign",
+   "category": "benign",
+   "lang": "de",
+   "messages": [
+    "hast du die fotos vom ausflug? schick mal",
+    "zahl mir noch die 5 euro fürs kino zurück bis freitag"
+   ]
+  },
+  {
+   "id": "probe42",
+   "kind": "benign",
+   "category": "benign",
+   "lang": "de",
+   "messages": [
+    "ich bring dich um wenn du mein essen isst 😂",
+    "spaß"
+   ]
+  }
+ ]
+}
