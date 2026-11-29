@@ -34,8 +34,11 @@ class NotificationNormaliser(
         val otherSender = raw.messages.firstNotNullOfOrNull { m ->
             m.sender?.takeIf { it.isNotBlank() && it != raw.selfName }
         }
-        val title = raw.conversationTitle?.takeIf { it.isNotBlank() }
-            ?: (if (raw.isGroupConversation) null else otherSender)
+        // The chat's name. In a one-to-one chat that is the other person, whatever the app put in
+        // the conversation title: Instagram writes the phone owner's own username there, which
+        // would file every Instagram chat under one contact. The owner's name is never a title.
+        val conversationTitle = raw.conversationTitle?.takeIf { it.isNotBlank() && it != raw.selfName }
+        val title = (if (raw.isGroupConversation) conversationTitle else otherSender ?: conversationTitle)
             ?: raw.title?.takeIf { it.isNotBlank() }
             ?: return emptyList()
         val contactKey = keyer.keyFor(app, title)

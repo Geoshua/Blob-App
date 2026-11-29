@@ -36,6 +36,18 @@ class DeduperTest {
         assertTrue(d.isNew(event("hi", at = 1, contact = "c2")))
     }
 
+    /** The contact sends the same text again a few seconds later: a new message, score it again. */
+    @Test fun sameTextSentAgainWithANewTimestampIsANewMessage() {
+        val d = Deduper()
+        assertTrue(d.isNew(event("send it now", at = 0, sentAt = 1000)))
+        assertTrue(d.isNew(event("send it now", at = 5_000, sentAt = 6000)))
+        // The notification replays both: still delivered once each.
+        assertFalse(d.isNew(event("send it now", at = 6_000, sentAt = 1000)))
+        assertFalse(d.isNew(event("send it now", at = 6_000, sentAt = 6000)))
+        // Seen on screen as well (no timestamp there): the same message, not a third one.
+        assertFalse(d.isNew(event("send it now", at = 7_000, source = Source.SCREEN)))
+    }
+
     @Test fun twoMessagesWithDifferentTimestampsOutsideWindowAreBothKept() {
         val d = Deduper(windowMillis = 1000)
         assertTrue(d.isNew(event("ok", at = 0, sentAt = 10)))

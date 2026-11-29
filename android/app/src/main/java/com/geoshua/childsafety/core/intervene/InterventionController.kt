@@ -35,7 +35,8 @@ data class Env(
 
 /** What the overlay has to do. */
 sealed interface Effect {
-    data class ShowPeek(val offer: Offer) : Effect
+    /** [first] false: the blob is already there and only gets louder (a stronger decision came in). */
+    data class ShowPeek(val offer: Offer, val first: Boolean = true) : Effect
     data class OpenDialog(val offer: Offer) : Effect
     object PutAway : Effect
     object Hide : Effect
@@ -47,7 +48,12 @@ data class Timings(
     val urgentMaxWaitMillis: Long = 3_000,
     val snoozeMillis: Long = 24 * 3_600_000L,
     val urgentReofferMillis: Long = 10 * 60_000L,
-)
+) {
+    companion object {
+        /** Demo builds (caps off): a dismissed contact may bring the blob back almost at once. */
+        val DEMO = Timings(snoozeMillis = 15_000, urgentReofferMillis = 60_000)
+    }
+}
 
 /**
  * The state machine of SPEC-v2.md 4.1, one instance:
@@ -62,8 +68,9 @@ data class Timings(
  * - Tapping or dragging the blob while the dialog is open puts the dialog away; there is no
  *   timeout. Tapping the blob again opens it where the child left off.
  * - "Not now" dismisses: the contact is snoozed for 24 h. Urgent re-offers once after 10 minutes.
- * - A new offer while another check-in is alive is dropped, except that Urgent replaces a
- *   check-in that is still waiting.
+ * - A stronger decision (Peek < CheckIn < Urgent) while the blob is still waiting or peeking
+ *   replaces the offer; a peeking blob then starts to invite. Once the dialog has been opened,
+ *   new offers are dropped: the child is already in a check-in.
  *
  * Pure: time comes in as arguments; the caller applies the returned [Effect]s.
  */
@@ -77,8 +84,11 @@ class InterventionController(private val timings: Timings = Timings()) {
     private var waitingSince = 0L
     private var keyboardClosedSince: Long? = null
     private val snoozedUntil = HashMap<String, Long>()
-    private val reoffered = HashSet<String>()
+    /** Contacts whose Urgent was re-offered and dismissed again: quiet until this time. */
+    private val reofferedUntil = HashMap<String, Long>()
+    private val reoffering = HashSet<String>()
     private var pendingReoffer: Pair<Offer, Long>? = null
+    private var upgraded = false
 
     /** Called with every risk decision. Returns true if the offer was taken. */
     fun onDecision(contactKey: String, app: AppId?, decision: Decision, now: Long, cues: Set<String> = emptySet()): Boolean {
@@ -89,20 +99,41 @@ class InterventionController(private val timings: Timings = Timings()) {
             is Decision.Urgent -> Offer(contactKey, app, decision.scenario, urgent = true, quiet = false, cues = cues)
         }
         if (!next.urgent && now < (snoozedUntil[contactKey] ?: 0)) return false
-        if (next.urgent && contactKey in reoffered) return false // re-offered once already, then stopped
-        val replaceWaiting = phase == Phase.WAITING && next.urgent && offer?.urgent != true
-        if (phase != Phase.IDLE && !replaceWaiting) return false
-        startWaiting(next, now)
+        // A dismissed Urgent comes back once by itself; until then, and for the snooze after the
+        // second dismissal, new Urgent decisions for that contact stay quiet.
+        if (next.urgent && pendingReoffer?.first?.contactKey == contactKey) return false
+        if (next.urgent && now < (reofferedUntil[contactKey] ?: 0)) return false
+        val current = offer
+        when (phase) {
+            Phase.IDLE -> startWaiting(next, now)
+            Phase.WAITING -> {
+                if (current != null && rank(next) <= rank(current)) return false
+                // Keep the time already waited, except that Urgent gets its own short deadline.
+                if (next.urgent) startWaiting(next, now) else offer = next
+            }
+            Phase.PEEKING -> {
+                if (current != null && rank(next) <= rank(current)) return false
+                offer = next
+                upgraded = true // the next tick shows the peek again, now inviting
+            }
+            Phase.OPEN, Phase.AWAY -> return false
+        }
         return true
     }
+
+    private fun rank(o: Offer): Int = if (o.urgent) 2 else if (o.quiet) 0 else 1
 
     fun tick(now: Long, env: Env): List<Effect> {
         if (phase == Phase.IDLE) {
             val (o, at) = pendingReoffer ?: return emptyList()
             if (now < at) return emptyList()
             pendingReoffer = null
-            reoffered += o.contactKey
+            reoffering += o.contactKey
             startWaiting(o, now)
+        }
+        if (phase == Phase.PEEKING && upgraded) {
+            upgraded = false
+            if (!env.blocked) return listOf(Effect.ShowPeek(offer!!, first = false))
         }
         if (phase != Phase.WAITING) return emptyList()
         if (env.keyboardOpen) keyboardClosedSince = null
@@ -137,6 +168,7 @@ class InterventionController(private val timings: Timings = Timings()) {
         val o = offer ?: return emptyList()
         if (phase == Phase.IDLE || phase == Phase.WAITING) return emptyList()
         snoozedUntil[o.contactKey] = now + timings.snoozeMillis
+        reoffering.remove(o.contactKey)
         return reset()
     }
 
@@ -145,7 +177,11 @@ class InterventionController(private val timings: Timings = Timings()) {
         val o = offer ?: return emptyList()
         if (phase == Phase.IDLE) return emptyList()
         snoozedUntil[o.contactKey] = now + timings.snoozeMillis
-        if (o.urgent && o.contactKey !in reoffered) pendingReoffer = o to now + timings.urgentReofferMillis
+        if (o.urgent) {
+            // The second "not now" on the same Urgent stops it for the snooze time.
+            if (reoffering.remove(o.contactKey)) reofferedUntil[o.contactKey] = now + timings.snoozeMillis
+            else pendingReoffer = o to now + timings.urgentReofferMillis
+        }
         return reset()
     }
 
@@ -166,6 +202,7 @@ class InterventionController(private val timings: Timings = Timings()) {
         val wasShown = shown
         phase = Phase.IDLE
         offer = null
+        upgraded = false
         keyboardClosedSince = null
         return if (wasShown) listOf(Effect.Hide) else emptyList()
     }

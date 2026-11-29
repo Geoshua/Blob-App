@@ -118,9 +118,75 @@ class InterventionControllerTest {
         val c = c()
         c.onDecision("a", AppId.WHATSAPP, checkIn, 0)
         c.tick(20_000, idle)
+        // An equally strong offer does not replace the one on screen.
         assertFalse(c.onDecision("b", AppId.WHATSAPP, checkIn, 21_000))
-        assertFalse(c.onDecision("b", AppId.WHATSAPP, urgent, 21_000))
+        c.onOpen()
+        // Once the dialog has been opened, nothing replaces it, not even Urgent.
+        assertFalse(c.onDecision("b", AppId.WHATSAPP, urgent, 22_000))
+        c.onPutAway()
+        assertFalse(c.onDecision("b", AppId.WHATSAPP, urgent, 23_000))
         assertEquals("a", c.offer?.contactKey)
+    }
+
+    /** More suspicious messages while a quiet blob sits there: the blob starts to invite. */
+    @Test
+    fun strongerDecisionMakesAPeekingBlobLouder() {
+        val c = c()
+        val peek = Decision.Peek(Scenario.UNSURE)
+        c.onDecision("a", AppId.INSTAGRAM, peek, 0)
+        val first = c.tick(20_000, idle).single() as Effect.ShowPeek
+        assertTrue(first.first && first.offer.quiet)
+        assertFalse(c.onDecision("a", AppId.INSTAGRAM, peek, 21_000)) // same strength: nothing new
+        assertTrue(c.tick(21_500, idle).isEmpty())
+
+        assertTrue(c.onDecision("a", AppId.INSTAGRAM, checkIn, 22_000))
+        val louder = c.tick(22_500, idle).single() as Effect.ShowPeek
+        assertFalse(louder.first) // same check-in for the caps
+        assertFalse(louder.offer.quiet)
+        assertEquals(Scenario.SEXTORTION, louder.offer.scenario)
+        assertTrue(c.tick(23_000, idle).isEmpty()) // shown once, not on every tick
+
+        assertTrue(c.onDecision("a", AppId.INSTAGRAM, urgent, 24_000))
+        assertTrue((c.tick(24_500, idle).single() as Effect.ShowPeek).offer.urgent)
+        assertFalse(c.onDecision("a", AppId.INSTAGRAM, checkIn, 25_000)) // weaker: ignored
+        assertEquals(Phase.PEEKING, c.phase)
+    }
+
+    @Test
+    fun strongerDecisionReplacesAWaitingOfferWithoutRestartingTheWait() {
+        val c = c()
+        c.onDecision("a", AppId.INSTAGRAM, Decision.Peek(Scenario.UNSURE), 0)
+        assertTrue(c.onDecision("a", AppId.INSTAGRAM, checkIn, 15_000))
+        val shown = c.tick(20_000, typing).single() as Effect.ShowPeek // 20 s from the first decision
+        assertTrue(shown.first)
+        assertFalse(shown.offer.quiet)
+    }
+
+    /** Demo builds: the caps are off, so the same contact brings the blob back after seconds. */
+    @Test
+    fun demoTimingsLetTheBlobComeBackQuickly() {
+        val c = InterventionController(Timings.DEMO)
+        c.onDecision("a", AppId.INSTAGRAM, checkIn, 0)
+        c.tick(20_000, idle)
+        c.onDismiss(21_000)
+        assertFalse(c.onDecision("a", AppId.INSTAGRAM, checkIn, 30_000))
+        assertTrue(c.onDecision("a", AppId.INSTAGRAM, checkIn, 21_000 + 16_000))
+    }
+
+    @Test
+    fun urgentIsQuietWhileItsReofferIsPendingAndFreshAgainAfterTheSnooze() {
+        val c = c()
+        c.onDecision("a", AppId.INSTAGRAM, urgent, 0)
+        c.tick(3_000, idle)
+        c.onDismiss(5_000)
+        // New threats in the next minutes do not pop the blob back up: it returns once by itself.
+        assertFalse(c.onDecision("a", AppId.INSTAGRAM, urgent, 60_000))
+        c.tick(5_000 + 600_000, idle)
+        c.tick(5_000 + 603_000, idle)
+        c.onDismiss(700_000)
+        assertFalse(c.onDecision("a", AppId.INSTAGRAM, urgent, 800_000))
+        // A day later the contact is treated as new again.
+        assertTrue(c.onDecision("a", AppId.INSTAGRAM, urgent, 700_000 + 25 * 3_600_000L))
     }
 
     @Test

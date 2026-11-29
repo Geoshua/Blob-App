@@ -21,6 +21,7 @@ import com.geoshua.childsafety.core.intervene.Offer
 import com.geoshua.childsafety.core.intervene.OpenerAnswer
 import com.geoshua.childsafety.core.intervene.Phase
 import com.geoshua.childsafety.core.intervene.Screen
+import com.geoshua.childsafety.core.intervene.Timings
 import com.geoshua.childsafety.core.intervene.VoiceScript
 import com.geoshua.childsafety.core.risk.Decision
 import com.geoshua.childsafety.core.risk.RiskConfig
@@ -44,7 +45,8 @@ object InterventionHub : CheckInOverlay.Callbacks {
     private const val TICK_MS = 500L
 
     private val main = Handler(Looper.getMainLooper())
-    private val controller = InterventionController()
+    // Demo builds have the caps off, so a dismissed contact is quiet for seconds, not a day.
+    private val controller = InterventionController(if (BuildConfig.RISK_CAPS) Timings() else Timings.DEMO)
 
     @Volatile
     private var risk: RiskEngine? = null
@@ -119,6 +121,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
 
     private fun offer(contactKey: String, app: AppId?, decision: Decision, cues: Set<String>) {
         if (controller.onDecision(contactKey, app, decision, System.currentTimeMillis(), cues)) startTicking()
+        else Log.i(TAG, "not shown: ${decision.javaClass.simpleName} while ${controller.phase} (snoozed, or a check-in is already open)")
     }
 
     private val tick = object : Runnable {
@@ -146,7 +149,8 @@ object InterventionHub : CheckInOverlay.Callbacks {
         for (effect in effects) when (effect) {
             is Effect.ShowPeek -> {
                 session = null
-                risk?.onShown(effect.offer.contactKey, System.currentTimeMillis())
+                // A peek that only got louder is still the same check-in for the caps.
+                if (effect.first) risk?.onShown(effect.offer.contactKey, System.currentTimeMillis())
                 overlay?.showPeek(effect.offer.quiet)
             }
             is Effect.OpenDialog -> {

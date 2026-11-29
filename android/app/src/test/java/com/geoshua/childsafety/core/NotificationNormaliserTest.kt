@@ -42,6 +42,37 @@ class NotificationNormaliserTest {
         assertEquals(testKeyer.keyFor(AppId.WHATSAPP, "Max"), events[0].contactKey)
     }
 
+    /**
+     * Instagram puts the phone owner's own username into the conversation title of a one-to-one
+     * chat (seen on a device, 2026-11-29). The chat must still be filed under the other person.
+     */
+    @Test fun oneToOneChatIsKeyedByTheOtherPersonNotByTheOwnersName() {
+        fun insta(sender: String, text: String) = raw(
+            pkg = "com.instagram.android",
+            conversationTitle = "my.username",
+            title = "my.username: $sender",
+            self = "my.username",
+            messages = listOf(RawMessage(sender, text, 1000)),
+        )
+        val a = demo.normalise(insta("stranger_01", "send me the pictures")).single()
+        val b = demo.normalise(insta("best.friend", "pizza later")).single()
+        assertEquals(testKeyer.keyFor(AppId.INSTAGRAM, "stranger_01"), a.contactKey)
+        assertEquals("stranger_01", a.debugTitle)
+        assertEquals("stranger_01", a.debugSender)
+        assertEquals(Direction.INCOMING, a.direction)
+        // Two different people are two contacts.
+        assertTrue(a.contactKey != b.contactKey)
+    }
+
+    @Test fun ownersNameIsNeverUsedAsTheChatName() {
+        // Only the owner's own reply in the notification: fall back to the notification title.
+        val e = demo.normalise(
+            raw(conversationTitle = "Du", title = "Max", self = "Du", messages = listOf(RawMessage("Du", "ok", 1000))),
+        ).single()
+        assertEquals(Direction.OUTGOING, e.direction)
+        assertEquals(testKeyer.keyFor(AppId.WHATSAPP, "Max"), e.contactKey)
+    }
+
     @Test fun groupConversationIsKeyedByGroupTitleAndMarked() {
         val events = demo.normalise(
             raw(conversationTitle = "Klasse 8b", group = true, messages = listOf(
