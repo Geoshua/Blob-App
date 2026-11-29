@@ -31,6 +31,7 @@ import com.geoshua.childsafety.core.design.BlobMood
 import com.geoshua.childsafety.core.design.Palette
 import com.geoshua.childsafety.core.guide.ActionKind
 import com.geoshua.childsafety.core.guide.GuideAction
+import com.geoshua.childsafety.core.intervene.BlobMenuItem
 import com.geoshua.childsafety.core.intervene.BlobPos
 import com.geoshua.childsafety.core.intervene.Edge
 import com.geoshua.childsafety.core.intervene.Frame
@@ -71,6 +72,10 @@ class CheckInOverlay(private val service: AccessibilityService) {
         /** Capture mode: "Save this view" and "Done" on the small bar (SPEC-v2.1.md 4.3). */
         fun onCaptureSave()
         fun onCaptureDone()
+
+        /** The menu was asked for: the "more" button in the dialog, or a long press on the blob. */
+        fun onMenu()
+        fun onMenuItem(item: BlobMenuItem)
     }
 
     var callbacks: Callbacks? = null
@@ -181,6 +186,38 @@ class CheckInOverlay(private val service: AccessibilityService) {
         placeBlob(BlobMood.LISTENING)
         rebuild = { showCard(focusable = false, compact = true) { captureBar(it, saved, note) } }
         rebuild?.invoke()
+    }
+
+    /**
+     * The blob's menu (SPEC-v2.1.md 7): what First10 had on its home screen, as a short list.
+     * The child asked for it, so it may name things; it still never shows a name or a message.
+     */
+    fun showMenu(items: List<BlobMenuItem>) {
+        undock()
+        tucked = false
+        blob?.stopBreathing()
+        placeBlob(BlobMood.LISTENING)
+        rebuild = {
+            showCard(focusable = true) { col ->
+                col.addView(header(null, voice = false, speaking = false, menu = false))
+                items.forEachIndexed { i, item ->
+                    val click = { callbacks?.onMenuItem(item) ?: Unit }
+                    val label = ctx.getString(menuLabel(item))
+                    col.addView(if (i == 0) primaryButton(label, click) else secondaryButton(label, click))
+                }
+                col.addView(backButton())
+            }
+        }
+        rebuild?.invoke()
+    }
+
+    private fun menuLabel(item: BlobMenuItem): Int = when (item) {
+        BlobMenuItem.GUIDE -> R.string.menu_guide
+        BlobMenuItem.SAVE -> R.string.menu_save
+        BlobMenuItem.REPORT -> R.string.menu_report
+        BlobMenuItem.HELP -> R.string.menu_help
+        BlobMenuItem.CALL_HELPLINE -> R.string.menu_call_helpline
+        BlobMenuItem.CALL_EMERGENCY -> R.string.menu_call_emergency
     }
 
     /** The blob and the bar must not be in the picture: gone before the shot, back right after. */
@@ -295,6 +332,13 @@ class CheckInOverlay(private val service: AccessibilityService) {
         var downY = 0f
         var startX = 0
         var startY = 0
+        // A finger that rests on the blob without moving asks for the menu.
+        var longPressed = false
+        val longPress = Runnable {
+            longPressed = true
+            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            callbacks?.onMenu()
+        }
         view.setOnTouchListener { _, e ->
             val params = blobParams ?: return@setOnTouchListener false
             when (e.actionMasked) {
@@ -303,11 +347,14 @@ class CheckInOverlay(private val service: AccessibilityService) {
                     downX = e.rawX; downY = e.rawY
                     startX = params.x; startY = params.y
                     dragging = false
+                    longPressed = false
+                    view.postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = e.rawX - downX
                     val dy = e.rawY - downY
-                    if (!dragging && hypot(dx, dy) > slop) {
+                    if (!dragging && !longPressed && hypot(dx, dy) > slop) {
+                        view.removeCallbacks(longPress)
                         dragging = true
                         // Moving the blob closes whatever it was showing, so nothing blocks the screen.
                         removeDialog()
@@ -320,9 +367,12 @@ class CheckInOverlay(private val service: AccessibilityService) {
                     }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    view.removeCallbacks(longPress)
                     if (dragging) {
                         dragging = false
                         drop(view, params)
+                    } else if (longPressed) {
+                        // The menu is already open; letting go is not a tap.
                     } else if (e.actionMasked == MotionEvent.ACTION_UP) {
                         view.squeeze()
                         callbacks?.onBlobTap()
@@ -379,6 +429,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
                 info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_move_blob, ctx.getString(R.string.checkin_move_blob)))
                 info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_not_now, ctx.getString(R.string.checkin_not_now)))
+                info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_blob_menu, ctx.getString(R.string.menu_open)))
             }
 
             override fun performAccessibilityAction(host: View, action: Int, args: android.os.Bundle?): Boolean = when (action) {
@@ -390,6 +441,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
                     true
                 }
                 R.id.action_not_now -> { callbacks?.onNotNow(); true }
+                R.id.action_blob_menu -> { callbacks?.onMenu(); true }
                 AccessibilityNodeInfo.ACTION_CLICK -> { callbacks?.onBlobTap(); true }
                 else -> super.performAccessibilityAction(host, action, args)
             }
@@ -556,7 +608,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
     }
 
     /** Progress dots (guide steps only), the speaker and "Not now". */
-    private fun header(progress: Pair<Int, Int>?, voice: Boolean, speaking: Boolean): View {
+    private fun header(progress: Pair<Int, Int>?, voice: Boolean, speaking: Boolean, menu: Boolean = true): View {
         val p = palette
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         if (progress != null) {
@@ -570,6 +622,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
                 ctx.getString(if (speaking) R.string.checkin_voice_stop else R.string.checkin_voice_play)) { callbacks?.onSpeaker() }
             row.addView(speaker)
         }
+        if (menu) row.addView(iconButton(R.drawable.ic_menu, ctx.getString(R.string.menu_open)) { callbacks?.onMenu() })
         row.addView(iconButton(R.drawable.ic_close, ctx.getString(R.string.checkin_not_now)) { callbacks?.onNotNow() })
         // The 56 dp touch targets bring their own air: pull the row up and out so the icons align with the padding.
         return row.apply { layoutParams = matchWidth().apply { topMargin = -px(10); marginEnd = -px(10) } }

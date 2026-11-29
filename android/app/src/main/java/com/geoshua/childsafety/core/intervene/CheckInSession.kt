@@ -98,6 +98,17 @@ class CheckInSession(
         screen = afterQuestions()
     }
 
+    /** A guide step (or one of its side topics) is on screen. */
+    val inGuide: Boolean get() = screen is Screen.Step
+
+    /**
+     * "Show me what to do" in the blob's menu: the guide from its first step, picked with the
+     * answers given so far. Inside the guide nothing changes.
+     */
+    fun showGuide() {
+        if (!inGuide) screen = startSteps()
+    }
+
     /** "Show me what to do" on the UNSURE ending. */
     fun startGuide() {
         if ((screen as? Screen.Ending)?.outcome == Outcome.UNSURE) screen = startSteps()

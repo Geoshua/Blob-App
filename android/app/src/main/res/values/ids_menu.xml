@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TalkBack action on the blob: open its menu (SPEC-v2.1.md 7). -->
+    <item name="action_blob_menu" type="id" />
+</resources>

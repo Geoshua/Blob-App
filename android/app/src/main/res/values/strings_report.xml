@@ -100,4 +100,13 @@
     <string name="capture_open_chat">Open the chat first.</string>
     <string name="capture_full">That is enough for now.</string>
     <string name="nav_saved_chat">Saved chat and report</string>
+
+    <!-- The blob's menu (SPEC-v2.1.md 7): opened by the child, so it may name things. -->
+    <string name="menu_open">More options</string>
+    <string name="menu_guide">Show me what to do</string>
+    <string name="menu_save">Save this chat</string>
+    <string name="menu_report">Prepare a police report</string>
+    <string name="menu_help">Who can help</string>
+    <string name="menu_call_helpline">Call 116 111</string>
+    <string name="menu_call_emergency">In danger? Call 110</string>
 </resources>

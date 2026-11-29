@@ -1,5 +1,8 @@
 package com.geoshua.childsafety.intervention
 
+import com.geoshua.childsafety.core.intervene.BlobMenu
+import com.geoshua.childsafety.core.intervene.BlobMenuItem
+import com.geoshua.childsafety.ui.HelpActivity
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.view.Choreographer
@@ -70,6 +73,9 @@ object InterventionHub : CheckInOverlay.Callbacks {
 
     /** The child tapped "Save the chat": the capture bar is up instead of the dialog (SPEC-v2.1.md 4.3). */
     private var capturing = false
+
+    /** The blob's menu is up instead of the session's screen (SPEC-v2.1.md 7). */
+    private var menuShowing = false
 
     /** The evidence report page is in front: the overlay blob steps aside (SPEC-v2.1.md 3). */
     private var reportInFront = false
@@ -194,11 +200,13 @@ object InterventionHub : CheckInOverlay.Callbacks {
             }
             Effect.PutAway -> {
                 capturing = false
+                menuShowing = false
                 voice?.stop()
                 overlay?.putAway()
             }
             Effect.Hide -> {
                 capturing = false
+                menuShowing = false
                 voice?.stop()
                 overlay?.hide()
                 session = null // answers and flags are gone with it
@@ -237,6 +245,10 @@ object InterventionHub : CheckInOverlay.Callbacks {
         val lang = HandOff.language(context).key
         val v = voice
         v?.stop()
+        if (menuShowing) {
+            overlay?.showMenu(BlobMenu.items(inGuide = s.inGuide))
+            return
+        }
         // Per screen, not per language: a screen without a recorded line gets no speaker button.
         val hasVoice = v?.hasClip(lang, VoiceScript.forScreen(s.screen)) == true
         val play = autoPlay && hasVoice && v?.shouldAutoPlay(lang) == true
@@ -279,6 +291,11 @@ object InterventionHub : CheckInOverlay.Callbacks {
 
     /** Back one screen; on the first screen, back puts the dialog away. */
     override fun onBack() {
+        if (menuShowing) {
+            menuShowing = false
+            render(autoPlay = false)
+            return
+        }
         if (session?.back() == true) render(autoPlay = true) else apply(controller.onPutAway())
     }
 
@@ -369,12 +386,52 @@ object InterventionHub : CheckInOverlay.Callbacks {
         }
     }
 
-    /** "Done": back to the guide, one step further. */
+    /** "Done": back to where the child was; from the guide's own step, one step further. */
     override fun onCaptureDone() {
         if (!capturing) return
         capturing = false
-        session?.act(GuideAction(ActionKind.NEXT, ""))
+        val s = session
+        if ((s?.screen as? Screen.Step)?.step?.id == "evidence") s.act(GuideAction(ActionKind.NEXT, ""))
         render(autoPlay = true)
+    }
+
+    // --- the blob's menu (SPEC-v2.1.md 7) ---------------------------------------------------------
+
+    /** The "more" button, or a long press on the blob: open the dialog with the menu in it. */
+    override fun onMenu() {
+        if (controller.offer == null) return
+        voice?.stop()
+        capturing = false
+        menuShowing = true
+        if (controller.phase == Phase.OPEN) render(autoPlay = false) else apply(controller.onOpen())
+    }
+
+    override fun onMenuItem(item: BlobMenuItem) {
+        val context = app ?: return
+        if (!menuShowing) return
+        menuShowing = false
+        val offer = controller.offer
+        val opened = when (item) {
+            BlobMenuItem.GUIDE -> {
+                session?.showGuide()
+                render(autoPlay = true)
+                return
+            }
+            BlobMenuItem.SAVE -> {
+                startCapture()
+                return
+            }
+            BlobMenuItem.REPORT -> openEvidenceReport(context, offer) || HandOff.openReport(context, offer?.scenario, offer?.app)
+            BlobMenuItem.HELP -> try {
+                context.startActivity(Intent(context, HelpActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                true
+            } catch (e: android.content.ActivityNotFoundException) {
+                false
+            }
+            BlobMenuItem.CALL_HELPLINE, BlobMenuItem.CALL_EMERGENCY -> HandOff.dial(context, BlobMenu.number(item).orEmpty())
+        }
+        // Another screen is in front now: the dialog gets out of its way, the blob stays to come back.
+        if (opened) apply(controller.onPutAway()) else render(autoPlay = false)
     }
 
     /** False if there is no saved chat to build the report from (or the page could not open). */

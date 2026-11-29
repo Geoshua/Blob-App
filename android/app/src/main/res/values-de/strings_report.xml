@@ -90,4 +90,13 @@
     <string name="capture_open_chat">Öffne zuerst den Chat.</string>
     <string name="capture_full">Das reicht fürs Erste.</string>
     <string name="nav_saved_chat">Gesicherter Chat und Anzeige</string>
+
+    <!-- The blob's menu (SPEC-v2.1.md 7): opened by the child, so it may name things. -->
+    <string name="menu_open">Mehr Möglichkeiten</string>
+    <string name="menu_guide">Zeig mir, was ich tun kann</string>
+    <string name="menu_save">Diesen Chat sichern</string>
+    <string name="menu_report">Anzeige bei der Polizei vorbereiten</string>
+    <string name="menu_help">Wer helfen kann</string>
+    <string name="menu_call_helpline">116 111 anrufen</string>
+    <string name="menu_call_emergency">In Gefahr? 110 anrufen</string>
 </resources>
