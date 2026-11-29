@@ -81,7 +81,7 @@
       "id": "police",
       "icon": "shield",
       "title": "You can tell the police",
-      "body": "What this person is doing is not okay. You decide if you report it. The app can prepare everything for you.",
+      "body": "What this person is doing is not okay. You decide if you report it. The app can prepare everything for you. It is easier with an adult you trust at your side.",
       "actions": [
         {
           "kind": "report",
@@ -93,8 +93,8 @@
         },
         {
           "kind": "topic",
-          "to": "parents",
-          "label": "Do I need my parents?"
+          "to": "company",
+          "label": "Who can come with me?"
         }
       ]
     },
@@ -137,11 +137,16 @@
       ]
     },
     {
-      "id": "parents",
+      "id": "company",
       "icon": "users",
-      "title": "You can go yourself",
-      "body": "You can talk to the police yourself. You can also bring someone you trust.",
+      "title": "You don't have to go alone",
+      "body": "Take an adult you trust with you. A parent, a relative, a teacher or the school social worker. If you don't know who, call 116 111. They help you find someone.",
       "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Call 116 111"
+        },
         {
           "kind": "next",
           "label": "Okay"

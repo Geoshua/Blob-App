@@ -45,3 +45,6 @@ These texts were added in one pass after the first draft, without a glossary che
 Also open: German and English now say "You didn't do anything wrong" where they said "It is not your fault". The first draft in this language still has the old sentence.
 
 Kurmanji in particular: the added sentences use simple constructions and may contain grammar or word-choice errors (for example the words chosen for "chat", "save", "report to the police"). Treat every added line as a suggestion.
+
+- Also added 2026-11-29 (machine-written): the side topic "Who can come with me?" on the police step, which replaced "Do I need my parents?". It tells the child to take an adult they trust and to call 116 111 if they do not know whom.
+- Also added 2026-11-29 (machine-written): four side topics on the Take It Down step: how it works, whether the picture is safe, "it worked", "it didn't work". The step's own text in this language is still the older wording.

@@ -43,11 +43,15 @@ android {
             buildConfigField("boolean", "SHOW_CONTENT", "true")
             // Demo: check-in caps off (SPEC-app.md 5), so the blob can be shown again and again.
             buildConfigField("boolean", "RISK_CAPS", "false")
+            // Demo: the report and saved-chat screens can be screenshotted and recorded, for presentations.
+            buildConfigField("boolean", "SCREEN_PROTECTION", "false")
         }
         create("pilot") {
             dimension = "mode"
             buildConfigField("boolean", "SHOW_CONTENT", "false")
             buildConfigField("boolean", "RISK_CAPS", "true")
+            // Pilot: those screens are kept out of screenshots, recordings and the recent-apps picture.
+            buildConfigField("boolean", "SCREEN_PROTECTION", "true")
         }
     }
 

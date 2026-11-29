@@ -93,8 +93,8 @@
         },
         {
           "kind": "topic",
-          "to": "parents",
-          "label": "¿Necesito a mis padres?"
+          "to": "company",
+          "label": "¿Quién puede acompañarme?"
         }
       ]
     },
@@ -137,11 +137,16 @@
       ]
     },
     {
-      "id": "parents",
+      "id": "company",
       "icon": "users",
-      "title": "Puedes ir por tu cuenta",
-      "body": "Puedes hablar con la policía por tu cuenta. También puedes llevar a alguien de confianza.",
+      "title": "No tienes que ir sin compañía",
+      "body": "Lleva contigo a una persona adulta de confianza. Tu madre o tu padre, alguien de tu familia, un profesor o la trabajadora social del colegio. Si no sabes a quién, llama al 116 111. Te ayudan a encontrar a alguien.",
       "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Llamar al 116 111"
+        },
         {
           "kind": "next",
           "label": "Vale"

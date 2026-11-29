@@ -77,6 +77,9 @@ class CheckInSession(
     private var topic: GuideStep? = null
     private val seenTopics = HashSet<String>()
 
+    /** Buttons that opened something outside the guide (the Take It Down site, a call), by step. */
+    private val used = HashSet<Pair<String, ActionKind>>()
+
     /** "Just show me the steps": the plain backbone, no side topics offered any more. */
     var compact = false
         private set
@@ -185,7 +188,12 @@ class CheckInSession(
                 }
             }
             ActionKind.DONE -> screen = Screen.Finished(openers.finished)
-            else -> return action
+            else -> {
+                // Remembered, so the step can ask afterwards how it went.
+                used += current.step.id to action.kind
+                screen = stepScreen()
+                return action
+            }
         }
         return null
     }
@@ -234,6 +242,7 @@ class CheckInSession(
      */
     private fun withChatActions(step: GuideStep): GuideStep {
         val shown = step.actions.filter { a ->
+            if (a.after != null && (step.id to a.after) !in used) return@filter false
             when (a.kind) {
                 ActionKind.TOPIC -> !compact && a.to !in seenTopics
                 ActionKind.COMPACT -> !compact

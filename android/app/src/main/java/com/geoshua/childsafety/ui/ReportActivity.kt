@@ -58,7 +58,7 @@ class ReportActivity : BuddyActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        ScreenProtection.apply(window)
         setScreenTitle(getString(R.string.report_title))
         wipeOldExports(this)
 

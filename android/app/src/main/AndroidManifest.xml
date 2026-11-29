@@ -23,7 +23,7 @@
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.DayNight"
@@ -61,6 +61,13 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- The list of saved chats and their reports (SPEC-v2.1.md 11). Shows conversation names:
+             out of the recent-apps list, and the screen itself sets FLAG_SECURE. -->
+        <activity
+            android:name=".ui.SavedReportsActivity"
+            android:excludeFromRecents="true"
+            android:exported="false" />
 
         <!-- Hands report.pdf to the share sheet. Nothing else is reachable through it. -->
         <provider

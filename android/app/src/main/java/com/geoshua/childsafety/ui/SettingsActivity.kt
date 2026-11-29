@@ -138,8 +138,9 @@ class SettingsActivity : BuddyActivity() {
     ).apply {
         // Each language under its own name, whatever the screen's language is.
         for (language in Language.entries) {
-            val name = if (language.draft) "${ownName(language)} · ${getString(R.string.language_draft)}" else ownName(language)
-            addView(choice(name, profile.language == language) { update(profile.copy(language = language)) })
+            // Decision 2026-11-29: no "draft" mark in this list. Which languages are unreviewed is
+            // recorded in code (Language.draft) and in SPEC-v2.1.md 10, not shown to the child.
+            addView(choice(ownName(language), profile.language == language) { update(profile.copy(language = language)) })
         }
     }
 

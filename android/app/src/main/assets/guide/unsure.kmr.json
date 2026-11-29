@@ -103,8 +103,8 @@
         },
         {
           "kind": "topic",
-          "to": "parents",
-          "label": "Ma pêdiviya min bi dê û bavê min heye?"
+          "to": "company",
+          "label": "Kî dikare bi min re were?"
         }
       ]
     },
@@ -176,11 +176,16 @@
       ]
     },
     {
-      "id": "parents",
+      "id": "company",
       "icon": "users",
-      "title": "Tu dikarî bi xwe biçî",
-      "body": "Tu dikarî bi xwe bi polîs re biaxivî. Tu dikarî kesekî ku tu pê bawer î jî bi xwe re bibî.",
+      "title": "Ne hewce ye tu bi tenê biçî",
+      "body": "Mezinekî ku tu pê bawer î bi xwe re bibe. Dê an bavê te, kesek ji malbatê, mamosteyek an xebatkarê civakî yê dibistanê. Heke tu nizanî kî, li 116 111 bigere. Ew alîkariya te dikin ku tu kesekî bibînî.",
       "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Telefonî 116 111 bike"
+        },
         {
           "kind": "next",
           "label": "Baş e"

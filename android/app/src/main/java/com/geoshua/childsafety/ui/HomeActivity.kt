@@ -1,23 +1,17 @@
 package com.geoshua.childsafety.ui
 
 import android.Manifest
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Rect
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
-import android.transition.TransitionManager
 import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.LinearLayout
 import android.widget.Space
 import android.widget.Toast
@@ -30,26 +24,27 @@ import com.geoshua.childsafety.core.guide.GuideAction
 import com.geoshua.childsafety.core.intervene.CheckInSession
 import com.geoshua.childsafety.core.intervene.OpenerAnswer
 import com.geoshua.childsafety.core.intervene.Screen
+import com.geoshua.childsafety.core.intervene.TailSide
 import com.geoshua.childsafety.core.questionnaire.AnswerIcon
 import com.geoshua.childsafety.core.questionnaire.Outcome
 import com.geoshua.childsafety.core.risk.Scenario
 import com.geoshua.childsafety.evidence.CaseRepo
-import com.geoshua.childsafety.intervention.BlobView
 import com.geoshua.childsafety.intervention.Content
-import com.geoshua.childsafety.intervention.Design
 import com.geoshua.childsafety.intervention.DotsView
 import com.geoshua.childsafety.intervention.HandOff
 import com.geoshua.childsafety.intervention.InterventionHub
+import com.geoshua.childsafety.intervention.TailBubbleDrawable
 
 /**
  * The home screen. A child who opens the app by hand is usually in a hurry, so the first page
  * is three things and nothing else: the buddy at the top, talk to someone, prepare a police
  * report.
  *
- * The buddy at the top is the way to talk to it (SPEC-v2.1.md 9): a tap on it or on what it
- * says opens the conversation right there, in the same area, which grows to hold it. Nothing
- * floats over the screen and "Hey, got a second?" is skipped: the child called it. A tap
- * anywhere else folds the conversation away; it is kept, and the next tap continues it.
+ * The buddy at the top is the way to talk to it (SPEC-v2.1.md 9.1): a tap on it or on what it
+ * says opens the conversation right there. Its panel turns white and grows to hold it; the blob
+ * stays the same blob. Nothing floats over the screen and "Hey, got a second?" is skipped: the
+ * child called it. A tap anywhere else folds the conversation away; it is kept, and the next
+ * tap continues it. [BuddyAreaView] does the moving; this screen says what is shown.
  *
  * It never shows a message, a contact or a count of flags. Those are on the debug page, which
  * only the demo build has (SPEC-v2.md 9).
@@ -58,19 +53,27 @@ class HomeActivity : BuddyActivity() {
 
     override val showBack: Boolean = false
 
+    private lateinit var buddy: BuddyAreaView
+
     /** The conversation with the buddy. Memory only, like the one over a chat; gone when the screen is. */
     private var session: CheckInSession? = null
-    private var chatOpen = false
-    private var chatArea: View? = null
     private var shownAt = 0L
-
-    /** Height of the buddy's line while folded: where the conversation grows from and shrinks back to. */
-    private var foldedHeight = 0
-    private var resize: ValueAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setScreenTitle(getString(R.string.app_name))
+
+        buddy = BuddyAreaView(this, palette).apply {
+            layoutParams = matchWidth().apply { bottomMargin = px(16) }
+            // Waiting: the whole panel is the button. Talking: the blob folds it away, as over a chat.
+            setOnClickListener { if (!open) openChat() }
+            blob.setOnClickListener {
+                blob.squeeze()
+                if (open) foldChat() else openChat()
+            }
+        }
+        column.addView(buddy)
+        showWaiting(animate = false)
 
         // Android 13+ shows no notification until the user has allowed it.
         if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33 &&
@@ -83,25 +86,28 @@ class HomeActivity : BuddyActivity() {
     /** Built on every return: the switches are flipped in the system settings, outside this screen. */
     override fun onResume() {
         super.onResume()
-        render(animate = false)
+        renderRest()
+        syncConversation()
     }
 
-    private fun render(animate: Boolean) {
-        resize?.cancel()
-        resize = null
-        if (animate && Design.motion()) TransitionManager.beginDelayedTransition(column)
-        column.removeAllViews()
-        chatArea = null
-        shownAt = SystemClock.uptimeMillis()
-
-        val s = session
-        if (chatOpen && s != null) {
-            column.addView(chat(s).also { chatArea = it })
-        } else {
-            // The buddy and what it says are the way to talk to it: no separate button.
-            val line = getString(if (s == null) R.string.home_line else R.string.home_line_continue)
-            column.addView(buddyLine(line, BlobMood.RESTING) { openChat() })
+    /**
+     * The conversation may have moved on while the child was away: the floating blob carries the
+     * same one over the chat (SPEC-v2.1.md 9.6). Show where it stands now.
+     */
+    private fun syncConversation() {
+        val s = session ?: return
+        if (s.screen is Screen.Finished && InterventionHub.conversation !== s) {
+            // It ran to its end over the chat and was closed there.
+            session = null
+            showWaiting(animate = false)
+        } else if (buddy.open) {
+            showScreen(forward = true, animate = false)
         }
+    }
+
+    /** Everything under the buddy. The buddy's own panel is never rebuilt: it only changes state. */
+    private fun renderRest() {
+        while (column.childCount > 1) column.removeViewAt(column.childCount - 1)
 
         // The other two things, in the order of how fast they help. People first: it is the one accent.
         column.addView(bigAction(
@@ -117,7 +123,7 @@ class HomeActivity : BuddyActivity() {
         val ready = BuddyStatus.read(this).ready
         val more = card(
             // Saved chat copies must always be reachable, also to delete them (SPEC-v2.md 7).
-            navRow(getString(R.string.nav_saved_chat), R.drawable.ic_step_clipboard, palette.sky) { open(EvidenceReportActivity::class.java) },
+            navRow(getString(R.string.nav_saved_chat), R.drawable.ic_step_clipboard, palette.sky) { open(SavedReportsActivity::class.java) },
             divider(),
             navRow(
                 getString(if (ready) R.string.nav_settings else R.string.home_about_off),
@@ -134,7 +140,22 @@ class HomeActivity : BuddyActivity() {
         column.addView(more)
     }
 
-    // --- the conversation, in the buddy's own area --------------------------------------------
+    // --- the buddy's panel: waiting -------------------------------------------------------------
+
+    /** The blob and one line: an invitation, or the offer to go on with a conversation that was folded away. */
+    private fun showWaiting(animate: Boolean) {
+        val line = getString(if (session == null) R.string.home_line else R.string.home_line_continue)
+        val tail = px(8)
+        val bubble = text(line, 16f, palette.ink, strong = false).apply {
+            background = TailBubbleDrawable(palette, 16 * dp, tail.toFloat(), TailSide.LEFT, 36 * dp)
+            setPadding(px(16) + tail, px(12), px(16), px(12))
+        }
+        buddy.contentDescription = line
+        buddy.isClickable = true
+        buddy.showFolded(bubble, animate)
+    }
+
+    // --- the buddy's panel: talking -------------------------------------------------------------
 
     private fun openChat() {
         if (session == null) {
@@ -153,81 +174,27 @@ class HomeActivity : BuddyActivity() {
                 return
             }
         }
-        foldedHeight = column.getChildAt(0)?.height ?: 0
-        chatOpen = true
-        render(animate = false)
+        showScreen(forward = true)
         scrollToTop()
-        grow()
-    }
-
-    /**
-     * The opening: the buddy's area grows from the height of its line to the height of the
-     * conversation, slow at both ends (ease in, ease out), while the conversation fades in.
-     * Everything below is pushed down by the same motion.
-     */
-    private fun grow() {
-        val area = chatArea as? ViewGroup ?: return
-        if (!Design.motion() || foldedHeight <= 0 || column.width <= 0) return
-        val width = column.width - column.paddingLeft - column.paddingRight
-        area.measure(
-            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-        )
-        resize(area, from = foldedHeight, to = area.measuredHeight, fadeIn = true) {
-            area.layoutParams = area.layoutParams.apply { height = ViewGroup.LayoutParams.WRAP_CONTENT }
-        }
-    }
-
-    private fun resize(area: ViewGroup, from: Int, to: Int, fadeIn: Boolean, onEnd: () -> Unit) {
-        // The rounded card clips what does not fit yet, so nothing spills out while it grows.
-        area.clipToOutline = true
-        val content = area.getChildAt(area.childCount - 1)
-        area.layoutParams = area.layoutParams.apply { height = from }
-        content.alpha = if (fadeIn) 0f else 1f
-        resize = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = RESIZE_MS
-            interpolator = AccelerateDecelerateInterpolator()
-            addUpdateListener {
-                val t = it.animatedValue as Float
-                area.layoutParams = area.layoutParams.apply { height = (from + (to - from) * t).toInt() }
-                content.alpha = if (fadeIn) t else 1f - t
-            }
-            addListener(object : AnimatorListenerAdapter() {
-                private var cancelled = false
-                override fun onAnimationCancel(animation: Animator) { cancelled = true }
-                override fun onAnimationEnd(animation: Animator) {
-                    if (!cancelled) onEnd()
-                }
-            })
-            start()
-        }
     }
 
     /** Folded away for now: the conversation is kept, the buddy's line offers to go on. */
     private fun foldChat() {
-        if (!chatOpen) return
-        chatOpen = false
-        val area = chatArea as? ViewGroup
-        if (area == null || !Design.motion() || foldedHeight <= 0 || area.height <= foldedHeight) {
-            render(animate = true)
-            return
-        }
-        // The same motion backwards, then the buddy's line takes its place.
-        resize(area, from = area.height, to = foldedHeight, fadeIn = false) { render(animate = false) }
+        if (buddy.open) showWaiting(animate = true)
     }
 
     /** "Not now", or the conversation ran to its end: nothing of it is kept. */
     private fun endChat() {
+        InterventionHub.release(session)
         session = null
-        if (chatOpen) foldChat() else render(animate = true)
+        showWaiting(animate = true)
     }
 
     /** A tap anywhere outside the conversation folds it away. The tap still does what it was for. */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        val area = chatArea
-        if (chatOpen && area != null && ev.actionMasked == MotionEvent.ACTION_DOWN) {
+        if (buddy.open && ev.actionMasked == MotionEvent.ACTION_DOWN) {
             val bounds = Rect()
-            area.getGlobalVisibleRect(bounds)
+            buddy.getGlobalVisibleRect(bounds)
             if (!bounds.contains(ev.rawX.toInt(), ev.rawY.toInt())) foldChat()
         }
         return super.dispatchTouchEvent(ev)
@@ -235,8 +202,8 @@ class HomeActivity : BuddyActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (chatOpen) {
-            if (session?.back() == true) render(animate = true) else foldChat()
+        if (buddy.open) {
+            if (session?.back() == true) showScreen(forward = false) else foldChat()
         } else {
             @Suppress("DEPRECATION")
             super.onBackPressed()
@@ -248,22 +215,18 @@ class HomeActivity : BuddyActivity() {
         if (SystemClock.uptimeMillis() - shownAt >= GUARD_MS) action()
     }
 
-    private fun chat(s: CheckInSession): View {
+    /** Draws the session's current screen into the buddy's panel. */
+    private fun showScreen(forward: Boolean, animate: Boolean = true) {
+        val s = session ?: return
         val screen = s.screen
+        shownAt = SystemClock.uptimeMillis()
         val caring = screen is Screen.Ending || screen is Screen.Finished ||
             (screen is Screen.Step && screen.step.id == "support")
-        val mood = if (caring) BlobMood.CARING else BlobMood.LISTENING
 
-        val blob = BlobView(this).apply {
-            setMood(mood, animate = false)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-        if (screen is Screen.Step && screen.step.id == "calm" && screen.page == 0) blob.breathe()
-
-        val top = LinearLayout(this).apply {
+        // Beside the blob: where the child is in the guide, and the way out.
+        val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(blob, LinearLayout.LayoutParams(px(BLOB_DP), px(BLOB_DP)))
             if (screen is Screen.Step) {
                 addView(DotsView(this@HomeActivity, screen.count, screen.index, palette).apply {
                     contentDescription = getString(R.string.checkin_step_of, screen.index + 1, screen.count)
@@ -273,21 +236,16 @@ class HomeActivity : BuddyActivity() {
             addView(Space(this@HomeActivity), LinearLayout.LayoutParams(0, 0, 1f))
             addView(quietButton(getString(R.string.checkin_not_now), icon = R.drawable.ic_close) { endChat() })
         }
-
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(4), px(8), px(4), 0)
         }
         fill(content, s, screen)
 
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply { setColor(palette.tint(mood)); cornerRadius = CARD_RADIUS_DP * dp }
-            setPadding(px(12), px(12), px(12), px(16))
-            layoutParams = matchWidth().apply { bottomMargin = px(16) }
-            addView(top)
-            addView(content)
-        }
+        buddy.contentDescription = null
+        buddy.isClickable = false
+        buddy.showOpen(header, content, if (caring) BlobMood.CARING else BlobMood.LISTENING, forward, animate)
+        if (screen is Screen.Step && screen.step.id == "calm" && screen.page == 0) buddy.blob.breathe() else buddy.blob.stopBreathing()
     }
 
     /** One screen of the conversation, drawn with this app's own buttons. The session decides everything. */
@@ -296,20 +254,20 @@ class HomeActivity : BuddyActivity() {
         fun answer(label: String, icon: AnswerIcon, onClick: () -> Unit) =
             col.addView(secondaryButton(label, answerIcon(icon)) { guarded(onClick) })
         fun back() = col.addView(quietButton(getString(R.string.checkin_back), icon = R.drawable.ic_back) {
-            if (s.back()) render(animate = true)
+            if (s.back()) showScreen(forward = false)
         })
 
         when (screen) {
             is Screen.Opener -> {
                 title(screen.text)
-                answer(screen.yes, AnswerIcon.YES) { s.answerOpener(OpenerAnswer.YES); render(animate = true) }
-                answer(screen.no, AnswerIcon.NO) { s.answerOpener(OpenerAnswer.NO); render(animate = true) }
-                answer(screen.unsure, AnswerIcon.UNSURE) { s.answerOpener(OpenerAnswer.UNSURE); render(animate = true) }
+                answer(screen.yes, AnswerIcon.YES) { s.answerOpener(OpenerAnswer.YES); showScreen(forward = true) }
+                answer(screen.no, AnswerIcon.NO) { s.answerOpener(OpenerAnswer.NO); showScreen(forward = true) }
+                answer(screen.unsure, AnswerIcon.UNSURE) { s.answerOpener(OpenerAnswer.UNSURE); showScreen(forward = true) }
             }
             is Screen.Question -> {
                 title(screen.node.text)
                 screen.node.answers.forEachIndexed { i, a ->
-                    answer(a.label, AnswerIcon.fromKey(a.icon) ?: AnswerIcon.UNSURE) { s.answer(i); render(animate = true) }
+                    answer(a.label, AnswerIcon.fromKey(a.icon) ?: AnswerIcon.UNSURE) { s.answer(i); showScreen(forward = true) }
                 }
                 if (screen.canGoBack) back()
             }
@@ -318,7 +276,7 @@ class HomeActivity : BuddyActivity() {
                 if (screen.outcome == Outcome.ALL_OK) {
                     col.addView(primaryButton(getString(R.string.checkin_close)) { guarded { endChat() } })
                 } else {
-                    col.addView(primaryButton(getString(R.string.checkin_show_help)) { guarded { s.startGuide(); render(animate = true) } })
+                    col.addView(primaryButton(getString(R.string.checkin_show_help)) { guarded { s.startGuide(); showScreen(forward = true) } })
                     col.addView(secondaryButton(getString(R.string.checkin_close)) { guarded { endChat() } })
                 }
             }
@@ -347,7 +305,7 @@ class HomeActivity : BuddyActivity() {
     private fun act(s: CheckInSession, action: GuideAction) {
         val external = s.act(action)
         if (external == null) {
-            render(animate = true)
+            showScreen(forward = true)
             return
         }
         when (external.kind) {
@@ -356,8 +314,9 @@ class HomeActivity : BuddyActivity() {
             ActionKind.TAKE_IT_DOWN -> HandOff.openTakeItDown(this, HandOff.language(this))
             // With a saved chat the report is filled from it; without one the child types it.
             ActionKind.REPORT -> open(if (savedViews() > 0) EvidenceReportActivity::class.java else ReportActivity::class.java)
-            // Saving needs the chat app in front: the blob goes along as the small "Save this view" bar.
-            ActionKind.EVIDENCE -> if (!InterventionHub.captureFromApp()) {
+            // Saving needs the chat app in front: the blob goes along as the small "Save this view" bar,
+            // carrying this same conversation, and shows its next step there after "Done".
+            ActionKind.EVIDENCE -> if (!InterventionHub.captureFromApp(s)) {
                 Toast.makeText(this, R.string.checkin_needs_screen_reading, Toast.LENGTH_LONG).show()
                 open(SettingsActivity::class.java)
             } else if (!HandOff.openChatApp(this, AppId.entries.flatMap { it.packages })) {
@@ -395,9 +354,6 @@ class HomeActivity : BuddyActivity() {
 
     private companion object {
         const val TAG = "Home"
-        const val BLOB_DP = 72
-        const val CARD_RADIUS_DP = 24
         const val GUARD_MS = 400L
-        const val RESIZE_MS = 380L
     }
 }

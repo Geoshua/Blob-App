@@ -290,6 +290,15 @@ class CheckInOverlay(private val service: AccessibilityService) {
         val v = if (value) View.GONE else View.VISIBLE
         blob?.visibility = v
         dialog?.visibility = v
+        // Coming back into view (the child left this app for a chat, or unlocked the phone), the
+        // blob arrives the way it always does, and what it shows fades in after it.
+        if (!value && Design.motion()) {
+            blob?.pop()
+            dialog?.let {
+                it.alpha = 0f
+                it.animate().alpha(1f).setStartDelay(150).setDuration(250).setInterpolator(Design.EASE).start()
+            }
+        }
     }
 
     /** The keyboard opened, closed or changed height: blob and dialog move out of its way. */

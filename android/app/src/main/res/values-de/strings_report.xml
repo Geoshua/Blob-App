@@ -60,11 +60,11 @@
     <string name="evidence_report_no_browser">Ich konnte auf diesem Telefon keinen Browser öffnen.</string>
     <string name="evidence_report_export_failed">Das hat nicht geklappt. Bitte versuch es noch einmal.</string>
     <string name="evidence_report_working">Einen Moment</string>
-    <string name="evidence_report_delete">Alles löschen</string>
-    <string name="evidence_report_delete_warning">Das löscht die gespeicherten Chat-Kopien und den Bericht von diesem Telefon. Du kannst sie nicht zurückholen.</string>
-    <string name="evidence_report_delete_confirm">Ja, alles löschen</string>
+    <string name="evidence_report_delete">Diesen gesicherten Chat und seine Anzeige löschen</string>
+    <string name="evidence_report_delete_warning">Das löscht diesen gesicherten Chat und seine Anzeige von diesem Handy. Du bekommst sie nicht zurück.</string>
+    <string name="evidence_report_delete_confirm">Ja, löschen</string>
     <string name="evidence_report_delete_cancel">Behalten</string>
-    <string name="evidence_report_deleted">Alles ist gelöscht.</string>
+    <string name="evidence_report_deleted">Gelöscht.</string>
 
     <string name="evidence_report_done_title">Fertig</string>
     <string name="evidence_report_done_talk">Ja, zeig mir wen</string>
@@ -83,13 +83,13 @@
 
     <!-- Capture bar next to the blob, drawn over the chat app: neutral words only (SPEC-v2.1.md 4.3). -->
     <string name="capture_intro">Scroll zu dem, was du behalten willst. Tipp dann auf Sichern.</string>
-    <string name="capture_save">Diese Ansicht sichern</string>
+    <string name="capture_save">Ansicht sichern</string>
     <string name="capture_done">Fertig</string>
     <string name="capture_count">%1$d gesichert</string>
     <string name="capture_retry">Das hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="capture_open_chat">Öffne zuerst den Chat.</string>
     <string name="capture_full">Das reicht fürs Erste.</string>
-    <string name="nav_saved_chat">Gesicherter Chat und Anzeige</string>
+    <string name="nav_saved_chat">Gesicherte Chats und Anzeigen</string>
 
     <!-- The blob's menu (SPEC-v2.1.md 7): opened by the child, so it may name things. -->
     <string name="menu_open">Mehr Möglichkeiten</string>
@@ -101,6 +101,22 @@
     <string name="menu_call_helpline">116 111 anrufen</string>
     <string name="menu_call_emergency">In Gefahr? 110 anrufen</string>
     <string name="home_line_continue">Tipp mich an, dann machen wir weiter.</string>
-    <!-- Shown after a language that no native speaker has checked yet. -->
-    <string name="language_draft">Entwurf</string>
+
+    <!-- The list of saved chats and their reports (SPEC-v2.1.md 11). -->
+    <string name="saved_title">Gesicherte Chats und Anzeigen</string>
+    <string name="saved_line_some">Das hast du gesichert. Such dir eins aus und mach weiter.</string>
+    <string name="saved_line_none">Noch ist nichts gesichert.</string>
+    <string name="saved_none_how">Du kannst einen Chat sichern, während wir darüber reden: Wähle „Chat sichern“. Dann steht er hier.</string>
+    <string name="saved_views">%1$d gesicherte Ansichten · zuletzt am %2$s</string>
+    <string name="saved_report_none">Anzeige noch nicht begonnen</string>
+    <string name="saved_report_started">Anzeige begonnen</string>
+    <string name="saved_report_saved">Anzeige gespeichert</string>
+    <string name="saved_start">Anzeige beginnen</string>
+    <string name="saved_continue">Anzeige fortsetzen</string>
+    <string name="saved_view">Anzeige ansehen</string>
+    <string name="saved_without">Anzeige ohne gesicherten Chat schreiben</string>
+    <string name="saved_delete_all">Alles löschen</string>
+    <string name="saved_delete_all_warning">Das löscht alle gesicherten Chats und alle Anzeigen von diesem Handy. Du bekommst sie nicht zurück.</string>
+    <string name="evidence_report_tid_case">Fallnummer von Take It Down</string>
+    <string name="evidence_report_tid_case_hint">Nur wenn du Take It Down genutzt hast und sie in der Anzeige stehen soll</string>
 </resources>

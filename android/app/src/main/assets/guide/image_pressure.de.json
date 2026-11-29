@@ -81,7 +81,7 @@
       "id": "take_it_down",
       "icon": "image-off",
       "title": "Damit sich die Bilder nicht verbreiten",
-      "body": "Take It Down macht auf deinem Handy einen Fingerabdruck von deinem Bild. Das Bild selbst wird nie hochgeladen. Plattformen wie Instagram können es dann finden und löschen. Für WhatsApp funktioniert das nicht.",
+      "body": "Dieses kostenlose Werkzeug kann verhindern, dass sich ein Bild von dir verbreitet. Du kannst es jetzt schon nutzen, auch bevor etwas geteilt wurde. Dein Bild bleibt auf deinem Handy. Bei WhatsApp-Chats funktioniert es nicht.",
       "show_if": {
         "any_flag": [
           "image_sent"
@@ -92,6 +92,28 @@
         {
           "kind": "take_it_down",
           "label": "Take It Down öffnen"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_how",
+          "label": "Wie geht das?"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_safe",
+          "label": "Ist mein Bild sicher?"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_done",
+          "label": "Es hat geklappt",
+          "after": "take_it_down"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_trouble",
+          "label": "Es hat nicht geklappt",
+          "after": "take_it_down"
         },
         {
           "kind": "next",
@@ -131,6 +153,59 @@
       "title": "Angst zu haben ist okay",
       "body": "Das ist verständlich. Den meisten geht es so. Das Gefühl kommt in Wellen, und diese geht vorbei.",
       "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "tid_how",
+      "icon": "image-off",
+      "title": "Vier kleine Schritte",
+      "body": "Die Seite stellt dir ein paar Fragen. Dann wählst du das Bild aus deiner Galerie. Dein Handy macht daraus einen Code, und nur der Code wird gesendet. Am Ende bekommst du eine Fallnummer. Heb sie auf.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "tid_safe",
+      "icon": "shield",
+      "title": "Niemand sieht dein Bild",
+      "body": "Nicht die Seite, nicht die Plattformen und auch ich nicht. Aus dem Code kann man das Bild nicht zurückholen. Du musst deinen Namen nicht angeben.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "tid_done",
+      "icon": "heart",
+      "title": "Gut gemacht",
+      "body": "Plattformen können Kopien jetzt finden und sperren. Heb deine Fallnummer auf. Damit kannst du später nachsehen, wie es steht. Du kannst sie auch in deine Anzeige schreiben.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "tid_trouble",
+      "icon": "heart",
+      "title": "Das ist okay, schauen wir mal",
+      "body": "Das Werkzeug braucht das Bild selbst, aus deiner Galerie. Wenn du es nicht mehr hast, kann es keinen Code machen. Melde dann das Konto in der App. Wenn die Seite nicht aufgeht, versuch es später noch einmal. Du kannst auch 116 111 anrufen, dort hilft man dir dabei.",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "116 111 anrufen"
+        },
         {
           "kind": "next",
           "label": "Okay"

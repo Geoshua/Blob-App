@@ -49,10 +49,10 @@ sealed class CaptureResult {
  */
 class EvidenceCapturer(
     context: Context,
-    private val repo: CaseRepo = CaseRepo.get(context),
     private val time: TimeSource = DeviceTimeSource(context),
     private val pace: CapturePace = CapturePace(),
 ) {
+    private val app = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
 
     /**
@@ -71,7 +71,9 @@ class EvidenceCapturer(
 
         if (busy) { onShotTaken(); return refuse(CaptureRefusal.BUSY) }
         val now = SystemClock.elapsedRealtime()
-        pace.refusal(now, lastCallMs, repo.count())?.let { onShotTaken(); return refuse(it) }
+        // Which case the view goes into is only known once the chat has been read; a full case
+        // is answered there. Here only the pace counts.
+        pace.refusal(now, lastCallMs, 0)?.let { onShotTaken(); return refuse(it) }
         lastCallMs = now
 
         val size = screenSize(service)
@@ -139,6 +141,8 @@ class EvidenceCapturer(
                 maskedRegions = plan.masked.map { it.toList() }, keptRegions = plan.kept.map { it.toList() },
                 maskPolicy = plan.policy, cueNames = cueNames, prevEntryHash = "",
             )
+            // One case per chat: a view of another chat starts (or continues) that chat's own case.
+            val repo = CaseRepo.forChat(app, screen.app, chat.title) ?: return CaptureResult.Refused(CaptureRefusal.CASE_FULL)
             repo.append(draft, shot) ?: return CaptureResult.Refused(CaptureRefusal.CASE_FULL)
             return CaptureResult.Saved(repo.count())
         } catch (e: Exception) {

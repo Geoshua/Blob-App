@@ -24,6 +24,8 @@ data class StatementWords(
     val by: String,
     val within: String,
     val missing: String,
+    /** Uses {case}. Empty: this language's gloss does not mention it. */
+    val takeItDown: String = "",
 ) {
     companion object {
         val GERMAN = StatementWords(
@@ -38,6 +40,7 @@ data class StatementWords(
             by = "per",
             within = "innerhalb von",
             missing = StatementText.MISSING,
+            takeItDown = "Ich habe die Bilder bei Take It Down (NCMEC) gemeldet, Fallnummer {case}.",
         )
     }
 }
@@ -112,6 +115,9 @@ object StatementText {
             null -> Unit
         }
         if (input.screenshotCount > 0) sentences += words.evidence.replace("{n}", input.screenshotCount.toString())
+        // Only if the child typed one in: tells the police the pictures are already reported there.
+        val case = input.takeItDownCase.trim()
+        if (case.isNotEmpty() && words.takeItDown.isNotEmpty()) sentences += words.takeItDown.replace("{case}", case)
         return sentences.joinToString(" ")
     }
 

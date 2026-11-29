@@ -165,3 +165,7 @@ exposes its messages at all and to add exact view ids to `AppHints` in `core/Scr
 - **Stored** encrypted in `noBackupFilesDir` with a Keystore key, as a hash-chained log signed with a Keystore ECDSA key (`core/evidence/`, `evidence/CaseRepo.kt`). No timestamp server: each entry keeps phone time, time zone, the auto-time setting, time since boot and the boot count.
 - **Report** (`ui/EvidenceReportActivity.kt`): fields for the Onlinewache form, payment details found in the saved messages, a German statement, PDF and ZIP export through the share sheet (wiped after 24 h), and "Delete everything".
 - **Not run on a device yet:** screenshot capture, bitmap masking, Keystore, PDF and sharing.
+
+## Recording the app
+
+The saved-chats list and both report pages block screenshots and screen recording (`FLAG_SECURE`), because they show conversation names, the child's own words and saved chat copies. That protection is **on in the pilot build and off in the demo build** (`SCREEN_PROTECTION` in `app/build.gradle.kts`, applied by `ui/ScreenProtection.kt`), so the demo build can be recorded for a presentation. Record only with made-up chats.

@@ -19,7 +19,17 @@ enum class ActionKind(val key: String) {
     }
 }
 
-data class GuideAction(val kind: ActionKind, val label: String, val to: String? = null, val number: String? = null)
+data class GuideAction(
+    val kind: ActionKind,
+    val label: String,
+    val to: String? = null,
+    val number: String? = null,
+    /**
+     * Shown only after the child has used the button of this kind on the same step. "It worked"
+     * and "It didn't work" make sense only once the child has been to the Take It Down site.
+     */
+    val after: ActionKind? = null,
+)
 
 /** Shown if the child's answers set one of [anyFlag], or [orUnsureOn] was answered "don't know". */
 data class ShowIf(val anyFlag: Set<String>, val orUnsureOn: String?)
@@ -86,6 +96,7 @@ data class Guide(
             if (s.actions.isEmpty()) errors += "$at: no actions"
             for (a in s.actions) {
                 if (a.label.isBlank()) errors += "$at: action without label"
+                if (a.after != null && s.actions.none { it.kind == a.after }) errors += "$at: 'after ${a.after.key}' but the step has no such button"
                 when (a.kind) {
                     ActionKind.JUMP -> if (a.to !in ids) errors += "$at: jump to missing step '${a.to}'"
                     ActionKind.CALL -> if (a.number !in NUMBERS) errors += "$at: call to '${a.number}' not allowed"
@@ -176,6 +187,9 @@ data class Guide(
                         label = a.getString("label"),
                         to = a.optString("to").ifEmpty { null },
                         number = a.optString("number").ifEmpty { null },
+                        after = a.optString("after").ifEmpty { null }?.let { key ->
+                            ActionKind.fromKey(key) ?: throw IllegalArgumentException("unknown action kind '$key' in after")
+                        },
                     )
                 },
             )

@@ -91,7 +91,7 @@
       "id": "police",
       "icon": "shield",
       "title": "Du kannst es der Polizei sagen",
-      "body": "Erpressung ist eine Straftat. Du entscheidest, ob du sie anzeigst. Die App kann alles für dich vorbereiten.",
+      "body": "Erpressung ist eine Straftat. Du entscheidest, ob du sie anzeigst. Die App kann alles für dich vorbereiten. Mit einem Erwachsenen an deiner Seite, dem du vertraust, ist es leichter.",
       "actions": [
         {
           "kind": "report",
@@ -103,8 +103,8 @@
         },
         {
           "kind": "topic",
-          "to": "parents",
-          "label": "Brauche ich meine Eltern dafür?"
+          "to": "company",
+          "label": "Wer kann mitkommen?"
         }
       ]
     },
@@ -176,11 +176,16 @@
       ]
     },
     {
-      "id": "parents",
+      "id": "company",
       "icon": "users",
-      "title": "Du kannst das selbst machen",
-      "body": "Du kannst selbst mit der Polizei sprechen. Du kannst auch jemanden mitnehmen, dem du vertraust.",
+      "title": "Du musst nicht allein hingehen",
+      "body": "Nimm einen Erwachsenen mit, dem du vertraust. Zum Beispiel Mutter oder Vater, jemanden aus der Familie, eine Lehrkraft oder die Schulsozialarbeit. Wenn du nicht weißt, wen: Ruf 116 111 an. Dort hilft man dir, jemanden zu finden.",
       "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "116 111 anrufen"
+        },
         {
           "kind": "next",
           "label": "Okay"

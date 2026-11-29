@@ -94,6 +94,28 @@
           "label": "Abrir Take It Down"
         },
         {
+          "kind": "topic",
+          "to": "tid_how",
+          "label": "¿Cómo funciona?"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_safe",
+          "label": "¿Mi imagen está segura?"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_done",
+          "label": "Funcionó",
+          "after": "take_it_down"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_trouble",
+          "label": "No funcionó",
+          "after": "take_it_down"
+        },
+        {
           "kind": "next",
           "label": "Siguiente"
         }
@@ -131,6 +153,59 @@
       "title": "Tener miedo es normal",
       "body": "Es comprensible. A la mayoría le pasa. El miedo viene en olas, y esta va a pasar.",
       "actions": [
+        {
+          "kind": "next",
+          "label": "Vale"
+        }
+      ]
+    },
+    {
+      "id": "tid_how",
+      "icon": "image-off",
+      "title": "Cuatro pasos pequeños",
+      "body": "La página te hace unas preguntas. Después eliges la imagen de tu galería. Tu móvil la convierte en un código, y solo se envía el código. Al final recibes un número de caso. Guárdalo.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Vale"
+        }
+      ]
+    },
+    {
+      "id": "tid_safe",
+      "icon": "shield",
+      "title": "Nadie ve tu imagen",
+      "body": "Ni la página, ni las plataformas, ni yo. El código no se puede convertir otra vez en la imagen. No tienes que dar tu nombre.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Vale"
+        }
+      ]
+    },
+    {
+      "id": "tid_done",
+      "icon": "heart",
+      "title": "Bien hecho",
+      "body": "Ahora las plataformas pueden encontrar copias y bloquearlas. Guarda tu número de caso. Con él puedes ver más tarde cómo va. También puedes añadirlo a tu denuncia.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Vale"
+        }
+      ]
+    },
+    {
+      "id": "tid_trouble",
+      "icon": "heart",
+      "title": "No pasa nada, vamos a ver",
+      "body": "La herramienta necesita la imagen misma, de tu galería. Si ya no la tienes, no puede crear un código. Entonces denuncia la cuenta en la app. Si la página no se abre, inténtalo más tarde. También puedes llamar al 116 111 y te ayudan.",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Llamar al 116 111"
+        },
         {
           "kind": "next",
           "label": "Vale"

@@ -27,4 +27,6 @@ data class ReportInput(
     /** Text of the other person's messages, taken from the evidence captures. */
     val otherTexts: List<String>,
     val screenshotCount: Int,
+    /** The case number Take It Down gave the child, if they used it and want it in the report. */
+    val takeItDownCase: String = "",
 )

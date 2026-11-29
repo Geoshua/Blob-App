@@ -7,6 +7,9 @@ import com.geoshua.childsafety.core.intervene.BlobMenu
 import com.geoshua.childsafety.core.intervene.BlobMenuItem
 import com.geoshua.childsafety.ui.HelpActivity
 import android.accessibilityservice.AccessibilityService
+import android.app.Activity
+import android.app.Application
+import android.os.Bundle
 import android.content.Intent
 import android.view.Choreographer
 import com.geoshua.childsafety.core.evidence.CaptureRefusal
@@ -89,11 +92,24 @@ object InterventionHub : CheckInOverlay.Callbacks {
     /** At least one view was saved since capture mode opened. */
     private var savedThisTime = false
 
+    /** Views saved in this save session: the bar's count starts at 0 every time it opens. */
+    private var sessionViews = 0
+
     /** Capture mode: since when no chat app has been in front; it ends itself after [CAPTURE_AWAY_MS]. */
     private var captureAwaySince: Long? = null
 
-    /** The blob was called from the app's own chat only to save the chat: no dialog, just the capture bar. */
+    /** The blob was called only to save the chat, with no conversation behind it: it leaves again after "Done". */
     private var captureOnly = false
+
+    /** The dialog is to open on the capture bar instead of the conversation's current screen. */
+    private var captureFirst = false
+
+    /**
+     * The conversation the floating blob is holding, if any. The app's home screen hands its own
+     * conversation over when the child leaves for the chat app, and picks it up again from here,
+     * so both show the same place in the same conversation (SPEC-v2.1.md 9.6). Main thread.
+     */
+    val conversation: CheckInSession? get() = session
 
     /** The blob's menu is up instead of the session's screen (SPEC-v2.1.md 7). */
     private var menuShowing = false
@@ -115,6 +131,31 @@ object InterventionHub : CheckInOverlay.Callbacks {
     @Volatile
     var silencedCount: Int = 0
         private set
+
+    /**
+     * How many of this app's own screens are showing. While one is, the floating blob never
+     * appears (SPEC-v2.1.md 9.5): inside the app the buddy is the one on the home screen. A
+     * check-in that is due waits until the child has left the app.
+     */
+    private var ownScreens = 0
+    private val appInFront: Boolean get() = ownScreens > 0
+
+    private val ownScreenWatcher = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityStarted(activity: Activity) {
+            ownScreens++
+            overlay?.setHidden(true)
+        }
+
+        override fun onActivityStopped(activity: Activity) {
+            ownScreens = (ownScreens - 1).coerceAtLeast(0)
+        }
+
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
+    }
 
     /** The evidence report page is in front: the overlay blob steps aside (SPEC-v2.1.md 3). */
     private var reportInFront = false
@@ -148,6 +189,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
         if (app != null) return
         val application = context.applicationContext
         app = application
+        (application as? Application)?.registerActivityLifecycleCallbacks(ownScreenWatcher)
         gate = ContactGate(PrefsTrustStore(application))
         risk = try {
             val json = application.assets.open("risk/config.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -191,7 +233,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
         val context = app ?: return
         if (!capturing || unsaved) return
         unsaved = true
-        overlay?.showCapture(savedViews(context), note = null, unsaved = true)
+        overlay?.showCapture(sessionViews, note = null, unsaved = true)
     }
 
     /** The chat app the check-in is about (or any covered chat app) is the app in front. */
@@ -228,13 +270,30 @@ object InterventionHub : CheckInOverlay.Callbacks {
      * saving needs the chat app in front, so the blob goes along as the small "Save this view"
      * bar and leaves again after "Done". Main thread. False if the blob cannot be drawn.
      */
-    fun captureFromApp(): Boolean {
+    fun captureFromApp(shared: CheckInSession?): Boolean {
         if (overlay == null) return false
         if (controller.phase == Phase.OPEN && capturing) return true
-        captureOnly = controller.offer == null
+        if (controller.offer == null) {
+            // The floating blob carries on the very conversation the child was having in the app:
+            // after "Done" it shows the next step over the chat, not a fresh start.
+            session = shared
+            captureOnly = shared == null
+        }
+        captureFirst = true
         val effects = controller.openNow("capture-${System.nanoTime()}", Scenario.UNSURE)
-        if (effects.isEmpty()) startCapture() else apply(effects)
+        if (effects.isEmpty()) {
+            captureFirst = false
+            startCapture()
+        } else apply(effects)
         return true
+    }
+
+    /**
+     * The app's home screen ended [shared] ("Not now", or it ran to its end): if the floating
+     * blob is holding that same conversation, it goes too. Main thread.
+     */
+    fun release(shared: CheckInSession?) {
+        if (shared != null && session === shared) apply(controller.onDismiss(System.currentTimeMillis()))
     }
 
     /** Called by the accessibility service when it connects. Main thread. */
@@ -243,6 +302,8 @@ object InterventionHub : CheckInOverlay.Callbacks {
         this.env = env
         if (voice == null) voice = VoicePlayer(overlay.context)
         EvidenceReportActivity.host = reportHost
+        // Connected while the app itself is open: nothing may float over it (SPEC-v2.1.md 9.5).
+        overlay.setHidden(appInFront)
         startTicking()
     }
 
@@ -268,7 +329,9 @@ object InterventionHub : CheckInOverlay.Callbacks {
         override fun run() {
             val now = System.currentTimeMillis()
             // No overlay: nothing can be shown, keep waiting.
-            val e = env?.let { provider -> runCatching(provider).getOrNull() } ?: Env(keyboardOpen = false, blocked = true)
+            val seen = env?.let { provider -> runCatching(provider).getOrNull() } ?: Env(keyboardOpen = false, blocked = true)
+            // This app's own screen in front counts like a locked screen: nothing new is shown, nothing is forgotten.
+            val e = if (appInFront) seen.copy(blocked = true) else seen
             apply(controller.tick(now, e))
             if (capturing) {
                 // Capture mode ends by itself once the child has been away from the chat for a minute.
@@ -302,7 +365,10 @@ object InterventionHub : CheckInOverlay.Callbacks {
             }
             is Effect.OpenDialog -> {
                 if (session == null) session = newSession(effect.offer)
-                if (captureOnly) startCapture() else render(autoPlay = true)
+                if (captureOnly || captureFirst) {
+                    captureFirst = false
+                    startCapture()
+                } else render(autoPlay = true)
             }
             Effect.PutAway -> {
                 capturing = false
@@ -314,6 +380,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
                 capturing = false
                 menuShowing = false
                 captureOnly = false
+                captureFirst = false
                 voice?.stop()
                 overlay?.hide()
                 session = null // answers and flags are gone with it
@@ -471,8 +538,11 @@ object InterventionHub : CheckInOverlay.Callbacks {
         capturing = true
         unsaved = true
         savedThisTime = false
+        sessionViews = 0
         captureAwaySince = null
-        overlay?.showCapture(savedViews(context), note = null, unsaved = true)
+        // A new save session is a case of its own (SPEC-v2.1.md 11.2); it is created with its first view.
+        CaseRepo.startSession()
+        overlay?.showCapture(0, note = null, unsaved = true)
     }
 
     /** One tap, one masked copy of the chat on screen. The blob and the bar are not in it. */
@@ -496,6 +566,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
                     if (result is CaptureResult.Saved) {
                         unsaved = false
                         savedThisTime = true
+                        sessionViews++
                     }
                     val note = when (result) {
                         is CaptureResult.Saved -> null
@@ -506,7 +577,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
                             else -> text.getString(R.string.capture_retry)
                         }
                     }
-                    overlay?.showCapture(savedViews(context), note, unsaved)
+                    overlay?.showCapture(sessionViews, note, unsaved)
                 }
             }
         }

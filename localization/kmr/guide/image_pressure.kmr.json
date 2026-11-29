@@ -94,6 +94,28 @@
           "label": "Take It Down veke"
         },
         {
+          "kind": "topic",
+          "to": "tid_how",
+          "label": "Ev çawa dixebite?"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_safe",
+          "label": "Wêneyê min ewle ye?"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_done",
+          "label": "Çêbû",
+          "after": "take_it_down"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_trouble",
+          "label": "Çênebû",
+          "after": "take_it_down"
+        },
+        {
           "kind": "next",
           "label": "Pêşve"
         }
@@ -131,6 +153,59 @@
       "title": "Tirsîn tiştekî asayî ye",
       "body": "Ev tê fêmkirin. Piraniya mirovan wisa hîs dikin. Tirs wek pêlan tê, û ev pêl jî dê derbas bibe.",
       "actions": [
+        {
+          "kind": "next",
+          "label": "Baş e"
+        }
+      ]
+    },
+    {
+      "id": "tid_how",
+      "icon": "image-off",
+      "title": "Çar gavên biçûk",
+      "body": "Malper çend pirsan ji te dike. Paşê tu wêneyê ji galeriya xwe hildibijêrî. Telefona te wê dike kodek, û tenê kod tê şandin. Di dawiyê de tu hejmareke dosyeyê distînî. Wê biparêze.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Baş e"
+        }
+      ]
+    },
+    {
+      "id": "tid_safe",
+      "icon": "shield",
+      "title": "Kes wêneyê te nabîne",
+      "body": "Ne malper, ne platform û ne jî ez. Kod nikare dîsa bibe wêne. Ne hewce ye tu navê xwe bidî.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Baş e"
+        }
+      ]
+    },
+    {
+      "id": "tid_done",
+      "icon": "heart",
+      "title": "Aferîn",
+      "body": "Niha platform dikarin kopiyan bibînin û asteng bikin. Hejmara dosyeyê biparêze. Bi wê tu dikarî paşê binêrî ka rewş çawa ye. Tu dikarî wê li giliyê xwe jî zêde bikî.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Baş e"
+        }
+      ]
+    },
+    {
+      "id": "tid_trouble",
+      "icon": "heart",
+      "title": "Tiştek nabe, em binêrin",
+      "body": "Amûr wêneyê bi xwe ji galeriya te dixwaze. Heke ew êdî li cem te nîne, ew nikare kodê çêbike. Wê demê hesabê di sepanê de gilî bike. Heke malper venebe, paşê dîsa biceribîne. Tu dikarî li 116 111 jî bigerî, ew alîkariya te dikin.",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Telefonî 116 111 bike"
+        },
         {
           "kind": "next",
           "label": "Baş e"

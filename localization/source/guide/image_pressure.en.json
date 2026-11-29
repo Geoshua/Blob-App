@@ -81,7 +81,7 @@
       "id": "take_it_down",
       "icon": "image-off",
       "title": "Stop the pictures from spreading",
-      "body": "Take It Down makes a fingerprint of your picture on your phone. The picture itself is never uploaded. Platforms like Instagram can then find it and take it down. It does not work for WhatsApp.",
+      "body": "This free tool can stop a picture of you from spreading. You can use it now, even before anything is shared. Your picture stays on your phone. It does not work for WhatsApp chats.",
       "show_if": {
         "any_flag": [
           "image_sent"
@@ -92,6 +92,28 @@
         {
           "kind": "take_it_down",
           "label": "Open Take It Down"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_how",
+          "label": "How does it work?"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_safe",
+          "label": "Is my picture safe?"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_done",
+          "label": "It worked",
+          "after": "take_it_down"
+        },
+        {
+          "kind": "topic",
+          "to": "tid_trouble",
+          "label": "It didn't work",
+          "after": "take_it_down"
         },
         {
           "kind": "next",
@@ -131,6 +153,59 @@
       "title": "It's okay to be scared",
       "body": "That makes sense. Most people feel that way. The feeling comes in waves, and this one will pass.",
       "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "tid_how",
+      "icon": "image-off",
+      "title": "Four small steps",
+      "body": "The site asks you a few questions. Then you choose the picture from your gallery. Your phone turns it into a code, and only the code is sent. At the end you get a case number. Keep it.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "tid_safe",
+      "icon": "shield",
+      "title": "Nobody sees your picture",
+      "body": "Not the site, not the platforms, and not me. The code cannot be turned back into a picture. You don't have to give your name.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "tid_done",
+      "icon": "heart",
+      "title": "Well done",
+      "body": "Platforms can now find copies and block them. Keep your case number. With it you can check later how things stand. You can add it to your report, too.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "tid_trouble",
+      "icon": "heart",
+      "title": "That's okay, let's see",
+      "body": "The tool needs the picture itself, from your gallery. If you don't have it any more, it cannot make a code. Then report the account in the app instead. If the site won't open, try again later. You can also call 116 111, and they help you with it.",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Call 116 111"
+        },
         {
           "kind": "next",
           "label": "Okay"

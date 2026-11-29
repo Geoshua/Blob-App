@@ -2,7 +2,7 @@
 <!-- DRAFT (uk): not reviewed by a native speaker. Texts added on 2026-11-29: capture bar, the blob's menu, home screen lines (SPEC-v2.1.md 4.3, 7, 9). Everything else on the app's own pages is still English. -->
 <resources>
     <string name="capture_intro">Прокрути до того, що хочеш зберегти. Потім натисни «Зберегти».</string>
-    <string name="capture_save">Зберегти цей екран</string>
+    <string name="capture_save">Зберегти екран</string>
     <string name="capture_done">Готово</string>
     <string name="capture_count">Збережено: %1$d</string>
     <string name="capture_retry">Не вийшло. Спробуй ще раз.</string>

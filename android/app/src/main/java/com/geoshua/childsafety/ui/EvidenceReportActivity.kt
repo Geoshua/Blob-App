@@ -31,6 +31,7 @@ import com.geoshua.childsafety.core.report.StatementText
 import com.geoshua.childsafety.core.report.StatementWords
 import com.geoshua.childsafety.core.report.StatementThreat
 import com.geoshua.childsafety.evidence.CaseRepo
+import org.json.JSONObject
 import com.geoshua.childsafety.intervention.Design
 import com.geoshua.childsafety.report.ReportExporter
 import java.util.concurrent.Executors
@@ -67,6 +68,7 @@ class EvidenceReportActivity : Activity() {
     private lateinit var firstContact: EditText
     private lateinit var firstThreat: EditText
     private lateinit var lastMessage: EditText
+    private lateinit var takeItDownCase: EditText
     private lateinit var town: EditText
     private lateinit var paymentBox: LinearLayout
     private lateinit var statement: EditText
@@ -90,20 +92,68 @@ class EvidenceReportActivity : Activity() {
     private var statementEdited = false
     private var fillingStatement = false
 
+    /** The saved chat this report belongs to; null: the one in use. */
+    private var caseId: String? = null
+
+    /** The child has saved (exported) this report at least once. */
+    private var reportSaved = false
+
+    /** The case was deleted from this page: nothing of the draft may be written back. */
+    private var deleted = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Before any content exists: this page shows the most private things in the app.
-        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        ScreenProtection.apply(window)
         views = EvidenceReportViews(this, Design.palette(this))
         setContentView(buildPage())
+        caseId = intent.getStringExtra(EXTRA_CASE_ID)
         if (savedInstanceState != null) restore(savedInstanceState) else prefill(intent)
         showChoices()
-        loadCase(fillBlanks = savedInstanceState == null)
+        loadCase(fillBlanks = savedInstanceState == null, resume = savedInstanceState == null)
         goTo(stop)
     }
 
     override fun onResume() { super.onResume(); host?.onReportShown() }
-    override fun onPause() { host?.onReportHidden(); super.onPause() }
+
+    override fun onPause() {
+        host?.onReportHidden()
+        keepDraft()
+        super.onPause()
+    }
+
+    /**
+     * What the child has filled in stays with the saved chat, encrypted, so they can stop and
+     * come back (SPEC-v2.1.md 11). Without a saved chat nothing is kept.
+     */
+    private fun keepDraft() {
+        if (deleted || screenshotCount == 0) return
+        val draft = JSONObject()
+            .put("stop", stop).put("platform", platformPkg).put("threat", threat?.name)
+            .put("statementEdited", statementEdited).put(CaseRepo.REPORT_SAVED, reportSaved)
+        paid?.let { draft.put("paid", it) }
+        for ((key, field) in textFields()) draft.put(key, field.text.toString())
+        val id = caseId
+        val context = applicationContext
+        if (!worker.isShutdown) worker.execute {
+            runCatching { (id?.let { CaseRepo.open(context, it) } ?: CaseRepo.get(context)).saveReport(draft) }
+        }
+    }
+
+    /** Picks up a report the child started before. */
+    private fun resumeDraft(draft: JSONObject) {
+        stop = draft.optInt("stop", 0)
+        if (draft.optString("platform").isNotEmpty()) platformPkg = draft.optString("platform")
+        threat = draft.optString("threat").let { name -> StatementThreat.entries.firstOrNull { it.name == name } } ?: threat
+        if (draft.has("paid")) paid = draft.optBoolean("paid")
+        reportSaved = draft.optBoolean(CaseRepo.REPORT_SAVED)
+        fillingStatement = true
+        for ((key, field) in textFields()) if (draft.has(key)) field.setText(draft.optString(key))
+        fillingStatement = false
+        statementEdited = draft.optBoolean("statementEdited")
+        showChoices()
+        goTo(stop)
+    }
     override fun onDestroy() { worker.shutdown(); super.onDestroy() }
 
     // ---- page ------------------------------------------------------------------------------
@@ -155,6 +205,7 @@ class EvidenceReportActivity : Activity() {
         firstContact = views.field(card, getString(R.string.evidence_report_first_contact), hint)
         firstThreat = views.field(card, getString(R.string.evidence_report_first_threat), hint)
         lastMessage = views.field(card, getString(R.string.evidence_report_last_message), hint)
+        takeItDownCase = views.field(card, getString(R.string.evidence_report_tid_case), getString(R.string.evidence_report_tid_case_hint))
         threatButtons = choices(card, R.string.evidence_report_threat_question, listOf(R.string.evidence_report_threat_pictures, R.string.evidence_report_threat_harm)) {
             threat = StatementThreat.entries[it]
         }
@@ -225,9 +276,19 @@ class EvidenceReportActivity : Activity() {
         yes.setOnClickListener {
             confirm.visibility = View.GONE
             ask.visibility = View.VISIBLE
+            deleted = true
             worker.execute {
-                val done = runCatching { CaseRepo.get(applicationContext).deleteAll() }.isSuccess
-                ui { say(if (done) R.string.evidence_report_deleted else R.string.evidence_report_export_failed); loadCase(fillBlanks = false) }
+                // This saved chat and its report only; the list has "Delete everything" for all of them.
+                val done = runCatching { repo().delete() }.isSuccess
+                ui {
+                    if (done) {
+                        android.widget.Toast.makeText(this, R.string.evidence_report_deleted, android.widget.Toast.LENGTH_SHORT).show()
+                        finish()
+                    } else {
+                        deleted = false
+                        say(R.string.evidence_report_export_failed)
+                    }
+                }
             }
         }
         card.addView(ask, views.spaced(top = 24))
@@ -310,6 +371,7 @@ class EvidenceReportActivity : Activity() {
         paid = paid,
         otherTexts = otherTexts,
         screenshotCount = screenshotCount,
+        takeItDownCase = takeItDownCase.text.toString(),
     )
 
     private fun refreshStatement() {
@@ -337,16 +399,25 @@ class EvidenceReportActivity : Activity() {
     // ---- the evidence case -------------------------------------------------------------------
 
     /** Reading the case decrypts with the Keystore: off the main thread. */
-    private fun loadCase(fillBlanks: Boolean) = worker.execute {
+    private fun loadCase(fillBlanks: Boolean, resume: Boolean = false) = worker.execute {
         ReportExporter.wipeExpired(applicationContext)
+        var draft: JSONObject? = null
         val (entries, verified) = try {
-            val repo = CaseRepo.get(applicationContext)
+            val repo = repo()
+            if (resume) draft = repo.report()
             repo.entries() to repo.verify()
         } catch (e: Exception) {
             emptyList<EvidenceEntry>() to VerifyResult.Ok(0)
         }
-        ui { showCase(entries, verified, fillBlanks) }
+        ui {
+            draft?.let(::resumeDraft)
+            showCase(entries, verified, fillBlanks && draft == null)
+        }
     }
+
+    /** The saved chat this page is about. Opening it also makes it the one the export uses. */
+    private fun repo(): CaseRepo =
+        caseId?.let { CaseRepo.open(applicationContext, it) } ?: CaseRepo.get(applicationContext)
 
     private fun showCase(entries: List<EvidenceEntry>, verified: VerifyResult, fillBlanks: Boolean) {
         screenshotCount = entries.size
@@ -398,7 +469,10 @@ class EvidenceReportActivity : Activity() {
                 val shared = file != null && runCatching {
                     ReportExporter.share(this, file, if (zip) ReportExporter.MIME_ZIP else ReportExporter.MIME_PDF)
                 }.isSuccess
-                if (shared) status.visibility = View.GONE else say(R.string.evidence_report_export_failed)
+                if (shared) {
+                    status.visibility = View.GONE
+                    reportSaved = true
+                } else say(R.string.evidence_report_export_failed)
             }
         }
     }
@@ -457,11 +531,13 @@ class EvidenceReportActivity : Activity() {
 
     private fun textFields() = listOf(
         "username" to username, "firstContact" to firstContact, "firstThreat" to firstThreat,
-        "lastMessage" to lastMessage, "town" to town, "statement" to statement,
+        "lastMessage" to lastMessage, "town" to town, "statement" to statement, "takeItDownCase" to takeItDownCase,
     )
 
     companion object {
         /** Optional extras; whatever is missing is taken from the saved chat or left for the child. */
+        /** Which saved chat to open (from the list of saved chats and reports). Without it: the one in use. */
+        const val EXTRA_CASE_ID = "report.case_id"
         const val EXTRA_APP_PACKAGE = "report.app_package"
         const val EXTRA_USERNAME = "report.username"
         const val EXTRA_FIRST_CONTACT_MS = "report.first_contact_ms"
