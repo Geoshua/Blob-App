@@ -2,6 +2,14 @@
 text-model/data/
 image-model/data/benign/
 
+# Secrets (API keys): never commit
+.env
+.env.*
+!.env.example
+
+# Voice audition clips (tools/voice/samples.py)
+tools/voice/samples/
+
 # Local noise
 __pycache__/
 *.pyc
