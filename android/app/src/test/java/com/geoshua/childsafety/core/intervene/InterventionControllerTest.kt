@@ -56,18 +56,61 @@ class InterventionControllerTest {
     }
 
     @Test
-    fun fullFlowToOutcome() {
+    fun fullFlowToTheEnd() {
         val c = c()
         c.onDecision("a", AppId.WHATSAPP, checkIn, 0)
         c.tick(20_000, idle)
-        assertTrue(c.onOpen().single() is Effect.OpenCard)
-        assertEquals(Phase.ASKING, c.phase)
-        c.onOutcome()
-        assertEquals(Phase.OUTCOME, c.phase)
+        assertTrue(c.onOpen().single() is Effect.OpenDialog)
+        assertEquals(Phase.OPEN, c.phase)
         assertEquals(listOf(Effect.Hide), c.onClose(30_000))
         assertEquals(Phase.IDLE, c.phase)
         // The same contact is not asked again the same day.
         assertFalse(c.onDecision("a", AppId.WHATSAPP, checkIn, 40_000))
+    }
+
+    @Test
+    fun tappingTheBlobPutsTheDialogAwayAndBringsItBack() {
+        val c = c()
+        c.onDecision("a", AppId.WHATSAPP, checkIn, 0)
+        c.tick(20_000, idle)
+        c.onOpen()
+        assertEquals(listOf(Effect.PutAway), c.onPutAway())
+        assertEquals(Phase.AWAY, c.phase)
+        // No timeout: a day later it is still there, and still the same check-in.
+        assertTrue(c.tick(20_000 + 24 * 3_600_000L, idle).isEmpty())
+        assertEquals(Phase.AWAY, c.phase)
+        assertTrue(c.shown)
+        assertTrue(c.onOpen().single() is Effect.OpenDialog)
+        assertEquals("a", c.offer?.contactKey)
+    }
+
+    @Test
+    fun putAwayOnlyWorksWhileOpen() {
+        val c = c()
+        c.onDecision("a", AppId.WHATSAPP, checkIn, 0)
+        c.tick(20_000, idle)
+        assertTrue(c.onPutAway().isEmpty())
+        assertEquals(Phase.PEEKING, c.phase)
+    }
+
+    @Test
+    fun notNowDismissesFromEveryShownState() {
+        for (prepare in listOf<(InterventionController) -> Unit>({}, { it.onOpen() }, { it.onOpen(); it.onPutAway() })) {
+            val c = c()
+            c.onDecision("a", AppId.WHATSAPP, checkIn, 0)
+            c.tick(20_000, idle)
+            prepare(c)
+            assertEquals(listOf(Effect.Hide), c.onDismiss(21_000))
+            assertEquals(Phase.IDLE, c.phase)
+            assertFalse(c.onDecision("a", AppId.WHATSAPP, checkIn, 22_000))
+        }
+    }
+
+    @Test
+    fun cuesTravelWithTheOffer() {
+        val c = c()
+        c.onDecision("a", AppId.WHATSAPP, urgent, 0, cues = setOf("deadline"))
+        assertEquals(setOf("deadline"), c.offer?.cues)
     }
 
     @Test

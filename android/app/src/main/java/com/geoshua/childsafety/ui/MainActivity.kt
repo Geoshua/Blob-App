@@ -212,11 +212,14 @@ class MainActivity : Activity(), CaptureHub.Listener {
             Toast.makeText(this, R.string.checkin_needs_screen_reading, Toast.LENGTH_LONG).show()
             return
         }
+        // First entry: the Urgent path (opener, then straight into the guide).
         val scenarios = Scenario.entries.filter { it != Scenario.SCAM }
+        val labels = listOf(getString(R.string.try_checkin_urgent)) + scenarios.map { it.key }
         AlertDialog.Builder(this)
             .setTitle(R.string.try_checkin_title)
-            .setItems(scenarios.map { it.key }.toTypedArray()) { _, i ->
-                InterventionHub.tryCheckIn(scenarios[i])
+            .setItems(labels.toTypedArray()) { _, i ->
+                if (i == 0) InterventionHub.tryCheckIn(Scenario.SEXTORTION, urgent = true)
+                else InterventionHub.tryCheckIn(scenarios[i - 1], urgent = false)
                 Toast.makeText(this, R.string.checkin_coming, Toast.LENGTH_SHORT).show()
             }
             .show()

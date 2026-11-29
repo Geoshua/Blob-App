@@ -112,14 +112,20 @@ data class Tree(val id: String, val version: Int, val start: String, val nodes: 
 
 /** One run through a tree: current node, way back, flags set so far. */
 class Session(val tree: Tree) {
-    private val path = ArrayList<Pair<String, List<String>>>() // node id, flags set by the answer taken there
+    private class Taken(val node: String, val set: List<String>, val icon: String)
+
+    private val path = ArrayList<Taken>() // node id, flags set by the answer taken there, its icon
     var current: String = tree.start
         private set
 
     val node: Node get() = tree.nodes.getValue(current)
 
     val flags: Set<QFlag>
-        get() = path.flatMap { it.second }.mapNotNull(QFlag::fromKey).toSortedSet()
+        get() = path.flatMap { it.set }.mapNotNull(QFlag::fromKey).toSortedSet()
+
+    /** Questions answered with "I don't know / don't want to say". The guide treats these as "maybe". */
+    val unsureOn: Set<String>
+        get() = path.filter { it.icon == AnswerIcon.UNSURE.key }.map { it.node }.toSet()
 
     val questionNumber: Int get() = path.size + 1
 
@@ -130,12 +136,12 @@ class Session(val tree: Tree) {
     fun answer(index: Int) {
         val q = node as? Node.Question ?: return
         val a = q.answers.getOrNull(index) ?: return
-        path += current to a.set
+        path += Taken(current, a.set, a.icon)
         current = a.next
     }
 
     fun back() {
         if (path.isEmpty()) return
-        current = path.removeAt(path.lastIndex).first
+        current = path.removeAt(path.lastIndex).node
     }
 }

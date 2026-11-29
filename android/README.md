@@ -57,21 +57,31 @@ What happens after a message is scored:
 2. **Controller** (`core/intervene/`): waits until the keyboard has been closed for 3 s (20 s at most;
    Urgent 3 s), never on the lock screen. "Not now", a swipe or "Stop" snooze that contact for 24 h;
    Urgent comes back once after 10 minutes.
-3. **Overlay** (`intervention/CheckInOverlay`): drawn by the accessibility service, so chat screen
-   reading must be on. Peek: the blob alone. CheckIn and Urgent: the blob says "Hey, got a second?".
-   Tapping opens the questionnaire card.
-4. **Questionnaire** (`core/questionnaire/`, `assets/questionnaire/<scenario>.<lang>.json`): at most 4
-   tap questions. Ends in all OK (with "this is someone I trust"), unsure (a tip) or needs help
-   (three first actions on the card). The wording is a placeholder until it has been reviewed.
-5. **Hand-off** (`core/handoff/`, `intervention/HandOff`): builds the fragment URL of SPEC-app 3.7
-   from enum values only. `HELP_BASE_URL` is empty until the help site is hosted, so the hand-off
-   opens the bundled guide (`ui/HelpActivity`) instead. The demo build shows the URL it would open.
+3. **Blob and dialog** (`intervention/CheckInOverlay`, SPEC-v2 4): drawn by the accessibility service, so
+   chat screen reading must be on. The blob has its own window: drag it anywhere and it snaps to the
+   nearer side. The dialog opens beside it, on the side with room, joined by a tail
+   (`core/intervene/Placement`). Tapping or dragging the blob puts the dialog away; tapping again
+   continues on the same screen. "Not now" dismisses the blob.
+4. **Session** (`core/intervene/CheckInSession`): Urgent opens on "Hey, this looks like it could be ...
+   Is that right?"; yes goes straight into the guide. Other check-ins start with the questionnaire
+   (`assets/questionnaire/`, at most 4 tap questions).
+5. **Guide** (`core/guide/`, `assets/guide/<scenario>.<lang>.json`): up to 7 steps in the dialog, picked by
+   scenario and answers (for example Take It Down only if a picture was sent). Buttons dial 116 111
+   or 110, open the chat app, or open Take It Down. The evidence and report buttons are hidden until
+   those stages are built; `HELP_BASE_URL` is still empty, so "show me more online" is hidden too.
+6. **Voice** (`intervention/VoicePlayer`, SPEC-v2 6): plays pre-recorded clips from `assets/voice/`. None
+   are recorded yet, so the speaker button is hidden. To record: put a voice id into
+   `../tools/voice/voices.json`, set `ELEVENLABS_API_KEY`, run
+   `python ../tools/voice/generate.py --write`. Clips start by themselves only with headphones.
+7. **Look** (`core/design/Palette`, `intervention/Design`): the "Still water" scheme of SPEC-v2 3. Put
+   `AtkinsonHyperlegibleNext-Regular.ttf` and `-SemiBold.ttf` into `assets/fonts/` to use that typeface;
+   without them the system font is used.
 
-To see it without a threatening chat: "Try a check-in" on the main screen, then pick a scenario.
-The blob appears a few seconds later.
+To see it without a threatening chat: "Try a check-in" on the main screen. The first entry is the
+Urgent path. The blob appears a few seconds later.
 
-`questionnaire/*.json` were generated once from one script so both languages share one shape;
-`QuestionnaireTest` checks that they still do. Edit the JSON files directly.
+The wording of questions and steps is a placeholder until it has been reviewed. Translations for
+five more languages are drafts in `../localization/`, not yet in the app.
 
 ## Flavours
 
@@ -82,7 +92,7 @@ The blob appears a few seconds later.
 
 ## Build
 
-Needs JDK 17+ and the Android SDK (platform 35). Set `sdk.dir` in `local.properties`.
+Needs JDK 17+ and the Android SDK (platform 35). Runs on Android 11 and newer. Set `sdk.dir` in `local.properties`.
 
     ./gradlew testDemoDebugUnitTest lintDemoDebug assembleDemoDebug
 
@@ -118,11 +128,11 @@ exposes its messages at all and to add exact view ids to `AppHints` in `core/Scr
 - `intervention/`: overlay, blob, hand-off, and the hub that connects them.
 - `ui/`: status and debug screen, bundled help guide.
 
-## Not built yet (SPEC-app.md)
+## Not built yet (SPEC-v2.md build order)
 
-- Setup flow and settings: age band and region are never in the payload yet.
+- Stage 5: evidence mode and log. Stage 6: police report. Stage 7: setup flow and status screen
+  (age band and region are never in the payload yet). Stage 8: the five draft languages.
+- Voice clips (needs an ElevenLabs key) and the Atkinson Hyperlegible font files.
 - Screen sharing and casting are not detected; the blob is only held back on the lock screen.
-- Compose and Room: the overlay uses plain Views and the risk rows a JSON file, to keep the build
-  small. Same behaviour; swap later if wanted.
-- Chrome Custom Tab: the hand-off opens the default browser (once a host is set).
+- Right-to-left layout of the dialog, the "110 first" order for a planned meeting.
 - Check-in log (time, scenario, outcome), image sampler, text model.

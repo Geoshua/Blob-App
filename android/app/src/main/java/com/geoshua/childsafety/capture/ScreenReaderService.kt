@@ -112,17 +112,22 @@ class ScreenReaderService : AccessibilityService() {
         sb.chunked(3000).forEach { Log.d(DUMP_TAG, it) }
     }
 
-    /** Keyboard open: do not interrupt typing. Locked or screen off: never show. */
+    /** Keyboard open: do not interrupt typing, and keep out of its way. Locked or screen off: never show. */
     private fun environment(): Env {
         val keyboard = try {
-            windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+            windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+                ?.let { w -> Rect().also(w::getBoundsInScreen) }
         } catch (e: RuntimeException) {
-            false
+            null
         }
         val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
         val off = !getSystemService(PowerManager::class.java).isInteractive
         // Screen sharing and casting are not detected yet (SPEC-app.md 3.4 asks for it).
-        return Env(keyboardOpen = keyboard, blocked = locked || off)
+        return Env(
+            keyboardOpen = keyboard != null,
+            blocked = locked || off,
+            keyboardTop = keyboard?.top?.takeIf { it > 0 },
+        )
     }
 
     override fun onInterrupt() = Unit

@@ -1,26 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Child-facing check-in texts (SPEC-app.md 3.5). Peek texts never name danger, a contact or a message. -->
+<!-- Child-facing check-in texts (SPEC-v2.md 3.5, 4). The peek line never names danger, a contact or a message.
+     Sentence case, no exclamation marks, buttons without a final period. -->
 <resources>
     <string name="checkin_peek_line">Hey, got a second?</string>
-    <string name="checkin_blob_description">Safety Buddy. Double tap to open.</string>
+    <string name="checkin_blob_description">Safety Buddy. Double tap to open or close.</string>
+    <string name="checkin_move_blob">Move to the other side</string>
     <string name="checkin_not_now">Not now</string>
     <string name="checkin_open">Okay</string>
     <string name="checkin_back">Back</string>
-    <string name="checkin_stop">Stop</string>
-    <string name="checkin_question_number">Question %1$d</string>
+    <string name="checkin_step_of">Step %1$d of %2$d</string>
     <string name="checkin_trust">This is someone I trust</string>
     <string name="checkin_close">Close</string>
-    <string name="checkin_show_more">Show me more</string>
     <string name="checkin_show_help">Show me what to do</string>
-    <string name="checkin_help_first">First things to do now:</string>
     <string name="checkin_trust_saved">Okay. I won\'t ask about this chat for a week.</string>
-
-    <string name="help_title">What you can do now</string>
-    <string name="help_adult">You can tell an adult you trust. You don\'t have to do this alone.</string>
-    <string name="help_line">Nummer gegen Kummer: call 116 111 for free. You can stay anonymous.</string>
-    <string name="help_call">Call 116 111</string>
-    <string name="help_emergency">In danger right now? Call 110.</string>
-    <string name="help_leave">Leave</string>
-    <string name="help_offline_note">This is the guide built into the app. The full help page is not online yet.</string>
-    <string name="help_demo_url">Demo build: the hand-off would open\n%1$s</string>
+    <string name="checkin_voice_play">Read this to me</string>
+    <string name="checkin_voice_stop">Stop reading</string>
 </resources>

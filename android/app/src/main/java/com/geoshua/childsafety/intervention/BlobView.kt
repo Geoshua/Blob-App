@@ -1,79 +1,131 @@
 package com.geoshua.childsafety.intervention
 
+import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import android.os.SystemClock
 import android.view.View
+import com.geoshua.childsafety.core.design.BlobMood
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * The assistant: a soft, breathing shape (SPEC-app.md 3.5). Calm colours and slow motion only;
- * no red, no warning icons. Motion stops when the system turns animations off.
+ * The assistant: a soft pastel shape with an ink outline and two eyes (SPEC-v2.md 3.2, 3.6).
  *
- * Drawn with a plain Canvas instead of Compose: the app has no Compose dependency yet, and a
- * View needs no lifecycle owner inside the accessibility overlay.
+ * It is still at rest. It moves only in answer to something: appearing ([pop]), being tapped
+ * ([squeeze]), a mood change, and the guided breaths of the first guide step ([breathe]).
+ * Nothing loops. With system animations off, every motion is instant.
  */
 class BlobView(context: Context) : View(context) {
 
-    enum class Mood(val color: Int, val breathMillis: Long, val wobble: Float, val lean: Float) {
-        /** Slow breathing. */
-        IDLE(0xFF7FC4B8.toInt(), 4_000, 0.04f, 0f),
-        /** Leans in; used while peeking. */
-        CURIOUS(0xFF8CC9BC.toInt(), 3_000, 0.06f, -0.06f),
-        /** Steady, during questions. */
-        LISTENING(0xFFA99BD6.toInt(), 5_000, 0.03f, 0f),
-        /** Warm, at the outcome. */
-        CARING(0xFFF2B58E.toInt(), 4_500, 0.035f, 0f),
+    var mood: BlobMood = BlobMood.CURIOUS
+        private set
+
+    private val dp = resources.displayMetrics.density
+    private val body = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mood.fill }
+    private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2 * dp
+        strokeJoin = Paint.Join.ROUND
+        color = BlobMood.OUTLINE
+    }
+    private val eye = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = BlobMood.OUTLINE }
+    private val path = Path()
+    private var fade: ValueAnimator? = null
+    private var breathing: ValueAnimator? = null
+
+    fun setMood(next: BlobMood, animate: Boolean = true) {
+        if (next == mood) return
+        val from = body.color
+        mood = next
+        fade?.cancel()
+        if (!animate || !Design.motion()) {
+            body.color = next.fill
+            invalidate()
+            return
+        }
+        fade = ValueAnimator.ofObject(ArgbEvaluator(), from, next.fill).apply {
+            duration = 300
+            interpolator = Design.EASE
+            addUpdateListener { body.color = it.animatedValue as Int; invalidate() }
+            start()
+        }
     }
 
-    var mood: Mood = Mood.IDLE
-        set(value) {
-            field = value
-            body.color = value.color
-            invalidate()
-        }
+    /** Appearing: grows from small with a little overshoot. Once. */
+    fun pop() {
+        if (!Design.motion()) return
+        scaleX = 0.4f; scaleY = 0.4f; alpha = 0f
+        animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(400).setInterpolator(Design.PLAY).start()
+    }
 
-    private val body = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mood.color }
-    private val eye = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2E3A40.toInt() }
-    private val path = Path()
-    private val start = SystemClock.uptimeMillis()
+    /** Touch feedback: a 4 % squeeze and release. Once. */
+    fun squeeze() {
+        if (!Design.motion()) return
+        animate().scaleX(0.96f).scaleY(0.96f).setDuration(120).setInterpolator(Design.EASE).withEndAction {
+            animate().scaleX(1f).scaleY(1f).setDuration(180).setInterpolator(Design.PLAY).start()
+        }.start()
+    }
+
+    /** The "slow breath" step: [times] slow breaths, then still again. */
+    fun breathe(times: Int = 3) {
+        stopBreathing()
+        if (!Design.motion()) return
+        breathing = ValueAnimator.ofFloat(0f, times.toFloat()).apply {
+            duration = times * BREATH_MS
+            interpolator = null // linear in time; the sine below shapes each breath
+            addUpdateListener {
+                val phase = (it.animatedValue as Float) % 1f
+                val s = 1f + 0.08f * sin(PI * phase).toFloat()
+                scaleX = s; scaleY = s
+            }
+            start()
+        }
+    }
+
+    fun stopBreathing() {
+        breathing?.cancel()
+        breathing = null
+        scaleX = 1f; scaleY = 1f
+    }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val animate = ValueAnimator.areAnimatorsEnabled()
-        val t = if (animate) (SystemClock.uptimeMillis() - start).toFloat() else 0f
-        val m = mood
-        val breath = 1f + 0.04f * sin(2 * PI * t / m.breathMillis).toFloat()
-        val phase = (2 * PI * t / (m.breathMillis * 1.7)).toFloat()
-
-        val cx = width / 2f + m.lean * width
+        val cx = width / 2f
         val cy = height / 2f
-        val r = min(width, height) * 0.40f * breath
+        // 10 % spare so the breath (scale 1.08) is not cut off by the blob's own window.
+        val r = (min(width, height) / 2f - outline.strokeWidth) * 0.9f
+        // A fixed, slightly uneven pebble: the same shape every time.
         path.reset()
         val steps = 72
         for (i in 0..steps) {
             val a = (2 * PI * i / steps).toFloat()
-            val k = 1f + m.wobble * sin(3 * a + phase) + m.wobble * 0.6f * sin(5 * a - phase)
+            val k = 0.93f + 0.045f * sin(3 * a + 0.6f) + 0.025f * sin(5 * a - 1.1f)
             val x = cx + r * k * cos(a)
             val y = cy + r * k * sin(a)
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         path.close()
         canvas.drawPath(path, body)
+        canvas.drawPath(path, outline)
 
-        // Two small eyes, looking slightly towards the lean.
-        val eyeR = r * 0.08f
-        val eyeY = cy - r * 0.12f
-        val look = m.lean * width * 0.5f
-        canvas.drawCircle(cx - r * 0.28f + look, eyeY, eyeR, eye)
-        canvas.drawCircle(cx + r * 0.28f + look, eyeY, eyeR, eye)
+        val eyeR = r * 0.085f
+        val eyeY = cy - r * 0.10f
+        canvas.drawCircle(cx - r * 0.28f, eyeY, eyeR, eye)
+        canvas.drawCircle(cx + r * 0.28f, eyeY, eyeR, eye)
+    }
 
-        if (animate && isAttachedToWindow) postInvalidateOnAnimation()
+    override fun onDetachedFromWindow() {
+        fade?.cancel()
+        breathing?.cancel()
+        super.onDetachedFromWindow()
+    }
+
+    private companion object {
+        const val BREATH_MS = 8_000L
     }
 }

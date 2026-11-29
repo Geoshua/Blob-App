@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TalkBack actions on the blob (it cannot be dragged with TalkBack on). -->
+    <item name="action_move_blob" type="id" />
+    <item name="action_not_now" type="id" />
+</resources>

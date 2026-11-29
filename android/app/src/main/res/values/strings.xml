@@ -40,6 +40,7 @@
     <string name="action_ok">OK</string>
     <string name="action_try_checkin">Try a check-in</string>
     <string name="try_checkin_title">Which check-in?</string>
+    <string name="try_checkin_urgent">sextortion (urgent)</string>
     <string name="checkin_coming">The blob appears in a few seconds.</string>
     <string name="checkin_needs_screen_reading">Switch on chat screen reading first: the blob is drawn by that service.</string>
     <string name="last_decision">Last check-in decision: %1$s</string>

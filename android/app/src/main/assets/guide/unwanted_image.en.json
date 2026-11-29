@@ -1,0 +1,96 @@
+{
+  "id": "unwanted_image.en",
+  "version": 1,
+  "draft": true,
+  "steps": [
+    {
+      "id": "calm",
+      "icon": "heart",
+      "title": "Let's take a slow breath together",
+      "body": "This happens to many people. It is not your fault. You are not in trouble, and help is possible.",
+      "extra": {
+        "if_cue": "deadline",
+        "text": "There is no need to rush. Deadlines like this are a pressure trick."
+      },
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Next"
+        },
+        {
+          "kind": "jump",
+          "to": "support",
+          "label": "Talk to someone now"
+        }
+      ]
+    },
+    {
+      "id": "dont_pay",
+      "icon": "ban",
+      "title": "Please don't forward the picture",
+      "body": "Sending it to others spreads it further. Please don't show it to friends either. You don't have to answer this person.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Got it"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "icon": "clipboard",
+      "title": "Keep the chat for now",
+      "body": "Please don't delete the chat yet. It can help you later. The app can save it for you and blacks out every picture.",
+      "actions": [
+        {
+          "kind": "evidence",
+          "label": "Save the chat"
+        },
+        {
+          "kind": "next",
+          "label": "Next"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "icon": "user-x",
+      "title": "Block and report the account",
+      "body": "When the chat is saved, you can block. Open the chat, tap the name at the top, tap Report, then tap Block.",
+      "actions": [
+        {
+          "kind": "open_chat_app",
+          "label": "Open the app"
+        },
+        {
+          "kind": "next",
+          "label": "Next"
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "icon": "users",
+      "title": "You don't have to do this alone",
+      "body": "Talk to someone you trust. Or call Nummer gegen Kummer on 116 111. It's free and anonymous, and it doesn't show on the phone bill. If you are in danger right now, call 110.",
+      "front_if_flag": "wants_adult",
+      "front_title": "Who can you talk to?",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Call 116 111"
+        },
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "Call 110"
+        },
+        {
+          "kind": "done",
+          "label": "Done"
+        }
+      ]
+    }
+  ]
+}

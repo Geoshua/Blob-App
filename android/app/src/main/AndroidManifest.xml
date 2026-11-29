@@ -6,6 +6,18 @@
     <!-- To tell the user about a flagged message. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- "Open the app" on the block-and-report step: lets the app find the chat apps it covers. -->
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.snapchat.android" />
+        <package android:name="com.discord" />
+        <package android:name="org.telegram.messenger" />
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.ss.android.ugc.trill" />
+        <package android:name="com.google.android.apps.messaging" />
+    </queries>
+
     <application
         android:name=".App"
         android:allowBackup="false"
@@ -25,14 +37,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Bundled guide opened by the hand-off; not kept in recents. -->
-        <activity
-            android:name=".ui.HelpActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:noHistory="true"
-            android:taskAffinity="" />
 
         <service
             android:name=".capture.NotificationReaderService"

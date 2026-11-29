@@ -6,12 +6,22 @@ import android.os.Looper
 import android.util.AtomicFile
 import android.util.Log
 import com.geoshua.childsafety.BuildConfig
+import com.geoshua.childsafety.R
+import com.geoshua.childsafety.core.AppId
 import com.geoshua.childsafety.core.MessageEvent
 import com.geoshua.childsafety.core.detect.Assessment
+import com.geoshua.childsafety.core.guide.ActionKind
+import com.geoshua.childsafety.core.guide.GuideAction
+import com.geoshua.childsafety.core.handoff.Payload
+import com.geoshua.childsafety.core.intervene.CheckInSession
 import com.geoshua.childsafety.core.intervene.Effect
 import com.geoshua.childsafety.core.intervene.Env
 import com.geoshua.childsafety.core.intervene.InterventionController
 import com.geoshua.childsafety.core.intervene.Offer
+import com.geoshua.childsafety.core.intervene.OpenerAnswer
+import com.geoshua.childsafety.core.intervene.Phase
+import com.geoshua.childsafety.core.intervene.Screen
+import com.geoshua.childsafety.core.intervene.VoiceScript
 import com.geoshua.childsafety.core.risk.Decision
 import com.geoshua.childsafety.core.risk.RiskConfig
 import com.geoshua.childsafety.core.risk.RiskEngine
@@ -22,10 +32,11 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Detection → risk engine → intervention controller → overlay (SPEC-app.md 3.3 to 3.5).
+ * Detection → risk engine → intervention controller → blob and dialog (SPEC-v2.md 2).
  *
- * Every scored message goes through [onAssessed]. The controller runs on the main thread and is
- * ticked every half second while a check-in waits. The overlay belongs to the accessibility
+ * Every scored message goes through [onAssessed]. Everything else runs on the main thread:
+ * the controller decides what is on screen, the [CheckInSession] which dialog screen it is, the
+ * overlay draws it, and the voice player reads it. The overlay belongs to the accessibility
  * service; without it, a check-in waits until the service connects.
  */
 object InterventionHub : CheckInOverlay.Callbacks {
@@ -37,9 +48,14 @@ object InterventionHub : CheckInOverlay.Callbacks {
 
     @Volatile
     private var risk: RiskEngine? = null
+    private var app: Context? = null
+    private var voice: VoicePlayer? = null
     private var overlay: CheckInOverlay? = null
     private var env: (() -> Env)? = null
     private var ticking = false
+
+    /** The check-in on screen: its questions, answers and guide position. Memory only. */
+    private var session: CheckInSession? = null
 
     /** For the debug screen: the last decision other than None. */
     @Volatile
@@ -48,11 +64,15 @@ object InterventionHub : CheckInOverlay.Callbacks {
 
     @Synchronized
     fun init(context: Context) {
-        if (risk != null) return
-        val app = context.applicationContext
+        if (app != null) return
+        val application = context.applicationContext
+        app = application
         risk = try {
-            val json = app.assets.open("risk/config.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
-            RiskEngine(RiskConfig.fromJson(json, capsEnabled = BuildConfig.RISK_CAPS), FileRiskStore(File(app.noBackupFilesDir, "risk.json")))
+            val json = application.assets.open("risk/config.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            RiskEngine(
+                RiskConfig.fromJson(json, capsEnabled = BuildConfig.RISK_CAPS),
+                FileRiskStore(File(application.noBackupFilesDir, "risk.json")),
+            )
         } catch (e: Exception) {
             Log.e(TAG, "risk engine could not be loaded; no check-ins", e)
             null
@@ -66,34 +86,39 @@ object InterventionHub : CheckInOverlay.Callbacks {
         if (decision == Decision.None) return
         lastDecision = decision.toString()
         Log.i(TAG, "decision $decision (${event.app})")
-        main.post { offer(event.contactKey, event.app, decision) }
+        val cues = assessment.windowCues + assessment.cues
+        main.post { offer(event.contactKey, event.app, decision, cues) }
     }
 
-    /** Setup step 6 and the stage demo: shows the blob once, as a real check-in would. Main thread. */
-    fun tryCheckIn(scenario: Scenario) {
-        offer("test-${System.nanoTime()}", null, Decision.CheckIn(scenario))
+    /** Setup step 6 and the stage demo: a check-in as a real one would look. Main thread. */
+    fun tryCheckIn(scenario: Scenario, urgent: Boolean) {
+        val decision = if (urgent) Decision.Urgent(scenario) else Decision.CheckIn(scenario)
+        offer("test-${System.nanoTime()}", null, decision, if (urgent) setOf("deadline") else emptySet())
     }
 
     /** Called by the accessibility service when it connects. Main thread. */
     fun attach(overlay: CheckInOverlay, env: () -> Env) {
         this.overlay = overlay.also { it.callbacks = this }
         this.env = env
+        if (voice == null) voice = VoicePlayer(overlay.context)
         startTicking()
     }
 
     fun detach(overlay: CheckInOverlay) {
         if (this.overlay !== overlay) return
+        voice?.stop()
         overlay.hide()
         this.overlay = null
         this.env = null
-        // A check-in that was open counts as dismissed (Urgent comes back once after 10 minutes).
+        // A check-in that was on screen counts as dismissed (Urgent comes back once after 10 minutes).
         controller.onDismiss(System.currentTimeMillis())
+        session = null
     }
 
     val overlayAvailable: Boolean get() = overlay != null
 
-    private fun offer(contactKey: String, app: com.geoshua.childsafety.core.AppId?, decision: Decision) {
-        if (controller.onDecision(contactKey, app, decision, System.currentTimeMillis())) startTicking()
+    private fun offer(contactKey: String, app: AppId?, decision: Decision, cues: Set<String>) {
+        if (controller.onDecision(contactKey, app, decision, System.currentTimeMillis(), cues)) startTicking()
     }
 
     private val tick = object : Runnable {
@@ -102,6 +127,11 @@ object InterventionHub : CheckInOverlay.Callbacks {
             // No overlay: nothing can be shown, keep waiting.
             val e = env?.let { provider -> runCatching(provider).getOrNull() } ?: Env(keyboardOpen = false, blocked = true)
             apply(controller.tick(now, e))
+            if (controller.shown) {
+                if (e.blocked) voice?.stop()
+                overlay?.setHidden(e.blocked)
+                overlay?.setKeyboardTop(e.keyboardTop)
+            }
             if (controller.needsTicks) main.postDelayed(this, TICK_MS) else ticking = false
         }
     }
@@ -115,27 +145,148 @@ object InterventionHub : CheckInOverlay.Callbacks {
     private fun apply(effects: List<Effect>) {
         for (effect in effects) when (effect) {
             is Effect.ShowPeek -> {
+                session = null
                 risk?.onShown(effect.offer.contactKey, System.currentTimeMillis())
-                overlay?.showPeek(effect.offer)
+                overlay?.showPeek(effect.offer.quiet)
             }
-            is Effect.OpenCard -> overlay?.openCard(effect.offer)
-            Effect.Hide -> overlay?.hide()
+            is Effect.OpenDialog -> {
+                if (session == null) session = newSession(effect.offer)
+                render(autoPlay = true)
+            }
+            Effect.PutAway -> {
+                voice?.stop()
+                overlay?.putAway()
+            }
+            Effect.Hide -> {
+                voice?.stop()
+                overlay?.hide()
+                session = null // answers and flags are gone with it
+            }
         }
         startTicking()
     }
 
+    private fun newSession(offer: Offer): CheckInSession? {
+        val context = app ?: return null
+        val language = HandOff.language(context)
+        return try {
+            CheckInSession(
+                tree = Content.tree(context, offer.scenario, language),
+                guide = Content.guide(context, offer.scenario, language),
+                openers = Content.openers(context, language),
+                scenarioKey = Content.fileFor(offer.scenario),
+                urgent = offer.urgent,
+                cues = offer.cues,
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "check-in content could not be loaded", e)
+            null
+        }
+    }
+
+    /** Draws the session's current screen and, where it is safe, starts reading it. */
+    private fun render(autoPlay: Boolean) {
+        val context = app ?: return
+        val s = session
+        if (s == null) {
+            apply(controller.onDismiss(System.currentTimeMillis()))
+            return
+        }
+        val lang = HandOff.language(context).key
+        val v = voice
+        v?.stop()
+        val hasVoice = v?.available(lang) == true
+        val play = autoPlay && v?.shouldAutoPlay(lang) == true
+        overlay?.showScreen(s.screen, supportedActions(), voice = hasVoice, speaking = play)
+        if (play) speak(s.screen, lang)
+    }
+
+    private fun speak(screen: Screen, lang: String) {
+        voice?.play(lang, VoiceScript.forScreen(screen)) { overlay?.setSpeaking(false) }
+        overlay?.setSpeaking(voice?.playing == true)
+    }
+
+    /** Evidence and the police report come with the next build stages; their buttons stay hidden. */
+    private fun supportedActions(): Set<ActionKind> = buildSet {
+        addAll(listOf(ActionKind.NEXT, ActionKind.JUMP, ActionKind.DONE, ActionKind.CALL, ActionKind.OPEN_CHAT_APP, ActionKind.TAKE_IT_DOWN))
+        if (HandOff.helpPageAvailable) add(ActionKind.HAND_OFF)
+    }
+
     // --- from the overlay (main thread) -----------------------------------------------------
 
-    override fun onOpen() = apply(controller.onOpen())
+    /** The blob is the on/off switch of its dialog. */
+    override fun onBlobTap() {
+        apply(if (controller.phase == Phase.OPEN) controller.onPutAway() else controller.onOpen())
+    }
 
-    override fun onDismiss() = apply(controller.onDismiss(System.currentTimeMillis()))
+    override fun onDragStart() = apply(controller.onPutAway())
 
-    override fun onOutcome() = controller.onOutcome()
+    override fun onNotNow() = apply(controller.onDismiss(System.currentTimeMillis()))
 
-    override fun onClose() = apply(controller.onClose(System.currentTimeMillis()))
+    override fun onOpener(answer: OpenerAnswer) {
+        session?.answerOpener(answer)
+        render(autoPlay = true)
+    }
 
-    override fun onTrust(offer: Offer) {
-        risk?.markTrusted(offer.contactKey, System.currentTimeMillis())
+    override fun onAnswer(index: Int) {
+        session?.answer(index)
+        render(autoPlay = true)
+    }
+
+    /** Back one screen; on the first screen, back puts the dialog away. */
+    override fun onBack() {
+        if (session?.back() == true) render(autoPlay = true) else apply(controller.onPutAway())
+    }
+
+    override fun onStartGuide() {
+        session?.startGuide()
+        render(autoPlay = true)
+    }
+
+    override fun onAction(action: GuideAction) {
+        val context = app ?: return
+        val s = session ?: return
+        val external = s.act(action)
+        if (external == null) {
+            render(autoPlay = true)
+            return
+        }
+        val offer = controller.offer
+        val opened = when (external.kind) {
+            ActionKind.CALL -> HandOff.dial(context, external.number.orEmpty())
+            ActionKind.OPEN_CHAT_APP -> HandOff.openChatApp(context, offer?.app?.packages ?: AppId.entries.flatMap { it.packages })
+            ActionKind.TAKE_IT_DOWN -> HandOff.openTakeItDown(context, HandOff.language(context))
+            ActionKind.HAND_OFF -> offer != null && HandOff.openHelpPage(
+                context,
+                Payload(scenario = offer.scenario, flags = s.flags, language = HandOff.language(context), platform = offer.app),
+            )
+            else -> false
+        }
+        // The other app is now in front: get the dialog out of its way, keep the blob to come back.
+        if (opened) apply(controller.onPutAway())
+    }
+
+    override fun onTrust() {
+        val context = app ?: return
+        controller.offer?.let { risk?.markTrusted(it.contactKey, System.currentTimeMillis()) }
+        voice?.stop()
+        overlay?.showMessage(context.getString(R.string.checkin_trust_saved))
+    }
+
+    override fun onFinish() = apply(controller.onClose(System.currentTimeMillis()))
+
+    /** The speaker button is the child's switch for reading aloud. */
+    override fun onSpeaker() {
+        val context = app ?: return
+        val v = voice ?: return
+        val s = session ?: return
+        if (v.playing) {
+            v.readAloud = false
+            v.stop()
+        } else {
+            v.readAloud = true
+            speak(s.screen, HandOff.language(context).key)
+        }
     }
 }
 
