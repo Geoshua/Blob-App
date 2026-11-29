@@ -4,6 +4,10 @@ Draft texts for Arabic (`ar`), Ukrainian (`uk`), Persian (`fa`), Kurdish Kurmanj
 
 **Everything here is an unreviewed draft.** No native speaker, helpline or child psychologist has checked any of it. Every file carries `"draft": true`. Nothing here is used by the app yet; files move into `assets/` and `res/` only after review.
 
+> **2026-11-29: these drafts are now used by the app** (still unreviewed, marked as drafts in the settings; `SPEC-v2.1.md` section 10). The copies in `android/app/src/main/assets/` and `android/app/src/main/res/values-<lang>/` were made from this folder and then extended with the side topics, the "talk" button, the save-first offer, the capture bar and the blob's menu; the same extensions were written back here, and `source/guide/` was refreshed from the app's English and German files. New per language: `strings_report.xml`.
+>
+> `check.py` still expects the guide format from before the side topics and reports every `topic` and `compact` button and the new opener keys as errors. The structure is now checked by `DraftLanguagesTest` in the Android unit tests instead.
+
 ## What is here
 
 ```

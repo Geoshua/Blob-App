@@ -1,0 +1,21 @@
+{
+  "draft": true,
+  "yes": "Sí",
+  "no": "No",
+  "unsure": "No lo tengo claro",
+  "no_end": "De acuerdo. Gracias por responder.",
+  "finished": "Hiciste los pasos importantes.",
+  "talk": "Hablar con alguien ahora",
+  "save_first_title": "Antes de seguir",
+  "save_first_body": "¿Quieres que guarde una copia de este chat? Las imágenes se tapan en negro.",
+  "save_first_yes": "Sí, guarda una copia",
+  "save_first_no": "Ahora no",
+  "openers": {
+    "sextortion": "Oye, parece que alguien podría estar presionándote con fotos. ¿Es así?",
+    "image_pressure": "Oye, parece que alguien podría estar pidiéndote fotos que no quieres enviar. ¿Es así?",
+    "unwanted_image": "Oye, parece que alguien podría haberte enviado una foto que no querías. ¿Es así?",
+    "grooming_signs": "Oye, parece que podría haber alguien en un chat que te hace sentir mal. ¿Es así?",
+    "meeting": "Oye, parece que alguien podría estar insistiendo en verte. ¿Es así?",
+    "unsure": "Oye, parece que alguien podría estar amenazándote. ¿Es así?"
+  }
+}

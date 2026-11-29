@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DRAFT (es): not reviewed by a native speaker. Texts added on 2026-11-29: capture bar, the blob's menu, home screen lines (SPEC-v2.1.md 4.3, 7, 9). Everything else on the app's own pages is still English. -->
+<resources>
+    <string name="capture_intro">Ve a lo que quieres guardar. Luego toca Guardar.</string>
+    <string name="capture_save">Guardar esta vista</string>
+    <string name="capture_done">Listo</string>
+    <string name="capture_count">%1$d guardadas</string>
+    <string name="capture_retry">No funcionó. Inténtalo otra vez.</string>
+    <string name="capture_open_chat">Abre primero el chat.</string>
+    <string name="capture_full">Por ahora es suficiente.</string>
+    <string name="menu_open">Más opciones</string>
+    <string name="menu_guide">Muéstrame qué hacer</string>
+    <string name="menu_save">Guardar este chat</string>
+    <string name="menu_report">Preparar una denuncia a la policía</string>
+    <string name="menu_take_it_down">Evitar que una imagen se difunda</string>
+    <string name="menu_help">Quién puede ayudar</string>
+    <string name="menu_call_helpline">Llamar al 116 111</string>
+    <string name="menu_call_emergency">¿En peligro? Llama al 110</string>
+    <string name="home_line">Estoy aquí. Tócame si quieres hablar.</string>
+    <string name="home_line_continue">Tócame y seguimos.</string>
+    <string name="nav_saved_chat">Chat guardado y denuncia</string>
+</resources>

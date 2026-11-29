@@ -6,11 +6,20 @@ import com.geoshua.childsafety.core.risk.Scenario
 
 enum class AgeBand(val key: String) { UNDER_13("u13"), AGE_13_15("13-15"), AGE_16_17("16-17") }
 
-enum class Language(val key: String) {
-    DE("de"), EN("en");
+enum class Language(val key: String, /** Translated but not yet checked by a native speaker (SPEC-v2.md 10). */ val draft: Boolean = false) {
+    DE("de"), EN("en"),
+    AR("ar", draft = true), UK("uk", draft = true), FA("fa", draft = true),
+
+    /** Kurdish, Kurmanji dialect, Latin script. */
+    KMR("kmr", draft = true),
+    ES("es", draft = true);
 
     companion object {
-        /** German for German system language, English for everything else. */
+        /**
+         * German for German system language, English for everything else. The draft languages
+         * are never picked from the phone's language: unchecked text is only shown to someone
+         * who chose it in the settings.
+         */
         fun fromTag(tag: String?): Language = if (tag?.lowercase()?.startsWith("de") == true) DE else EN
     }
 }

@@ -112,7 +112,7 @@
     "end_help": {
       "outcome": "NEEDS_HELP",
       "lines": [
-        "This is not your fault.",
+        "You didn't do anything wrong.",
         "Do not pay and do not send anything more.",
         "Do not delete the chat. You may need it later."
       ]

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DRAFT (fa): not reviewed by a native speaker. Texts added on 2026-11-29: capture bar, the blob's menu, home screen lines (SPEC-v2.1.md 4.3, 7, 9). Everything else on the app's own pages is still English. -->
+<resources>
+    <string name="capture_intro">به جایی برو که می‌خواهی نگه داری. بعد روی «ذخیره» بزن.</string>
+    <string name="capture_save">ذخیرهٔ این صفحه</string>
+    <string name="capture_done">تمام</string>
+    <string name="capture_count">%1$d مورد ذخیره شد</string>
+    <string name="capture_retry">نشد. دوباره امتحان کن.</string>
+    <string name="capture_open_chat">اول چت را باز کن.</string>
+    <string name="capture_full">فعلاً کافی است.</string>
+    <string name="menu_open">گزینه‌های بیشتر</string>
+    <string name="menu_guide">نشانم بده چه کار کنم</string>
+    <string name="menu_save">ذخیرهٔ این چت</string>
+    <string name="menu_report">آماده کردن گزارش برای پلیس</string>
+    <string name="menu_take_it_down">جلوگیری از پخش شدن یک عکس</string>
+    <string name="menu_help">چه کسی می‌تواند کمک کند</string>
+    <string name="menu_call_helpline">تماس با ⁦116 111⁩</string>
+    <string name="menu_call_emergency">در خطری؟ با ⁦110⁩ تماس بگیر</string>
+    <string name="home_line">من اینجا هستم. اگر می‌خواهی حرف بزنی، روی من بزن.</string>
+    <string name="home_line_continue">روی من بزن تا ادامه بدهیم.</string>
+    <string name="nav_saved_chat">چت ذخیره‌شده و گزارش</string>
+</resources>

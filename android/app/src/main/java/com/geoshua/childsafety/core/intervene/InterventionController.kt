@@ -149,6 +149,21 @@ class InterventionController(private val timings: Timings = Timings()) {
         return emptyList()
     }
 
+    /**
+     * The child asked for the buddy themself (the blob on the app's home screen): the dialog
+     * opens at once. No waiting for the keyboard and no "Hey, got a second?": that line is for
+     * when the buddy interrupts, not for when it was called. A check-in that is already waiting,
+     * peeking or put away is the one that opens, so nothing the buddy noticed gets lost.
+     */
+    fun openNow(contactKey: String, scenario: Scenario): List<Effect> {
+        if (phase == Phase.OPEN) return emptyList()
+        val o = offer ?: Offer(contactKey, app = null, scenario = scenario, urgent = false, quiet = false)
+        offer = o
+        phase = Phase.OPEN
+        upgraded = false
+        return listOf(Effect.OpenDialog(o))
+    }
+
     /** The child tapped the blob (or "Okay") while it was peeking or put away. */
     fun onOpen(): List<Effect> {
         if (phase != Phase.PEEKING && phase != Phase.AWAY) return emptyList()

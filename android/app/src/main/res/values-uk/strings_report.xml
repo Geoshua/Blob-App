@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DRAFT (uk): not reviewed by a native speaker. Texts added on 2026-11-29: capture bar, the blob's menu, home screen lines (SPEC-v2.1.md 4.3, 7, 9). Everything else on the app's own pages is still English. -->
+<resources>
+    <string name="capture_intro">Прокрути до того, що хочеш зберегти. Потім натисни «Зберегти».</string>
+    <string name="capture_save">Зберегти цей екран</string>
+    <string name="capture_done">Готово</string>
+    <string name="capture_count">Збережено: %1$d</string>
+    <string name="capture_retry">Не вийшло. Спробуй ще раз.</string>
+    <string name="capture_open_chat">Спочатку відкрий чат.</string>
+    <string name="capture_full">Поки що досить.</string>
+    <string name="menu_open">Більше можливостей</string>
+    <string name="menu_guide">Покажи, що робити</string>
+    <string name="menu_save">Зберегти цей чат</string>
+    <string name="menu_report">Підготувати заяву в поліцію</string>
+    <string name="menu_take_it_down">Зупинити поширення зображення</string>
+    <string name="menu_help">Хто може допомогти</string>
+    <string name="menu_call_helpline">Подзвонити на 116 111</string>
+    <string name="menu_call_emergency">У небезпеці? Дзвони 110</string>
+    <string name="home_line">Я тут. Натисни на мене, якщо хочеш поговорити.</string>
+    <string name="home_line_continue">Натисни на мене, і продовжимо.</string>
+    <string name="nav_saved_chat">Збережений чат і заява</string>
+</resources>

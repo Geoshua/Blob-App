@@ -41,7 +41,7 @@ import java.util.Locale
  * settings pages that switch them on, and lists what was captured since the app started, each
  * message with its verdict. Above the list: how many messages were scored and flagged.
  */
-class MainActivity : Activity(), CaptureHub.Listener {
+class DebugActivity : Activity(), CaptureHub.Listener {
 
     private lateinit var notificationStatus: TextView
     private lateinit var screenStatus: TextView
@@ -62,14 +62,7 @@ class MainActivity : Activity(), CaptureHub.Listener {
             fitsSystemWindows = true
         }
 
-        // The child-facing screens. This screen itself stays the plain debug screen.
-        val screens = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        screens.addView(button(R.string.nav_help) { startActivity(Intent(this, HelpActivity::class.java)) })
-        screens.addView(button(R.string.nav_report) { startActivity(Intent(this, ReportActivity::class.java)) })
-        // Saved chat copies must always be reachable, also to delete them (SPEC-v2.md 7).
-        screens.addView(button(R.string.nav_saved_chat) { startActivity(Intent(this, EvidenceReportActivity::class.java)) })
-        screens.addView(button(R.string.nav_settings) { startActivity(Intent(this, SettingsActivity::class.java)) })
-        column.addView(android.widget.HorizontalScrollView(this).apply { addView(screens) })
+        setTitle(R.string.debug_title)
 
         notificationStatus = TextView(this).also(column::addView)
         column.addView(button(R.string.action_open_notification_settings) {
@@ -121,17 +114,11 @@ class MainActivity : Activity(), CaptureHub.Listener {
         count = TextView(this).also(column::addView)
         adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, ArrayList<String>())
         column.addView(
-            ListView(this).apply { adapter = this@MainActivity.adapter },
+            ListView(this).apply { adapter = this@DebugActivity.adapter },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
         )
         setContentView(column)
 
-        // Android 13+ shows no notification until the user has allowed it.
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {

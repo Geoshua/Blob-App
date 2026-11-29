@@ -28,6 +28,7 @@ import android.widget.TextView
 import com.geoshua.childsafety.R
 import com.geoshua.childsafety.core.Box
 import com.geoshua.childsafety.core.design.BlobMood
+import com.geoshua.childsafety.core.design.Poof
 import com.geoshua.childsafety.core.design.Palette
 import com.geoshua.childsafety.core.guide.ActionKind
 import com.geoshua.childsafety.core.guide.GuideAction
@@ -72,6 +73,9 @@ class CheckInOverlay(private val service: AccessibilityService) {
         /** Capture mode: "Save this view" and "Done" on the small bar (SPEC-v2.1.md 4.3). */
         fun onCaptureSave()
         fun onCaptureDone()
+
+        /** A touch landed outside the open dialog (and not on the blob): the dialog steps aside. */
+        fun onOutsideTap()
 
         /** The menu was asked for: the "more" button in the dialog, or a long press on the blob. */
         fun onMenu()
@@ -240,6 +244,10 @@ class CheckInOverlay(private val service: AccessibilityService) {
     }
 
     fun hide() {
+        // Seen leaving, it says goodbye; hidden (lock screen) or with animations off it is simply gone.
+        val leaving = blob
+        val place = blobParams
+        if (leaving != null && place != null && !hidden && !dragging && Design.motion()) poof(place, leaving.mood)
         undock()
         rebuild = null
         removeDialog()
@@ -296,12 +304,16 @@ class CheckInOverlay(private val service: AccessibilityService) {
         bottomClear = if (dockedFrom != null) 0 else px(ABOVE_INPUT_DP),
     )
 
+    /** A curious blob looks into the screen, towards the chat: away from the edge it sits at. */
+    private fun lookDirection(): Float = if (pos.edge == Edge.RIGHT) -1f else 1f
+
     private fun placeBlob(mood: BlobMood) {
         val box = blobBox()
         val existing = blob
         if (existing == null) {
             val view = BlobView(ctx).apply {
                 setMood(mood, animate = false)
+                lookTowards = lookDirection()
                 contentDescription = ctx.getString(R.string.checkin_blob_description)
                 isClickable = true
                 visibility = if (hidden) View.GONE else View.VISIBLE
@@ -320,6 +332,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
             return
         }
         existing.setMood(mood)
+        existing.lookTowards = lookDirection()
         val params = blobParams ?: return
         snap?.cancel()
         params.width = box.right - box.left
@@ -491,6 +504,12 @@ class CheckInOverlay(private val service: AccessibilityService) {
         card.addView(scroll, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         if (focusable) {
+            // A touch anywhere else minimises the blob: the child wants the screen underneath.
+            // The touch still reaches the app below. A touch on the blob itself is the blob's own business.
+            card.setOnTouchListener { _, e ->
+                if (e.actionMasked == MotionEvent.ACTION_OUTSIDE && !onBlob(e.rawX, e.rawY)) callbacks?.onOutsideTap()
+                false
+            }
             card.isFocusableInTouchMode = true
             card.setOnKeyListener { _, code, ev ->
                 if (code == KeyEvent.KEYCODE_BACK && ev.action == KeyEvent.ACTION_UP) {
@@ -521,6 +540,28 @@ class CheckInOverlay(private val service: AccessibilityService) {
                 column.animate().alpha(1f).translationX(0f).setDuration(300).setInterpolator(Design.EASE).start()
             }
         }
+    }
+
+    /** Whether a screen point lies on the blob. Outside touches in other apps' windows come without a place (0, 0). */
+    private fun onBlob(x: Float, y: Float): Boolean {
+        val p = blobParams ?: return false
+        return x >= p.x && x <= p.x + p.width && y >= p.y && y <= p.y + p.height
+    }
+
+    /**
+     * The blob's goodbye when it is dismissed or closed (SPEC-v2.1.md 9.3): a small pop and
+     * soft sparks, in a window of its own that takes no touches and removes itself.
+     */
+    private fun poof(at: WindowManager.LayoutParams, mood: BlobMood) {
+        val size = at.width * Poof.ROOM
+        val view = PoofView(service, mood)
+        val params = overlayParams(size, size, focusable = false).apply {
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            gravity = Gravity.TOP or Gravity.LEFT
+            x = at.x + at.width / 2 - size / 2
+            y = at.y + at.height / 2 - size / 2
+        }
+        if (add(view, params)) view.play { remove(view) }
     }
 
     private fun removeDialog() {
@@ -761,7 +802,8 @@ class CheckInOverlay(private val service: AccessibilityService) {
         WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-            (if (focusable) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE),
+            // An open dialog is told about touches outside it, so it can step aside (SPEC-v2.1.md 9.2).
+            (if (focusable) WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE),
         PixelFormat.TRANSLUCENT,
     ).apply {
         layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DRAFT (ar): not reviewed by a native speaker. Texts added on 2026-11-29: capture bar, the blob's menu, home screen lines (SPEC-v2.1.md 4.3, 7, 9). Everything else on the app's own pages is still English. -->
+<resources>
+    <string name="capture_intro">انتقل إلى ما تريد حفظه. ثم اضغط «حفظ».</string>
+    <string name="capture_save">حفظ هذه الشاشة</string>
+    <string name="capture_done">تم</string>
+    <string name="capture_count">تم حفظ %1$d</string>
+    <string name="capture_retry">لم ينجح ذلك. حاول مرة أخرى.</string>
+    <string name="capture_open_chat">افتح المحادثة أولًا.</string>
+    <string name="capture_full">هذا يكفي الآن.</string>
+    <string name="menu_open">خيارات أخرى</string>
+    <string name="menu_guide">أرني ماذا أفعل</string>
+    <string name="menu_save">حفظ هذه المحادثة</string>
+    <string name="menu_report">تجهيز بلاغ للشرطة</string>
+    <string name="menu_take_it_down">منع انتشار صورة</string>
+    <string name="menu_help">من يستطيع المساعدة</string>
+    <string name="menu_call_helpline">اتصل بـ ⁦116 111⁩</string>
+    <string name="menu_call_emergency">في خطر؟ اتصل بـ ⁦110⁩</string>
+    <string name="home_line">أنا هنا. اضغط عليّ إذا أردت التحدث.</string>
+    <string name="home_line_continue">اضغط عليّ لنكمل.</string>
+    <string name="nav_saved_chat">المحادثة المحفوظة والبلاغ</string>
+</resources>

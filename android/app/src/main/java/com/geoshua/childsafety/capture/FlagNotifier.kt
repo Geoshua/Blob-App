@@ -10,7 +10,8 @@ import android.util.Log
 import com.geoshua.childsafety.BuildConfig
 import com.geoshua.childsafety.R
 import com.geoshua.childsafety.core.detect.FlagRecord
-import com.geoshua.childsafety.ui.MainActivity
+import com.geoshua.childsafety.ui.DebugActivity
+import com.geoshua.childsafety.ui.HomeActivity
 import kotlin.math.roundToInt
 
 /**
@@ -39,7 +40,9 @@ class FlagNotifier(private val context: Context) {
         }
         val open = PendingIntent.getActivity(
             context, 0,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            // Demo builds show the flag with its verdict; the pilot build only opens the home screen.
+            Intent(context, if (BuildConfig.SHOW_CONTENT) DebugActivity::class.java else HomeActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val title: String

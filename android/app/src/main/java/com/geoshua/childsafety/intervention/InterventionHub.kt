@@ -87,6 +87,9 @@ object InterventionHub : CheckInOverlay.Callbacks {
     /** Capture mode: since when no chat app has been in front; it ends itself after [CAPTURE_AWAY_MS]. */
     private var captureAwaySince: Long? = null
 
+    /** The blob was called from the app's own chat only to save the chat: no dialog, just the capture bar. */
+    private var captureOnly = false
+
     /** The blob's menu is up instead of the session's screen (SPEC-v2.1.md 7). */
     private var menuShowing = false
 
@@ -173,6 +176,30 @@ object InterventionHub : CheckInOverlay.Callbacks {
         offer("test-${System.nanoTime()}", null, decision, if (urgent) setOf("deadline") else emptySet())
     }
 
+    /**
+     * The child tapped the buddy on the app's home screen: the conversation opens straight away,
+     * without the peek. Main thread. False if the blob cannot be drawn (screen reading is off).
+     */
+    fun talkNow(scenario: Scenario): Boolean {
+        if (overlay == null) return false
+        apply(controller.openNow("asked-${System.nanoTime()}", scenario))
+        return true
+    }
+
+    /**
+     * "Save the chat" tapped in the app's own conversation with the buddy (SPEC-v2.1.md 9.1):
+     * saving needs the chat app in front, so the blob goes along as the small "Save this view"
+     * bar and leaves again after "Done". Main thread. False if the blob cannot be drawn.
+     */
+    fun captureFromApp(): Boolean {
+        if (overlay == null) return false
+        if (controller.phase == Phase.OPEN && capturing) return true
+        captureOnly = controller.offer == null
+        val effects = controller.openNow("capture-${System.nanoTime()}", Scenario.UNSURE)
+        if (effects.isEmpty()) startCapture() else apply(effects)
+        return true
+    }
+
     /** Called by the accessibility service when it connects. Main thread. */
     fun attach(overlay: CheckInOverlay, env: () -> Env) {
         this.overlay = overlay.also { it.callbacks = this }
@@ -237,7 +264,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
             }
             is Effect.OpenDialog -> {
                 if (session == null) session = newSession(effect.offer)
-                render(autoPlay = true)
+                if (captureOnly) startCapture() else render(autoPlay = true)
             }
             Effect.PutAway -> {
                 capturing = false
@@ -248,6 +275,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
             Effect.Hide -> {
                 capturing = false
                 menuShowing = false
+                captureOnly = false
                 voice?.stop()
                 overlay?.hide()
                 session = null // answers and flags are gone with it
@@ -439,6 +467,11 @@ object InterventionHub : CheckInOverlay.Callbacks {
     override fun onCaptureDone() {
         if (!capturing) return
         capturing = false
+        if (captureOnly) {
+            // Called from the app's own chat just for this: the blob leaves, the chat in the app goes on.
+            apply(controller.onClose(System.currentTimeMillis()))
+            return
+        }
         val s = session
         val step = (s?.screen as? Screen.Step)?.step?.id
         if (s != null && (step == "evidence" || step == GuideOrder.SAVE_FIRST)) {
@@ -446,6 +479,11 @@ object InterventionHub : CheckInOverlay.Callbacks {
             s.act(GuideAction(ActionKind.NEXT, ""))
         }
         render(autoPlay = true)
+    }
+
+    /** A touch outside the open dialog minimises the blob (SPEC-v2.1.md 9.2). The capture bar stays: the child is scrolling the chat. */
+    override fun onOutsideTap() {
+        if (controller.phase == Phase.OPEN && !capturing) apply(controller.onPutAway())
     }
 
     // --- the blob's menu (SPEC-v2.1.md 7) ---------------------------------------------------------

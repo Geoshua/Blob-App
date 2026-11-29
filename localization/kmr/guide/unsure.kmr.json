@@ -21,6 +21,20 @@
           "kind": "jump",
           "to": "support",
           "label": "Niha bi kesekî re biaxive"
+        },
+        {
+          "kind": "topic",
+          "to": "scared",
+          "label": "Ez ditirsim"
+        },
+        {
+          "kind": "topic",
+          "to": "safety",
+          "label": "Ez xwe ewle hîs nakim"
+        },
+        {
+          "kind": "compact",
+          "label": "Tenê gavan nîşanî min bide"
         }
       ]
     },
@@ -33,6 +47,11 @@
         {
           "kind": "next",
           "label": "Min fêm kir"
+        },
+        {
+          "kind": "topic",
+          "to": "paid_already",
+          "label": "Min berê pere da"
         }
       ]
     },
@@ -56,7 +75,7 @@
       "id": "block",
       "icon": "user-x",
       "title": "Hesabê blok bike û şikayet bike",
-      "body": "Gava chat hate tomarkirin, tu dikarî blok bikî. Chatê veke û li jor li ser navî bitikîne. Li ser «Şikayet» bitikîne, paşê li ser «Blok».",
+      "body": "Gava chat hate tomarkirin, tu dikarî blok bikî. Chatê veke û li jor li ser navî bitikîne. Li ser «Şikayet» bitikîne, paşê li ser «Blok». Ji kerema xwe hesabê xwe jê nebe.",
       "actions": [
         {
           "kind": "open_chat_app",
@@ -81,6 +100,11 @@
         {
           "kind": "next",
           "label": "Pêşve"
+        },
+        {
+          "kind": "topic",
+          "to": "parents",
+          "label": "Ma pêdiviya min bi dê û bavê min heye?"
         }
       ]
     },
@@ -105,6 +129,61 @@
         {
           "kind": "done",
           "label": "Temam"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "scared",
+      "icon": "heart",
+      "title": "Tirsîn tiştekî asayî ye",
+      "body": "Ev tê fêmkirin. Piraniya mirovan wisa hîs dikin. Tirs wek pêlan tê, û ev pêl jî dê derbas bibe.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Baş e"
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "icon": "shield",
+      "title": "Ewlehiya te berî her tiştî ye",
+      "body": "Heke tu niha di xetereyê de bî, li 110 bigere. Heke tu dikarî, here cihê ku mirovên din lê hene.",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "Li 110 bigere"
+        },
+        {
+          "kind": "next",
+          "label": "Baş e"
+        }
+      ]
+    },
+    {
+      "id": "paid_already",
+      "icon": "heart",
+      "title": "Tiştek nabe",
+      "body": "Gelek kes dema ditirsin pere didin. Ji ber vê yekê tu nakevî tengasiyê. Kesê ku careke din pere bide, bi piranî dîsa jê tê xwestin. Ji kerema xwe êdî tiştekî neşîne. Te bi kart an bi sepanê pere da? Ji banka xwe an ji piştgiriya sepanê re bêje. Carinan ew dikarin alîkariyê bikin.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Baş e"
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "icon": "users",
+      "title": "Tu dikarî bi xwe biçî",
+      "body": "Tu dikarî bi xwe bi polîs re biaxivî. Tu dikarî kesekî ku tu pê bawer î jî bi xwe re bibî.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Baş e"
         }
       ]
     }

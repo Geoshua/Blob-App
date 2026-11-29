@@ -5,6 +5,11 @@
   "unsure": "Ich weiß nicht genau",
   "no_end": "Okay. Danke fürs Nachschauen.",
   "finished": "Du hast die wichtigen Schritte geschafft.",
+  "talk": "Jetzt mit jemandem reden",
+  "save_first_title": "Bevor wir weitermachen",
+  "save_first_body": "Soll ich eine Kopie von diesem Chat behalten? Bilder werden geschwärzt.",
+  "save_first_yes": "Ja, Kopie behalten",
+  "save_first_no": "Nicht jetzt",
   "openers": {
     "sextortion": "Hey, das sieht aus, als könnte es jemand sein, der dich mit Bildern unter Druck setzt. Stimmt das?",
     "image_pressure": "Hey, das sieht aus, als könnte es jemand sein, der Bilder von dir will, die du nicht schicken willst. Stimmt das?",

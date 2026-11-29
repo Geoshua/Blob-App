@@ -148,7 +148,7 @@ exposes its messages at all and to add exact view ids to `AppHints` in `core/Scr
 - `core/risk/`, `core/intervene/`, `core/questionnaire/`, `core/handoff/`: the check-in, plain Kotlin.
 - `capture/`: the two Android services, the hub and the flag notification.
 - `intervention/`: overlay, blob, hand-off, and the hub that connects them.
-- `ui/`: status and debug screen, bundled help guide.
+- `ui/`: home screen (status, help, settings), the debug page of the demo build, settings, who can help, report screens.
 
 ## Not built yet (SPEC-v2.md build order)
 

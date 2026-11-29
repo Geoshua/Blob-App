@@ -12,6 +12,11 @@
         {
           "kind": "next",
           "label": "Verstanden"
+        },
+        {
+          "kind": "topic",
+          "to": "safety",
+          "label": "Ich fühle mich nicht sicher"
         }
       ]
     },
@@ -35,7 +40,7 @@
       "id": "block",
       "icon": "user-x",
       "title": "Blockiere und melde das Konto",
-      "body": "Wenn der Chat gespeichert ist, kannst du blockieren. Öffne den Chat und tipp oben auf den Namen. Tipp auf Melden und dann auf Blockieren.",
+      "body": "Wenn der Chat gespeichert ist, kannst du blockieren. Öffne den Chat und tipp oben auf den Namen. Tipp auf Melden und dann auf Blockieren. Lösch bitte nicht dein eigenes Konto.",
       "actions": [
         {
           "kind": "open_chat_app",
@@ -65,6 +70,11 @@
         {
           "kind": "next",
           "label": "Weiter"
+        },
+        {
+          "kind": "topic",
+          "to": "parents",
+          "label": "Brauche ich meine Eltern dafür?"
         }
       ]
     },
@@ -89,6 +99,37 @@
         {
           "kind": "done",
           "label": "Fertig"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "safety",
+      "icon": "shield",
+      "title": "Deine Sicherheit geht vor",
+      "body": "Wenn du gerade in Gefahr bist, ruf 110 an. Geh, wenn es geht, dorthin, wo andere Menschen sind.",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "110 anrufen"
+        },
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "icon": "users",
+      "title": "Du kannst das selbst machen",
+      "body": "Du kannst selbst mit der Polizei sprechen. Du kannst auch jemanden mitnehmen, dem du vertraust.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
         }
       ]
     }

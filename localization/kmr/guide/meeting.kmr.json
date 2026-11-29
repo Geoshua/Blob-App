@@ -12,6 +12,11 @@
         {
           "kind": "next",
           "label": "Min fêm kir"
+        },
+        {
+          "kind": "topic",
+          "to": "safety",
+          "label": "Ez xwe ewle hîs nakim"
         }
       ]
     },
@@ -35,7 +40,7 @@
       "id": "block",
       "icon": "user-x",
       "title": "Hesabê blok bike û şikayet bike",
-      "body": "Gava chat hate tomarkirin, tu dikarî blok bikî. Chatê veke û li jor li ser navî bitikîne. Li ser «Şikayet» bitikîne, paşê li ser «Blok».",
+      "body": "Gava chat hate tomarkirin, tu dikarî blok bikî. Chatê veke û li jor li ser navî bitikîne. Li ser «Şikayet» bitikîne, paşê li ser «Blok». Ji kerema xwe hesabê xwe jê nebe.",
       "actions": [
         {
           "kind": "open_chat_app",
@@ -65,6 +70,11 @@
         {
           "kind": "next",
           "label": "Pêşve"
+        },
+        {
+          "kind": "topic",
+          "to": "parents",
+          "label": "Ma pêdiviya min bi dê û bavê min heye?"
         }
       ]
     },
@@ -89,6 +99,37 @@
         {
           "kind": "done",
           "label": "Temam"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "safety",
+      "icon": "shield",
+      "title": "Ewlehiya te berî her tiştî ye",
+      "body": "Heke tu niha di xetereyê de bî, li 110 bigere. Heke tu dikarî, here cihê ku mirovên din lê hene.",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "Li 110 bigere"
+        },
+        {
+          "kind": "next",
+          "label": "Baş e"
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "icon": "users",
+      "title": "Tu dikarî bi xwe biçî",
+      "body": "Tu dikarî bi xwe bi polîs re biaxivî. Tu dikarî kesekî ku tu pê bawer î jî bi xwe re bibî.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Baş e"
         }
       ]
     }

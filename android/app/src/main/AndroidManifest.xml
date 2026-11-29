@@ -29,14 +29,18 @@
         android:theme="@android:style/Theme.DeviceDefault.DayNight"
         tools:targetApi="35">
 
+        <!-- The home screen: what the app is doing and where to get help. -->
         <activity
-            android:name=".ui.MainActivity"
+            android:name=".ui.HomeActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Capture status, log and verdicts, for development. Opened from the home screen. -->
+        <activity android:name=".ui.DebugActivity" android:exported="false" />
 
         <!-- The app's own child-facing screens, in the "Still water" design (SPEC-v2.md 3). -->
         <activity android:name=".ui.SettingsActivity" android:exported="false" />

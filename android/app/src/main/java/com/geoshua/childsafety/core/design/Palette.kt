@@ -26,7 +26,25 @@ data class Palette(
     val accentPressed: Int,
     /** Text on the accent. */
     val onAccent: Int,
+    /**
+     * Mood tints: the blob's four fills, washed out until text reads on them. Fills only, behind
+     * the buddy's panel and behind category icons; never text, never a border, never a verdict.
+     */
+    val mint: Int,
+    val sky: Int,
+    val lavender: Int,
+    val butter: Int,
 ) {
+    /** The tint that belongs to a blob mood: a screen's panel matches the blob sitting on it. */
+    fun tint(mood: BlobMood): Int = when (mood) {
+        BlobMood.CURIOUS -> mint
+        BlobMood.RESTING -> sky
+        BlobMood.LISTENING -> lavender
+        BlobMood.CARING -> butter
+    }
+
+    val tints: List<Int> get() = listOf(mint, sky, lavender, butter)
+
     /** [ink] at 10 %: dividers. */
     val hair: Int get() = withAlpha(ink, 0.10f)
 
@@ -44,6 +62,10 @@ data class Palette(
             accent = 0xFF2F6690.toInt(),
             accentPressed = 0xFF25516F.toInt(),
             onAccent = 0xFFFFFFFF.toInt(),
+            mint = 0xFFD9F7F0.toInt(),
+            sky = 0xFFD7EEFF.toInt(),
+            lavender = 0xFFECEAFD.toInt(),
+            butter = 0xFFFFF0C4.toInt(),
         )
         val DARK = Palette(
             page = 0xFF1C1F2E.toInt(),
@@ -55,6 +77,10 @@ data class Palette(
             accent = 0xFF8FC3E8.toInt(),
             accentPressed = 0xFF79B2DA.toInt(),
             onAccent = 0xFF1C1F2E.toInt(),
+            mint = 0xFF1E3833.toInt(),
+            sky = 0xFF1D3346.toInt(),
+            lavender = 0xFF2B2A4B.toInt(),
+            butter = 0xFF3A3420.toInt(),
         )
 
         fun withAlpha(color: Int, alpha: Float): Int =

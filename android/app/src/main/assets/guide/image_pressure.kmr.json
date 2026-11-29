@@ -1,0 +1,141 @@
+{
+  "id": "image_pressure.kmr",
+  "version": 1,
+  "draft": true,
+  "steps": [
+    {
+      "id": "calm",
+      "icon": "heart",
+      "title": "Were em bi hev re hêdî bêhnê bistînin",
+      "body": "Ev tişt bi gelek kesan re dibe. Ev ne sûcê te ye. Tu ne di tengasiyê de yî, û alîkarî heye.",
+      "extra": {
+        "if_cue": "deadline",
+        "text": "Ne hewce ye ku tu lez bikî. Wext dayînên weha tenê fêlek in ji bo zextê."
+      },
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Pêşve"
+        },
+        {
+          "kind": "jump",
+          "to": "support",
+          "label": "Niha bi kesekî re biaxive"
+        },
+        {
+          "kind": "topic",
+          "to": "scared",
+          "label": "Ez ditirsim"
+        },
+        {
+          "kind": "compact",
+          "label": "Tenê gavan nîşanî min bide"
+        }
+      ]
+    },
+    {
+      "id": "dont_pay",
+      "icon": "ban",
+      "title": "Tu qet ne mecbûr î wêneyan bişînî",
+      "body": "Gotina «na» baş e. Ne hewce ye ku tu sedemê rave bikî. Heke te berê yek şandibe, ev ne sûcê te ye. Tu ne mecbûr î bersiv bidî.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Min fêm kir"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "icon": "clipboard",
+      "title": "Niha chatê bihêle",
+      "body": "Ji kerema xwe chatê hêj jê nebe. Paşê dikare alîkariya te bike. App dikare wê ji bo te tomar bike û her wêneyî reş dike.",
+      "actions": [
+        {
+          "kind": "evidence",
+          "label": "Chatê tomar bike"
+        },
+        {
+          "kind": "next",
+          "label": "Pêşve"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "icon": "user-x",
+      "title": "Hesabê blok bike û şikayet bike",
+      "body": "Gava chat hate tomarkirin, tu dikarî blok bikî. Chatê veke û li jor li ser navî bitikîne. Li ser «Şikayet» bitikîne, paşê li ser «Blok». Ji kerema xwe hesabê xwe jê nebe.",
+      "actions": [
+        {
+          "kind": "open_chat_app",
+          "label": "Appê veke"
+        },
+        {
+          "kind": "next",
+          "label": "Pêşve"
+        }
+      ]
+    },
+    {
+      "id": "take_it_down",
+      "icon": "image-off",
+      "title": "Nehêle wêne belav bibin",
+      "body": "Take It Down li ser telefona te şopa tiliyê ya wêneyê te çêdike. Wêne bi xwe qet nayê barkirin. Paşê platformên wekî Instagram dikarin wê bibînin û jê bibin. Ji bo WhatsApp naxebite.",
+      "show_if": {
+        "any_flag": [
+          "image_sent"
+        ],
+        "or_unsure_on": "q2"
+      },
+      "actions": [
+        {
+          "kind": "take_it_down",
+          "label": "Take It Down veke"
+        },
+        {
+          "kind": "next",
+          "label": "Pêşve"
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "icon": "users",
+      "title": "Ne mecbûr î vê yekê bi tena serê xwe derbas bikî",
+      "body": "Bi kesekî ku tu pê bawer dikî re biaxive. An jî telefonî Nummer gegen Kummer bike, li ser 116 111. Belaş e û bênav e, û li ser fatûreya telefonê xuya nake. Heke tu niha di xeterê de yî, telefonî 110 bike.",
+      "front_if_flag": "wants_adult",
+      "front_title": "Tu dikarî bi kê re biaxivî?",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Telefonî 116 111 bike"
+        },
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "Telefonî 110 bike"
+        },
+        {
+          "kind": "done",
+          "label": "Temam"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "scared",
+      "icon": "heart",
+      "title": "Tirsîn tiştekî asayî ye",
+      "body": "Ev tê fêmkirin. Piraniya mirovan wisa hîs dikin. Tirs wek pêlan tê, û ev pêl jî dê derbas bibe.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Baş e"
+        }
+      ]
+    }
+  ]
+}

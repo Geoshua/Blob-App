@@ -7,7 +7,7 @@
       "id": "calm",
       "icon": "heart",
       "title": "Lass uns zusammen langsam atmen",
-      "body": "Das passiert vielen Menschen. Es ist nicht deine Schuld. Du bekommst keinen Ärger, und es gibt Hilfe.",
+      "body": "Das passiert vielen Menschen. Du hast nichts falsch gemacht. Du bekommst keinen Ärger, und es gibt Hilfe.",
       "extra": {
         "if_cue": "deadline",
         "text": "Du musst dich nicht beeilen. Solche Fristen sind ein Trick, um dir Druck zu machen."
@@ -21,6 +21,15 @@
           "kind": "jump",
           "to": "support",
           "label": "Jetzt mit jemandem reden"
+        },
+        {
+          "kind": "topic",
+          "to": "scared",
+          "label": "Ich habe Angst"
+        },
+        {
+          "kind": "compact",
+          "label": "Zeig mir nur die Schritte"
         }
       ]
     },
@@ -28,7 +37,7 @@
       "id": "dont_pay",
       "icon": "ban",
       "title": "Du musst nie Bilder schicken",
-      "body": "Du darfst Nein sagen. Du musst nicht erklären, warum. Wenn du schon eins geschickt hast, ist das nicht deine Schuld. Du musst nicht antworten.",
+      "body": "Du darfst Nein sagen. Du musst nicht erklären, warum. Wenn du schon eins geschickt hast, hast du nichts falsch gemacht. Du musst nicht antworten.",
       "actions": [
         {
           "kind": "next",
@@ -56,7 +65,7 @@
       "id": "block",
       "icon": "user-x",
       "title": "Blockiere und melde das Konto",
-      "body": "Wenn der Chat gespeichert ist, kannst du blockieren. Öffne den Chat und tipp oben auf den Namen. Tipp auf Melden und dann auf Blockieren.",
+      "body": "Wenn der Chat gespeichert ist, kannst du blockieren. Öffne den Chat und tipp oben auf den Namen. Tipp auf Melden und dann auf Blockieren. Lösch bitte nicht dein eigenes Konto.",
       "actions": [
         {
           "kind": "open_chat_app",
@@ -111,6 +120,20 @@
         {
           "kind": "done",
           "label": "Fertig"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "scared",
+      "icon": "heart",
+      "title": "Angst zu haben ist okay",
+      "body": "Das ist verständlich. Den meisten geht es so. Das Gefühl kommt in Wellen, und diese geht vorbei.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
         }
       ]
     }

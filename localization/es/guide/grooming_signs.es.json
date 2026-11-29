@@ -21,6 +21,15 @@
           "kind": "jump",
           "to": "support",
           "label": "Hablar con alguien ahora"
+        },
+        {
+          "kind": "topic",
+          "to": "scared",
+          "label": "Tengo miedo"
+        },
+        {
+          "kind": "compact",
+          "label": "Muéstrame solo los pasos"
         }
       ]
     },
@@ -56,7 +65,7 @@
       "id": "block",
       "icon": "user-x",
       "title": "Bloquea y denuncia la cuenta",
-      "body": "Cuando el chat esté guardado, puedes bloquear. Abre el chat y toca el nombre de arriba. Toca Denunciar y después Bloquear.",
+      "body": "Cuando el chat esté guardado, puedes bloquear. Abre el chat y toca el nombre de arriba. Toca Denunciar y después Bloquear. Por favor, no borres tu propia cuenta.",
       "actions": [
         {
           "kind": "open_chat_app",
@@ -81,6 +90,11 @@
         {
           "kind": "next",
           "label": "Siguiente"
+        },
+        {
+          "kind": "topic",
+          "to": "parents",
+          "label": "¿Necesito a mis padres?"
         }
       ]
     },
@@ -105,6 +119,32 @@
         {
           "kind": "done",
           "label": "Listo"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "scared",
+      "icon": "heart",
+      "title": "Tener miedo es normal",
+      "body": "Es comprensible. A la mayoría le pasa. El miedo viene en olas, y esta va a pasar.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Vale"
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "icon": "users",
+      "title": "Puedes ir por tu cuenta",
+      "body": "Puedes hablar con la policía por tu cuenta. También puedes llevar a alguien de confianza.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Vale"
         }
       ]
     }

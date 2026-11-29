@@ -120,7 +120,7 @@ class ReportActivity : BuddyActivity() {
     private fun intro() {
         column.addView(buddyLine(getString(R.string.report_intro_line)))
         column.addView(card(
-            heading(getString(R.string.report_intro_heading), R.drawable.ic_step_shield),
+            heading(getString(R.string.report_intro_heading), R.drawable.ic_step_shield, palette.lavender),
             body(getString(R.string.report_intro_1)),
             body(getString(R.string.report_intro_2)),
             body(getString(R.string.report_intro_3)),
@@ -220,7 +220,7 @@ class ReportActivity : BuddyActivity() {
     private fun send() {
         column.addView(buddyLine(getString(R.string.report_send_line)))
         val card = card(
-            heading(getString(R.string.report_send_heading), R.drawable.ic_step_clipboard),
+            heading(getString(R.string.report_send_heading), R.drawable.ic_step_clipboard, palette.sky),
             body(getString(R.string.report_send_body)),
             // What will be copied, so the child sees it before it goes anywhere.
             note(reportText()),
@@ -246,7 +246,7 @@ class ReportActivity : BuddyActivity() {
     private fun done() {
         column.addView(buddyLine(getString(R.string.report_done_line), BlobMood.CARING))
         column.addView(card(
-            heading(getString(R.string.report_done_heading), R.drawable.ic_step_heart),
+            heading(getString(R.string.report_done_heading), R.drawable.ic_step_heart, palette.butter),
             body(getString(R.string.report_done_body)),
             primaryButton(getString(R.string.report_done_talk), R.drawable.ic_step_users) { openHelp() },
             secondaryButton(getString(R.string.report_done_close)) { finish() },

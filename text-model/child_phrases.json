@@ -50,7 +50,7 @@
       {"id": "q.meeting_planned", "de": "Ist ein Treffen mit dieser Person geplant?", "en": "Is a meeting with this person planned?", "answers": ["yes", "no"]}
     ],
     "reassure": [
-      {"id": "re.not_fault", "de": "Das ist nicht deine Schuld.", "en": "This is not your fault."},
+      {"id": "re.not_fault", "de": "Du hast nichts falsch gemacht.", "en": "You didn't do anything wrong."},
       {"id": "re.not_alone", "de": "Du bist damit nicht allein. Das passiert vielen Jugendlichen.", "en": "You are not alone in this. It happens to many young people."},
       {"id": "re.no_trouble", "de": "Du bekommst deswegen keinen Ärger von mir. Ich bin auf deiner Seite.", "en": "You are not in trouble with me. I'm on your side."},
       {"id": "re.good_step", "de": "Gut, dass du geantwortet hast. Das war ein wichtiger Schritt.", "en": "It's good that you answered. That was an important step."},

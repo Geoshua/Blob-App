@@ -1,0 +1,21 @@
+{
+  "draft": true,
+  "yes": "Erê",
+  "no": "Na",
+  "unsure": "Ez ne bawer im",
+  "no_end": "Baş e. Spas ku te bersiv da.",
+  "finished": "Te gavên girîng avêtin.",
+  "talk": "Niha bi kesekî re biaxive",
+  "save_first_title": "Berî ku em bidomînin",
+  "save_first_body": "Tu dixwazî ez kopiyek ji vê chatê biparêzim? Wêne bi reş tên girtin.",
+  "save_first_yes": "Erê, kopiyekê biparêze",
+  "save_first_no": "Ne niha",
+  "openers": {
+    "sextortion": "Silav, wisa xuya dike ku dibe ku kesek bi wêneyan zextê li te dike. Rast e?",
+    "image_pressure": "Silav, wisa xuya dike ku dibe ku kesek ji te wêneyên ku tu naxwazî bişînî dixwaze. Rast e?",
+    "unwanted_image": "Silav, wisa xuya dike ku dibe ku kesekî wêneyek ji te re şandiye ku te nexwest. Rast e?",
+    "grooming_signs": "Silav, wisa xuya dike ku dibe ku kesek di chatekê de hesteke nebaş dide te. Rast e?",
+    "meeting": "Silav, wisa xuya dike ku dibe ku kesek israr dike ku te bibîne. Rast e?",
+    "unsure": "Silav, wisa xuya dike ku dibe ku kesek gefan li te dixwe. Rast e?"
+  }
+}

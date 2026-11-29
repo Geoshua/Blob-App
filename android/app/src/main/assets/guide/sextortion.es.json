@@ -1,0 +1,208 @@
+{
+  "id": "sextortion.es",
+  "version": 1,
+  "draft": true,
+  "steps": [
+    {
+      "id": "calm",
+      "icon": "heart",
+      "title": "Vamos a respirar despacio a la vez",
+      "body": "Esto les pasa a muchas personas. No es tu culpa. No estás en problemas, y hay ayuda.",
+      "extra": {
+        "if_cue": "deadline",
+        "text": "No hace falta que te des prisa. Los plazos así son un truco para presionarte."
+      },
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Siguiente"
+        },
+        {
+          "kind": "jump",
+          "to": "support",
+          "label": "Hablar con alguien ahora"
+        },
+        {
+          "kind": "topic",
+          "to": "scared",
+          "label": "Tengo miedo"
+        },
+        {
+          "kind": "compact",
+          "label": "Muéstrame solo los pasos"
+        }
+      ]
+    },
+    {
+      "id": "dont_pay",
+      "icon": "ban",
+      "title": "No pagues. No respondas.",
+      "body": "Pagar casi siempre trae más exigencias. No envíes dinero. No envíes más fotos. No tienes que responder.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Entendido"
+        },
+        {
+          "kind": "topic",
+          "to": "paid_already",
+          "label": "Ya pagué"
+        },
+        {
+          "kind": "topic",
+          "to": "what_if_shared",
+          "label": "¿Y si lo comparten igual?"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "icon": "clipboard",
+      "title": "Guarda el chat por ahora",
+      "body": "Por favor, no borres el chat todavía. Te puede ayudar más tarde. La app puede guardarlo por ti y tapa en negro cada foto.",
+      "actions": [
+        {
+          "kind": "evidence",
+          "label": "Guardar el chat"
+        },
+        {
+          "kind": "next",
+          "label": "Siguiente"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "icon": "user-x",
+      "title": "Bloquea y denuncia la cuenta",
+      "body": "Cuando el chat esté guardado, puedes bloquear. Abre el chat y toca el nombre de arriba. Toca Denunciar y después Bloquear. Por favor, no borres tu propia cuenta.",
+      "actions": [
+        {
+          "kind": "open_chat_app",
+          "label": "Abrir la app"
+        },
+        {
+          "kind": "next",
+          "label": "Siguiente"
+        }
+      ]
+    },
+    {
+      "id": "take_it_down",
+      "icon": "image-off",
+      "title": "Evita que tus fotos se difundan",
+      "body": "Take It Down crea una huella de tu foto en tu teléfono. La foto nunca se sube. Así, plataformas como Instagram pueden encontrarla y borrarla. No funciona con WhatsApp.",
+      "show_if": {
+        "any_flag": [
+          "image_sent"
+        ],
+        "or_unsure_on": "q3"
+      },
+      "actions": [
+        {
+          "kind": "take_it_down",
+          "label": "Abrir Take It Down"
+        },
+        {
+          "kind": "next",
+          "label": "Siguiente"
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "icon": "shield",
+      "title": "Puedes contárselo a la policía",
+      "body": "El chantaje es un delito. Tú decides si lo denuncias. La app puede prepararlo todo por ti.",
+      "actions": [
+        {
+          "kind": "report",
+          "label": "Preparar mi denuncia"
+        },
+        {
+          "kind": "next",
+          "label": "Siguiente"
+        },
+        {
+          "kind": "topic",
+          "to": "parents",
+          "label": "¿Necesito a mis padres?"
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "icon": "users",
+      "title": "No tienes que pasar por esto sin ayuda",
+      "body": "Habla con alguien de confianza. O llama a Nummer gegen Kummer al 116 111. Es gratis y anónimo, y no aparece en la factura del teléfono. Si estás en peligro ahora mismo, llama al 110.",
+      "front_if_flag": "wants_adult",
+      "front_title": "¿Con quién puedes hablar?",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Llamar al 116 111"
+        },
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "Llamar al 110"
+        },
+        {
+          "kind": "done",
+          "label": "Listo"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "scared",
+      "icon": "heart",
+      "title": "Tener miedo es normal",
+      "body": "Es comprensible. A la mayoría le pasa. El miedo viene en olas, y esta va a pasar.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Vale"
+        }
+      ]
+    },
+    {
+      "id": "paid_already",
+      "icon": "heart",
+      "title": "No pasa nada",
+      "body": "Mucha gente paga cuando tiene miedo. No te vas a meter en problemas por eso. Quien paga otra vez suele recibir nuevas exigencias. Por favor, no envíes nada más. ¿Pagaste con tarjeta o con una app? Díselo a tu banco o al soporte de la app. A veces pueden ayudar.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Vale"
+        }
+      ]
+    },
+    {
+      "id": "what_if_shared",
+      "icon": "heart",
+      "title": "Si lo comparten igual",
+      "body": "Entonces se puede borrar, y vas a tener ayuda para eso. Compartirlo es un delito de ellos, no tuyo. Estas cuentas suelen rendirse cuando nadie responde.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Vale"
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "icon": "users",
+      "title": "Puedes ir por tu cuenta",
+      "body": "Puedes hablar con la policía por tu cuenta. También puedes llevar a alguien de confianza.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Vale"
+        }
+      ]
+    }
+  ]
+}

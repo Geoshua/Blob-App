@@ -7,7 +7,7 @@
       "id": "calm",
       "icon": "heart",
       "title": "Let's take a slow breath together",
-      "body": "This happens to many people. It is not your fault. You are not in trouble, and help is possible.",
+      "body": "This happens to many people. You didn't do anything wrong. You are not in trouble, and help is possible.",
       "extra": {
         "if_cue": "deadline",
         "text": "There is no need to rush. Deadlines like this are a pressure trick."

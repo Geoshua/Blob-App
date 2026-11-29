@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DRAFT (ar): not reviewed by a native speaker. Translated from values/strings_checkin.xml. Child-facing check-in texts (SPEC-v2.md 3.5, 4). The peek line never names danger, a contact or a message. -->
+<resources>
+    <string name="checkin_peek_line">مرحبًا، هل لديك دقيقة؟</string>
+    <string name="checkin_blob_description">Safety Buddy. اضغط مرتين للفتح أو الإغلاق.</string>
+    <string name="checkin_move_blob">انقل إلى الجهة الأخرى</string>
+    <string name="checkin_not_now">ليس الآن</string>
+    <string name="checkin_open">حسنًا</string>
+    <string name="checkin_back">رجوع</string>
+    <string name="checkin_step_of">الخطوة %1$d من %2$d</string>
+    <string name="checkin_trust">هذا شخص أثق به</string>
+    <string name="checkin_close">إغلاق</string>
+    <string name="checkin_show_help">أرني ماذا أفعل</string>
+    <string name="checkin_trust_saved">حسنًا. لن أسأل عن هذه المحادثة لمدة أسبوع.</string>
+    <string name="checkin_voice_play">اقرأ هذا لي</string>
+    <string name="checkin_voice_stop">أوقف القراءة</string>
+    <string name="checkin_more">التالي</string>
+</resources>

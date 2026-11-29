@@ -40,7 +40,7 @@ class HelpActivity : BuddyActivity() {
 
         // The screen's one primary action: the emergency call.
         column.addView(card(
-            heading(getString(R.string.help_emergency_title), R.drawable.ic_step_shield),
+            heading(getString(R.string.help_emergency_title), R.drawable.ic_phone, palette.butter),
             body(getString(R.string.help_emergency_body)),
             primaryButton(getString(R.string.help_call, "110"), R.drawable.ic_phone) { dial(Directory.EMERGENCY) },
         ))
@@ -60,7 +60,7 @@ class HelpActivity : BuddyActivity() {
 
     private fun contactCard(c: HelpContact): LinearLayout {
         val card = card(
-            heading(getString(wording(c).name), iconFor(c)),
+            heading(getString(wording(c).name), iconFor(c), tintFor(c)),
             body(getString(wording(c).body)),
             small(getString(wording(c).hours)),
         )
@@ -76,7 +76,7 @@ class HelpActivity : BuddyActivity() {
         val c = Directory.ONLINEWACHE
         val region = BuddySettings.load(this).region
         val card = card(
-            heading(getString(R.string.contact_onlinewache_name), R.drawable.ic_step_shield),
+            heading(getString(R.string.contact_onlinewache_name), R.drawable.ic_step_shield, palette.lavender),
             body(getString(R.string.contact_onlinewache_body)),
         )
         if (region != null) {
@@ -89,6 +89,13 @@ class HelpActivity : BuddyActivity() {
         })
         card.addView(secondaryButton(getString(R.string.contact_onlinewache_open), R.drawable.ic_external) { open(c) })
         return card
+    }
+
+    /** People to talk to are mint, picture removal sky, the police lavender: the same on every screen. */
+    private fun tintFor(c: HelpContact): Int = when (c.kind) {
+        ContactKind.IMAGE_REMOVAL -> palette.sky
+        ContactKind.POLICE -> palette.lavender
+        else -> palette.mint
     }
 
     private fun iconFor(c: HelpContact): Int = when {

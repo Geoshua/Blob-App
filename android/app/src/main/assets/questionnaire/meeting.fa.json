@@ -1,0 +1,120 @@
+{
+  "id": "meeting.fa",
+  "version": 1,
+  "draft": true,
+  "start": "q1",
+  "note": "Placeholder wording until a helpline and a child psychologist have reviewed it (SPEC-app.md 3.6).",
+  "nodes": {
+    "q1": {
+      "text": "کسی از یک چت می‌خواهد تو را حضوری ببیند؟",
+      "answers": [
+        {
+          "label": "بله",
+          "icon": "yes",
+          "next": "q2",
+          "set": []
+        },
+        {
+          "label": "نه",
+          "icon": "no",
+          "next": "end_ok"
+        },
+        {
+          "label": "نمی‌دانم / نمی‌خواهم بگویم",
+          "icon": "unsure",
+          "next": "end_unsure"
+        }
+      ]
+    },
+    "q2": {
+      "text": "این آدم را قبلاً بیرون از اینترنت دیده‌ای؟",
+      "answers": [
+        {
+          "label": "بله",
+          "icon": "yes",
+          "next": "q3",
+          "set": [
+            "knows_person_offline"
+          ]
+        },
+        {
+          "label": "نه",
+          "icon": "no",
+          "next": "q3"
+        },
+        {
+          "label": "نمی‌دانم / نمی‌خواهم بگویم",
+          "icon": "unsure",
+          "next": "q3"
+        }
+      ]
+    },
+    "q3": {
+      "text": "قرار دیدار گذاشته‌اید؟",
+      "answers": [
+        {
+          "label": "بله",
+          "icon": "yes",
+          "next": "q4",
+          "set": [
+            "meeting_planned"
+          ]
+        },
+        {
+          "label": "نه",
+          "icon": "no",
+          "next": "q4"
+        },
+        {
+          "label": "نمی‌دانم / نمی‌خواهم بگویم",
+          "icon": "unsure",
+          "next": "q4"
+        }
+      ]
+    },
+    "q4": {
+      "text": "دوست داری یک بزرگ‌تر که به او اعتماد داری کمکت کند؟",
+      "answers": [
+        {
+          "label": "بله",
+          "icon": "yes",
+          "next": "end_help",
+          "set": [
+            "wants_adult"
+          ]
+        },
+        {
+          "label": "نه",
+          "icon": "no",
+          "next": "end_help"
+        },
+        {
+          "label": "نمی‌دانم / نمی‌خواهم بگویم",
+          "icon": "unsure",
+          "next": "end_help"
+        }
+      ]
+    },
+    "end_ok": {
+      "outcome": "ALL_OK",
+      "lines": [
+        "ممنون که جواب دادی. همیشه می‌توانی مرا در برنامه پیدا کنی."
+      ]
+    },
+    "end_unsure": {
+      "outcome": "UNSURE",
+      "lines": [
+        "اگر یک چت حس بدی به تو داد، می‌توانی دیگر جواب ندهی.",
+        "همیشه می‌توانی با یک بزرگ‌تر که به او اعتماد داری حرف بزنی، یا رایگان به ⁦116 111⁩ زنگ بزنی."
+      ]
+    },
+    "end_help": {
+      "outcome": "NEEDS_HELP",
+      "lines": [
+        "تنها سر قرار نرو.",
+        "به یک بزرگ‌تر که به او اعتماد داری بگو کجا و کی.",
+        "اگر همین حالا حس می‌کنی در خطری، به 110 زنگ بزن."
+      ]
+    }
+  }
+}

@@ -123,4 +123,35 @@
     <string name="report_done_body">Whatever you decide next is okay.</string>
     <string name="report_done_talk">Show me who can help</string>
     <string name="report_done_close">Close</string>
+    <!-- Home -->
+    <string name="home_line_on">Hi. I\'m here if a chat ever feels wrong.</string>
+    <string name="home_line_off">Hi. I need two switches before I can look out for you.</string>
+    <string name="home_status_on">I\'m looking out for you</string>
+    <string name="home_status_off">I can\'t see your chats yet</string>
+    <string name="home_status_body">I check messages on this phone only. I don\'t keep them and I don\'t send them anywhere.</string>
+    <string name="home_row_messages">New messages</string>
+    <string name="home_row_screens">Chat screens</string>
+    <string name="home_row_alerts">Alerts</string>
+    <string name="home_on">On</string>
+    <string name="home_off">Off</string>
+    <string name="home_switch_messages">Switch on new messages</string>
+    <string name="home_switch_screens">Switch on chat screens</string>
+    <string name="home_switch_alerts">Allow alerts</string>
+    <string name="home_restricted">It won\'t switch on? Allow restricted settings</string>
+    <string name="home_help_heading">If something feels wrong</string>
+    <string name="home_help_body">You can come here any time. You don\'t have to wait for me.</string>
+    <string name="home_meet_heading">Get to know me</string>
+    <string name="home_meet_body">See how I show up in a chat, so it\'s no surprise later.</string>
+    <string name="home_try">Show me a check-in</string>
+    <string name="home_debug">Debug</string>
+    <string name="debug_title">Debug</string>
+    <string name="home_line">I\'m here. Tap me if you want to talk.</string>
+    <string name="home_talk_someone">Talk to someone</string>
+    <string name="home_talk_someone_sub">People who help. Free, and you can stay anonymous</string>
+    <string name="home_report_sub">I help you get it ready. You decide if you send it</string>
+    <string name="home_talk_buddy">Talk to me</string>
+    <string name="home_talk_buddy_sub">I ask a few questions and show you what to do</string>
+    <string name="home_about">How I look out for you</string>
+    <string name="home_about_off">I can\'t see your chats yet. Set me up</string>
+    <string name="about_title">How I look out for you</string>
 </resources>

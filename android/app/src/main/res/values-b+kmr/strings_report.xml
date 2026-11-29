@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DRAFT (kmr): not reviewed by a native speaker. Texts added on 2026-11-29: capture bar, the blob's menu, home screen lines (SPEC-v2.1.md 4.3, 7, 9). Everything else on the app's own pages is still English. -->
+<resources>
+    <string name="capture_intro">Here cihê ku tu dixwazî biparêzî. Paşê li «Tomar bike» bitikîne.</string>
+    <string name="capture_save">Vê dîmenê tomar bike</string>
+    <string name="capture_done">Temam</string>
+    <string name="capture_count">%1$d hatin tomarkirin</string>
+    <string name="capture_retry">Nebû. Dîsa biceribîne.</string>
+    <string name="capture_open_chat">Pêşî chatê veke.</string>
+    <string name="capture_full">Ji bo niha bes e.</string>
+    <string name="menu_open">Vebijarkên din</string>
+    <string name="menu_guide">Nîşanî min bide ka ez çi bikim</string>
+    <string name="menu_save">Vê chatê tomar bike</string>
+    <string name="menu_report">Giliyekê ji bo polîs amade bike</string>
+    <string name="menu_take_it_down">Belavbûna wêneyekî rawestîne</string>
+    <string name="menu_help">Kî dikare alîkariyê bike</string>
+    <string name="menu_call_helpline">Li 116 111 bigere</string>
+    <string name="menu_call_emergency">Di xetereyê de yî? Li 110 bigere</string>
+    <string name="home_line">Ez li vir im. Heke tu dixwazî biaxivî, li min bitikîne.</string>
+    <string name="home_line_continue">Li min bitikîne, em ê bidomînin.</string>
+    <string name="nav_saved_chat">Chata tomarkirî û gilî</string>
+</resources>

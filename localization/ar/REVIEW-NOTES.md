@@ -27,3 +27,15 @@ Nothing in `ar/` has been reviewed by a native speaker. Check these first.
 - Only two Arabizi (Latin-script) forms are included: «swarak» (your pictures) and «efda7ak/afda7ak/bafda7ak» (I will expose you). A reviewer who knows Arabizi chat should add more.
 - Patterns are substrings with no word boundary, so short alternatives such as «لو ما» or «اذا ما» in `conditional` can fire inside longer phrases. `conditional` is a weak cue by design, but check it against the benign set.
 - Not yet run against the benign test (SPEC-v2.md 10). Until then Arabic has UI and voice but no detection.
+
+## Added 2026-11-29 (machine-written, not yet reviewed)
+
+These texts were added in one pass after the first draft, without a glossary check. Please review them before anything else, because they are now shown in the app when this language is chosen:
+
+- Guide side topics in every scenario file (`"topics"`): "I'm scared", "I already paid", "What if they share it anyway?", "Do I need my parents?", "I don't feel safe", with their reply buttons.
+- "Just show me the steps" and the sentence "Please don't delete your own account" at the end of the block step.
+- `openers`: `talk`, `save_first_title`, `save_first_body`, `save_first_yes`, `save_first_no`.
+- `strings_report.xml`: capture bar, the blob's menu, the home screen's two lines.
+- `strings_checkin.xml`: `checkin_more`.
+
+Also open: German and English now say "You didn't do anything wrong" where they said "It is not your fault". The first draft in this language still has the old sentence.

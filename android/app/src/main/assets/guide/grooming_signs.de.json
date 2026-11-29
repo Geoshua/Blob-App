@@ -7,7 +7,7 @@
       "id": "calm",
       "icon": "heart",
       "title": "Lass uns zusammen langsam atmen",
-      "body": "Das passiert vielen Menschen. Es ist nicht deine Schuld. Du bekommst keinen Ärger, und es gibt Hilfe.",
+      "body": "Das passiert vielen Menschen. Du hast nichts falsch gemacht. Du bekommst keinen Ärger, und es gibt Hilfe.",
       "extra": {
         "if_cue": "deadline",
         "text": "Du musst dich nicht beeilen. Solche Fristen sind ein Trick, um dir Druck zu machen."

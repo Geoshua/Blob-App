@@ -110,4 +110,7 @@
     <string name="menu_help">Who can help</string>
     <string name="menu_call_helpline">Call 116 111</string>
     <string name="menu_call_emergency">In danger? Call 110</string>
+    <string name="home_line_continue">Tap me and we carry on.</string>
+    <!-- Shown after a language that no native speaker has checked yet. -->
+    <string name="language_draft">draft</string>
 </resources>

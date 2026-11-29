@@ -1,0 +1,137 @@
+{
+  "id": "meeting.kmr",
+  "version": 1,
+  "draft": true,
+  "steps": [
+    {
+      "id": "dont_pay",
+      "icon": "ban",
+      "title": "Ji kerema xwe bi tena serê xwe neçe hevdîtinê",
+      "body": "Ji mezinekî ku tu pê bawer dikî re bibêje li ku û kengî. Tu dikarî hevdîtinê red jî bikî. Ne hewce ye ku tu sedemê rave bikî.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Min fêm kir"
+        },
+        {
+          "kind": "topic",
+          "to": "safety",
+          "label": "Ez xwe ewle hîs nakim"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "icon": "clipboard",
+      "title": "Niha chatê bihêle",
+      "body": "Ji kerema xwe chatê hêj jê nebe. Paşê dikare alîkariya te bike. App dikare wê ji bo te tomar bike û her wêneyî reş dike.",
+      "actions": [
+        {
+          "kind": "evidence",
+          "label": "Chatê tomar bike"
+        },
+        {
+          "kind": "next",
+          "label": "Pêşve"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "icon": "user-x",
+      "title": "Hesabê blok bike û şikayet bike",
+      "body": "Gava chat hate tomarkirin, tu dikarî blok bikî. Chatê veke û li jor li ser navî bitikîne. Li ser «Şikayet» bitikîne, paşê li ser «Blok». Ji kerema xwe hesabê xwe jê nebe.",
+      "actions": [
+        {
+          "kind": "open_chat_app",
+          "label": "Appê veke"
+        },
+        {
+          "kind": "next",
+          "label": "Pêşve"
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "icon": "shield",
+      "title": "Tu dikarî ji polîsan re bibêjî",
+      "body": "Tiştê ku ev kes dike ne rast e. Tu bi xwe biryar didî ka tu wê ragihînî an na. App dikare her tiştî ji bo te amade bike.",
+      "show_if": {
+        "any_flag": [
+          "meeting_planned"
+        ]
+      },
+      "actions": [
+        {
+          "kind": "report",
+          "label": "Giliyê min amade bike"
+        },
+        {
+          "kind": "next",
+          "label": "Pêşve"
+        },
+        {
+          "kind": "topic",
+          "to": "parents",
+          "label": "Ma pêdiviya min bi dê û bavê min heye?"
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "icon": "users",
+      "title": "Ne mecbûr î vê yekê bi tena serê xwe derbas bikî",
+      "body": "Bi kesekî ku tu pê bawer dikî re biaxive. An jî telefonî Nummer gegen Kummer bike, li ser 116 111. Belaş e û bênav e, û li ser fatûreya telefonê xuya nake. Heke tu niha di xeterê de yî, telefonî 110 bike.",
+      "front_if_flag": "wants_adult",
+      "front_title": "Tu dikarî bi kê re biaxivî?",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Telefonî 116 111 bike"
+        },
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "Telefonî 110 bike"
+        },
+        {
+          "kind": "done",
+          "label": "Temam"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "safety",
+      "icon": "shield",
+      "title": "Ewlehiya te berî her tiştî ye",
+      "body": "Heke tu niha di xetereyê de bî, li 110 bigere. Heke tu dikarî, here cihê ku mirovên din lê hene.",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "Li 110 bigere"
+        },
+        {
+          "kind": "next",
+          "label": "Baş e"
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "icon": "users",
+      "title": "Tu dikarî bi xwe biçî",
+      "body": "Tu dikarî bi xwe bi polîs re biaxivî. Tu dikarî kesekî ku tu pê bawer î jî bi xwe re bibî.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Baş e"
+        }
+      ]
+    }
+  ]
+}

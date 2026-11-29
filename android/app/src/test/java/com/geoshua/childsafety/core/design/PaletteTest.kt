@@ -36,6 +36,20 @@ class PaletteTest {
         }
     }
 
+    /** Mood tints are fills behind text and icons: every text role must read on each of them. */
+    @Test
+    fun everyTextRoleReadsOnEveryMoodTint() {
+        for ((name, p) in listOf("light" to Palette.LIGHT, "dark" to Palette.DARK)) {
+            for (mood in BlobMood.entries) {
+                for ((role, ink) in listOf("ink" to p.ink, "ink2" to p.ink2, "ink3" to p.ink3)) {
+                    val ratio = Palette.contrast(ink, p.tint(mood))
+                    assertTrue("$name: $role on ${mood.name} tint is ${"%.2f".format(ratio)}", ratio >= 4.5)
+                }
+            }
+            assertEquals(4, p.tints.toSet().size)
+        }
+    }
+
     /** The blob's outline and eyes must read on every mood fill, and the outline on white. */
     @Test
     fun blobOutlineReadsOnEveryMoodAndOnWhite() {

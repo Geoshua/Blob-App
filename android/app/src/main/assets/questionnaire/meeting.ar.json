@@ -1,0 +1,120 @@
+{
+  "id": "meeting.ar",
+  "version": 1,
+  "draft": true,
+  "start": "q1",
+  "note": "Placeholder wording until a helpline and a child psychologist have reviewed it (SPEC-app.md 3.6).",
+  "nodes": {
+    "q1": {
+      "text": "هل يريد أحد من محادثة أن يقابلك وجهًا لوجه؟",
+      "answers": [
+        {
+          "label": "نعم",
+          "icon": "yes",
+          "next": "q2",
+          "set": []
+        },
+        {
+          "label": "لا",
+          "icon": "no",
+          "next": "end_ok"
+        },
+        {
+          "label": "لا أعرف / لا أريد أن أقول",
+          "icon": "unsure",
+          "next": "end_unsure"
+        }
+      ]
+    },
+    "q2": {
+      "text": "هل قابلت هذا الشخص من قبل، خارج الإنترنت؟",
+      "answers": [
+        {
+          "label": "نعم",
+          "icon": "yes",
+          "next": "q3",
+          "set": [
+            "knows_person_offline"
+          ]
+        },
+        {
+          "label": "لا",
+          "icon": "no",
+          "next": "q3"
+        },
+        {
+          "label": "لا أعرف / لا أريد أن أقول",
+          "icon": "unsure",
+          "next": "q3"
+        }
+      ]
+    },
+    "q3": {
+      "text": "هل اتفقتما على موعد للقاء؟",
+      "answers": [
+        {
+          "label": "نعم",
+          "icon": "yes",
+          "next": "q4",
+          "set": [
+            "meeting_planned"
+          ]
+        },
+        {
+          "label": "لا",
+          "icon": "no",
+          "next": "q4"
+        },
+        {
+          "label": "لا أعرف / لا أريد أن أقول",
+          "icon": "unsure",
+          "next": "q4"
+        }
+      ]
+    },
+    "q4": {
+      "text": "هل تريد مساعدة من شخص بالغ تثق به؟",
+      "answers": [
+        {
+          "label": "نعم",
+          "icon": "yes",
+          "next": "end_help",
+          "set": [
+            "wants_adult"
+          ]
+        },
+        {
+          "label": "لا",
+          "icon": "no",
+          "next": "end_help"
+        },
+        {
+          "label": "لا أعرف / لا أريد أن أقول",
+          "icon": "unsure",
+          "next": "end_help"
+        }
+      ]
+    },
+    "end_ok": {
+      "outcome": "ALL_OK",
+      "lines": [
+        "شكرًا لأنك أجبت. تجدني دائمًا في التطبيق."
+      ]
+    },
+    "end_unsure": {
+      "outcome": "UNSURE",
+      "lines": [
+        "إذا شعرت يومًا أن محادثة ما ليست على ما يرام، يمكنك أن تتوقف عن الرد.",
+        "يمكنك دائمًا أن تتحدث مع شخص بالغ تثق به، أو أن تتصل مجانًا بالرقم ⁦116 111⁩."
+      ]
+    },
+    "end_help": {
+      "outcome": "NEEDS_HELP",
+      "lines": [
+        "لا تذهب إلى لقاء وحدك.",
+        "أخبر شخصًا بالغًا تثق به أين ومتى.",
+        "إذا شعرت أنك في خطر الآن، اتصل بالرقم 110."
+      ]
+    }
+  }
+}

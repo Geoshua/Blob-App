@@ -7,7 +7,7 @@
       "id": "calm",
       "icon": "heart",
       "title": "Let's take a slow breath together",
-      "body": "This happens to many people. It is not your fault. You are not in trouble, and help is possible.",
+      "body": "This happens to many people. You didn't do anything wrong. You are not in trouble, and help is possible.",
       "extra": {
         "if_cue": "deadline",
         "text": "There is no need to rush. Deadlines like this are a pressure trick."
@@ -21,6 +21,15 @@
           "kind": "jump",
           "to": "support",
           "label": "Talk to someone now"
+        },
+        {
+          "kind": "topic",
+          "to": "scared",
+          "label": "I'm scared"
+        },
+        {
+          "kind": "compact",
+          "label": "Just show me the steps"
         }
       ]
     },
@@ -28,7 +37,7 @@
       "id": "dont_pay",
       "icon": "ban",
       "title": "You never have to send pictures",
-      "body": "It's okay to say no. You don't have to explain why. If you already sent one, it is not your fault. You don't have to answer.",
+      "body": "It's okay to say no. You don't have to explain why. If you already sent one, you didn't do anything wrong. You don't have to answer.",
       "actions": [
         {
           "kind": "next",
@@ -56,7 +65,7 @@
       "id": "block",
       "icon": "user-x",
       "title": "Block and report the account",
-      "body": "When the chat is saved, you can block. Open the chat, tap the name at the top, tap Report, then tap Block.",
+      "body": "When the chat is saved, you can block. Open the chat, tap the name at the top, tap Report, then tap Block. Please don't delete your own account.",
       "actions": [
         {
           "kind": "open_chat_app",
@@ -111,6 +120,20 @@
         {
           "kind": "done",
           "label": "Done"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "scared",
+      "icon": "heart",
+      "title": "It's okay to be scared",
+      "body": "That makes sense. Most people feel that way. The feeling comes in waves, and this one will pass.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
         }
       ]
     }

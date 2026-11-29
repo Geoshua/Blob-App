@@ -1,0 +1,122 @@
+{
+  "id": "sextortion.es",
+  "version": 1,
+  "draft": true,
+  "start": "q1",
+  "note": "Placeholder wording until a helpline and a child psychologist have reviewed it (SPEC-app.md 3.6).",
+  "nodes": {
+    "q1": {
+      "text": "¿Alguien en un chat te está presionando o te da miedo?",
+      "answers": [
+        {
+          "label": "Sí",
+          "icon": "yes",
+          "next": "q2",
+          "set": [
+            "threat_made"
+          ]
+        },
+        {
+          "label": "No",
+          "icon": "no",
+          "next": "end_ok"
+        },
+        {
+          "label": "No lo sé / prefiero no decirlo",
+          "icon": "unsure",
+          "next": "end_unsure"
+        }
+      ]
+    },
+    "q2": {
+      "text": "¿Esta persona te pidió dinero u otra cosa?",
+      "answers": [
+        {
+          "label": "Sí",
+          "icon": "yes",
+          "next": "q3",
+          "set": [
+            "payment_demanded"
+          ]
+        },
+        {
+          "label": "No",
+          "icon": "no",
+          "next": "q3"
+        },
+        {
+          "label": "No lo sé / prefiero no decirlo",
+          "icon": "unsure",
+          "next": "q3"
+        }
+      ]
+    },
+    "q3": {
+      "text": "¿Le enviaste a esta persona una foto tuya?",
+      "answers": [
+        {
+          "label": "Sí",
+          "icon": "yes",
+          "next": "q4",
+          "set": [
+            "image_sent"
+          ]
+        },
+        {
+          "label": "No",
+          "icon": "no",
+          "next": "q4"
+        },
+        {
+          "label": "No lo sé / prefiero no decirlo",
+          "icon": "unsure",
+          "next": "q4"
+        }
+      ]
+    },
+    "q4": {
+      "text": "¿Quieres ayuda de un adulto de confianza?",
+      "answers": [
+        {
+          "label": "Sí",
+          "icon": "yes",
+          "next": "end_help",
+          "set": [
+            "wants_adult"
+          ]
+        },
+        {
+          "label": "No",
+          "icon": "no",
+          "next": "end_help"
+        },
+        {
+          "label": "No lo sé / prefiero no decirlo",
+          "icon": "unsure",
+          "next": "end_help"
+        }
+      ]
+    },
+    "end_ok": {
+      "outcome": "ALL_OK",
+      "lines": [
+        "Gracias por responder. Siempre me puedes encontrar en la app."
+      ]
+    },
+    "end_unsure": {
+      "outcome": "UNSURE",
+      "lines": [
+        "Si alguna vez un chat te parece raro, puedes dejar de responder.",
+        "Siempre puedes hablar con un adulto de confianza o llamar gratis al 116 111."
+      ]
+    },
+    "end_help": {
+      "outcome": "NEEDS_HELP",
+      "lines": [
+        "Esto no es tu culpa.",
+        "No pagues y no envíes nada más.",
+        "No borres el chat. Puede que lo necesites más tarde."
+      ]
+    }
+  }
+}
