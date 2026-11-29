@@ -1,6 +1,6 @@
 # First10 - stage classifier (ML pipeline)
 
-> **Copied from First10 (`C:\Projects\Protect-sonion\ml`) on 2026-11-29**, scripts and reports only. Paths in this
+> **Copied from First10 (its `ml` folder) on 2026-11-29**, scripts and reports only. Paths in this
 > file are First10's: here the scripts live in `text-model/stage/`, the model assets in
 > `android/app/src/main/assets/model/`, and the test vectors in `android/app/src/test/resources/`.
 > The scripts have not been run from this location. How the model is used in Safety Buddy:

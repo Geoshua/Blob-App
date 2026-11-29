@@ -24,3 +24,6 @@ dist/
 
 # Specifications: kept on the developers' machines, not published
 SPEC-*.md
+
+# Local assistant settings
+.claude/
