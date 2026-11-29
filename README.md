@@ -5,8 +5,10 @@ attempts. Prototype.
 
 | Path | Content |
 |---|---|
+| `FEATURES.md` | What the app does today (current feature spec) |
 | `PLAN.md` | Phased implementation plan |
 | `SPEC-app.md` | Android app specification |
+| `SPEC-v2.md` | Draft: guidance in the blob, voice-over, evidence and report |
 | `SPEC-web.md` | Help platform (web) specification |
 | `DATASETS.md` | Shortlist of usable datasets |
 | `DOCS-detection-summary.md` | Status and measured results of both detectors |
