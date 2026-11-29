@@ -1,7 +1,11 @@
 package com.geoshua.childsafety.core.intervene
 
 import com.geoshua.childsafety.core.guide.ActionKind
+import com.geoshua.childsafety.core.guide.Facilitator
 import com.geoshua.childsafety.core.guide.Guide
+import com.geoshua.childsafety.core.guide.GuideOrder
+import com.geoshua.childsafety.core.guide.GuideSituation
+import com.geoshua.childsafety.core.guide.RuleFacilitator
 import com.geoshua.childsafety.core.guide.GuideAction
 import com.geoshua.childsafety.core.guide.GuideStep
 import com.geoshua.childsafety.core.guide.Openers
@@ -58,6 +62,10 @@ class CheckInSession(
     urgent: Boolean,
     /** Cue names seen in the chat. */
     private val cues: Set<String> = emptySet(),
+    /** Chooses the order of the guide; every plan is checked by [GuideOrder.enforce]. */
+    private val facilitator: Facilitator = RuleFacilitator,
+    /** Whether the flagged chat is the app in front, asked when the guide starts. */
+    private val chatOnScreen: () -> Boolean = { false },
 ) {
     private val questions = Session(tree)
     private val extraFlags = HashSet<QFlag>()
@@ -191,10 +199,27 @@ class CheckInSession(
     }
 
     private fun startSteps(): Screen {
-        steps = guide.select(flags, questions.unsureOn)
+        // A question that was never asked (an Urgent "yes" skips them all) is not a "no": steps
+        // that depend on it, like Take It Down, are shown as for "I don't know".
+        val unasked = questions.tree.nodes.filterValues { it is Node.Question }.keys - questions.answered
+        val backbone = guide.select(flags, questions.unsureOn + unasked)
+        val saveFirst = backbone.firstOrNull { it.id == "evidence" }?.let { openers.saveFirst(it.icon) }
+        val situation = GuideSituation(flags.map { it.key }.toSet(), cues, chatOnScreen())
+        val plan = GuideOrder.enforce(facilitator.plan(backbone, saveFirst, guide.topics, situation), backbone, saveFirst, guide.topics)
+        steps = plan.steps
         stepIndex = 0
         page = 0
+        topic = if (compact) null else guide.topic(plan.openWith)
         return if (steps.isEmpty()) Screen.Finished(openers.finished) else stepScreen()
+    }
+
+    /**
+     * The child saved the chat from the save-first step: the guide's own evidence step further
+     * down has nothing left to ask and is dropped. After "Not now" it stays, so the offer comes
+     * back once at its normal place.
+     */
+    fun evidenceSaved() {
+        if ((screen as? Screen.Step)?.step?.id == GuideOrder.SAVE_FIRST) steps = steps.filter { it.id != "evidence" }
     }
 
     private fun leaveTopic() {

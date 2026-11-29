@@ -75,8 +75,9 @@ class CheckInSessionTest {
         assertEquals("calm", step.step.id)
         assertEquals(0, step.index)
         assertTrue(QFlag.THREAT_MADE in s.flags)
-        // No picture question was asked, so Take It Down is not offered.
-        assertEquals(listOf("calm", "dont_pay", "support"), stepIds(s))
+        // No picture question was asked. That is not a "no": Take It Down is offered, as for
+        // "I don't know" (SPEC-v2.1.md 2).
+        assertEquals(listOf("calm", "dont_pay", "take_it_down", "support"), stepIds(s))
         assertTrue(s.screen is Screen.Finished)
     }
 
@@ -186,9 +187,9 @@ class CheckInSessionTest {
         val support = s.screen as Screen.Step
         assertEquals("support", support.step.id)
         assertTrue(s.back())
-        assertEquals("dont_pay", (s.screen as Screen.Step).step.id)
+        assertEquals("take_it_down", (s.screen as Screen.Step).step.id)
         // A call is handed to the caller; the step stays.
-        s.act((s.screen as Screen.Step).step.actions.first())
+        s.act((s.screen as Screen.Step).step.actions.first { it.kind == ActionKind.NEXT })
         val call = (s.screen as Screen.Step).step.actions.first { it.kind == ActionKind.CALL }
         assertNotNull(s.act(call))
         assertEquals("support", (s.screen as Screen.Step).step.id)

@@ -1,5 +1,8 @@
 package com.geoshua.childsafety.intervention
 
+import android.view.accessibility.AccessibilityWindowInfo
+import com.geoshua.childsafety.core.Source
+import com.geoshua.childsafety.core.guide.GuideOrder
 import com.geoshua.childsafety.core.intervene.BlobMenu
 import com.geoshua.childsafety.core.intervene.BlobMenuItem
 import com.geoshua.childsafety.ui.HelpActivity
@@ -55,6 +58,7 @@ import java.io.IOException
 object InterventionHub : CheckInOverlay.Callbacks {
     private const val TAG = "Intervention"
     private const val TICK_MS = 500L
+    private const val CAPTURE_AWAY_MS = 60_000L
 
     private val main = Handler(Looper.getMainLooper())
     // Demo builds have the caps off, so a dismissed contact is quiet for seconds, not a day.
@@ -73,6 +77,15 @@ object InterventionHub : CheckInOverlay.Callbacks {
 
     /** The child tapped "Save the chat": the capture bar is up instead of the dialog (SPEC-v2.1.md 4.3). */
     private var capturing = false
+
+    /** Something on screen is not saved yet: the Save button stands out. Capture mode only. */
+    private var unsaved = true
+
+    /** At least one view was saved since capture mode opened. */
+    private var savedThisTime = false
+
+    /** Capture mode: since when no chat app has been in front; it ends itself after [CAPTURE_AWAY_MS]. */
+    private var captureAwaySince: Long? = null
 
     /** The blob's menu is up instead of the session's screen (SPEC-v2.1.md 7). */
     private var menuShowing = false
@@ -123,6 +136,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
 
     /** Any thread. */
     fun onAssessed(event: MessageEvent, assessment: Assessment) {
+        if (capturing && event.source == Source.SCREEN) main.post { onChatMoved() }
         val engine = risk ?: return
         val decision = engine.onAssessment(event.contactKey, event.app, event.isGroup, assessment, System.currentTimeMillis())
         if (decision == Decision.None) return
@@ -130,6 +144,27 @@ object InterventionHub : CheckInOverlay.Callbacks {
         Log.i(TAG, "decision $decision (${event.app})")
         val cues = assessment.windowCues + assessment.cues
         main.post { offer(event.contactKey, event.app, decision, cues) }
+    }
+
+    /** Capture mode: the chat on screen showed something new (also after scrolling): Save stands out again. */
+    private fun onChatMoved() {
+        val context = app ?: return
+        if (!capturing || unsaved) return
+        unsaved = true
+        overlay?.showCapture(savedViews(context), note = null, unsaved = true)
+    }
+
+    /** The chat app the check-in is about (or any covered chat app) is the app in front. */
+    private fun chatInFront(offer: Offer?): Boolean {
+        val service = overlay?.context as? AccessibilityService ?: return false
+        // Not rootInActiveWindow: while the dialog is open, the active window is the dialog itself.
+        val pkg = try {
+            service.windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+                .maxByOrNull { it.layer }?.root?.packageName?.toString()
+        } catch (e: RuntimeException) {
+            null
+        } ?: return false
+        return pkg in (offer?.app?.packages ?: AppId.entries.flatMap { it.packages })
     }
 
     /** Setup step 6 and the stage demo: a check-in as a real one would look. Main thread. */
@@ -171,6 +206,12 @@ object InterventionHub : CheckInOverlay.Callbacks {
             // No overlay: nothing can be shown, keep waiting.
             val e = env?.let { provider -> runCatching(provider).getOrNull() } ?: Env(keyboardOpen = false, blocked = true)
             apply(controller.tick(now, e))
+            if (capturing) {
+                // Capture mode ends by itself once the child has been away from the chat for a minute.
+                if (chatInFront(controller.offer)) captureAwaySince = null
+                else if (captureAwaySince == null) captureAwaySince = now
+                else if (now - captureAwaySince!! > CAPTURE_AWAY_MS) apply(controller.onPutAway())
+            }
             if (controller.shown) {
                 if (e.blocked) voice?.stop()
                 overlay?.setHidden(e.blocked || reportInFront)
@@ -226,6 +267,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
                 scenarioKey = Content.fileFor(offer.scenario),
                 urgent = offer.urgent,
                 cues = offer.cues,
+                chatOnScreen = { chatInFront(offer) },
             )
         } catch (e: Exception) {
             Log.e(TAG, "check-in content could not be loaded", e)
@@ -350,7 +392,10 @@ object InterventionHub : CheckInOverlay.Callbacks {
         val context = app ?: return
         voice?.stop()
         capturing = true
-        overlay?.showCapture(savedViews(context), note = null)
+        unsaved = true
+        savedThisTime = false
+        captureAwaySince = null
+        overlay?.showCapture(savedViews(context), note = null, unsaved = true)
     }
 
     /** One tap, one masked copy of the chat on screen. The blob and the bar are not in it. */
@@ -371,6 +416,10 @@ object InterventionHub : CheckInOverlay.Callbacks {
                 ) { result ->
                     if (!capturing) return@capture
                     val text = BuddySettings.localized(context)
+                    if (result is CaptureResult.Saved) {
+                        unsaved = false
+                        savedThisTime = true
+                    }
                     val note = when (result) {
                         is CaptureResult.Saved -> null
                         is CaptureResult.Refused -> when (result.reason) {
@@ -380,7 +429,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
                             else -> text.getString(R.string.capture_retry)
                         }
                     }
-                    overlay?.showCapture(savedViews(context), note)
+                    overlay?.showCapture(savedViews(context), note, unsaved)
                 }
             }
         }
@@ -391,7 +440,11 @@ object InterventionHub : CheckInOverlay.Callbacks {
         if (!capturing) return
         capturing = false
         val s = session
-        if ((s?.screen as? Screen.Step)?.step?.id == "evidence") s.act(GuideAction(ActionKind.NEXT, ""))
+        val step = (s?.screen as? Screen.Step)?.step?.id
+        if (s != null && (step == "evidence" || step == GuideOrder.SAVE_FIRST)) {
+            if (savedThisTime) s.evidenceSaved()
+            s.act(GuideAction(ActionKind.NEXT, ""))
+        }
         render(autoPlay = true)
     }
 
@@ -422,6 +475,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
                 return
             }
             BlobMenuItem.REPORT -> openEvidenceReport(context, offer) || HandOff.openReport(context, offer?.scenario, offer?.app)
+            BlobMenuItem.TAKE_IT_DOWN -> HandOff.openTakeItDown(context, HandOff.language(context))
             BlobMenuItem.HELP -> try {
                 context.startActivity(Intent(context, HelpActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 true

@@ -24,7 +24,7 @@ class BlobMenuTest {
     @Test fun menuFollowsFirst10sOrder() {
         assertEquals(
             listOf(
-                BlobMenuItem.GUIDE, BlobMenuItem.SAVE, BlobMenuItem.REPORT,
+                BlobMenuItem.GUIDE, BlobMenuItem.SAVE, BlobMenuItem.REPORT, BlobMenuItem.TAKE_IT_DOWN,
                 BlobMenuItem.HELP, BlobMenuItem.CALL_HELPLINE, BlobMenuItem.CALL_EMERGENCY,
             ),
             BlobMenu.items(inGuide = false),

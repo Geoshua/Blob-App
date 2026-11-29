@@ -106,6 +106,7 @@
     <string name="menu_guide">Show me what to do</string>
     <string name="menu_save">Save this chat</string>
     <string name="menu_report">Prepare a police report</string>
+    <string name="menu_take_it_down">Stop a picture from spreading</string>
     <string name="menu_help">Who can help</string>
     <string name="menu_call_helpline">Call 116 111</string>
     <string name="menu_call_emergency">In danger? Call 110</string>

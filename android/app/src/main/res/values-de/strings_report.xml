@@ -96,6 +96,7 @@
     <string name="menu_guide">Zeig mir, was ich tun kann</string>
     <string name="menu_save">Diesen Chat sichern</string>
     <string name="menu_report">Anzeige bei der Polizei vorbereiten</string>
+    <string name="menu_take_it_down">Verbreitung eines Bildes stoppen</string>
     <string name="menu_help">Wer helfen kann</string>
     <string name="menu_call_helpline">116 111 anrufen</string>
     <string name="menu_call_emergency">In Gefahr? 110 anrufen</string>

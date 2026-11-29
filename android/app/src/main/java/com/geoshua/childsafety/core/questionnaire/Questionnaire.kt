@@ -127,6 +127,9 @@ class Session(val tree: Tree) {
     val unsureOn: Set<String>
         get() = path.filter { it.icon == AnswerIcon.UNSURE.key }.map { it.node }.toSet()
 
+    /** Questions the child has answered so far. */
+    val answered: Set<String> get() = path.map { it.node }.toSet()
+
     val questionNumber: Int get() = path.size + 1
 
     val canGoBack: Boolean get() = path.isNotEmpty()

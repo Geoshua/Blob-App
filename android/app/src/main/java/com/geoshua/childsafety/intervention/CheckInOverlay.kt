@@ -176,17 +176,18 @@ class CheckInOverlay(private val service: AccessibilityService) {
      * many views the case holds; [note] is one neutral line, for example after a failed try.
      * Nothing on the bar says what is being saved or why.
      */
-    fun showCapture(saved: Int, note: String?) {
+    fun showCapture(saved: Int, note: String?, unsaved: Boolean) {
         tucked = false
-        if (dockedFrom == null) {
-            dockedFrom = pos
-            pos = BlobPos(pos.edge, 1f)
-        }
+        if (dockedFrom == null) dockedFrom = pos
+        pos = dockPos()
         blob?.stopBreathing()
         placeBlob(BlobMood.LISTENING)
-        rebuild = { showCard(focusable = false, compact = true) { captureBar(it, saved, note) } }
+        rebuild = { showCard(focusable = false, compact = true) { captureBar(it, saved, note, unsaved) } }
         rebuild?.invoke()
     }
+
+    /** At the bottom over the message field; with the keyboard open, at the top instead. */
+    private fun dockPos() = BlobPos((dockedFrom ?: pos).edge, if (keyboardTop != null) 0f else 1f)
 
     /**
      * The blob's menu (SPEC-v2.1.md 7): what First10 had on its home screen, as a short list.
@@ -215,6 +216,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
         BlobMenuItem.GUIDE -> R.string.menu_guide
         BlobMenuItem.SAVE -> R.string.menu_save
         BlobMenuItem.REPORT -> R.string.menu_report
+        BlobMenuItem.TAKE_IT_DOWN -> R.string.menu_take_it_down
         BlobMenuItem.HELP -> R.string.menu_help
         BlobMenuItem.CALL_HELPLINE -> R.string.menu_call_helpline
         BlobMenuItem.CALL_EMERGENCY -> R.string.menu_call_emergency
@@ -262,6 +264,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
     fun setKeyboardTop(top: Int?) {
         if (top == keyboardTop) return
         keyboardTop = top
+        if (dockedFrom != null) pos = dockPos()
         if (blob == null || dragging) return
         placeBlob(blob!!.mood)
         rebuild?.invoke()
@@ -540,7 +543,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
         col.addView(row, matchWidth())
     }
 
-    private fun captureBar(col: LinearLayout, saved: Int, note: String?) {
+    private fun captureBar(col: LinearLayout, saved: Int, note: String?, unsaved: Boolean) {
         val line = note ?: if (saved > 0) ctx.getString(R.string.capture_count, saved) else ctx.getString(R.string.capture_intro)
         col.addView(body(line).apply {
             setPadding(px(8), px(4), px(8), 0)
@@ -548,7 +551,8 @@ class CheckInOverlay(private val service: AccessibilityService) {
         })
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
         row.addView(quietButton(ctx.getString(R.string.capture_done)) { callbacks?.onCaptureDone() })
-        row.addView(quietButton(ctx.getString(R.string.capture_save), strong = true) { callbacks?.onCaptureSave() })
+        // Strong while something on screen is not saved yet; quiet right after a save. No words about it.
+        row.addView(quietButton(ctx.getString(R.string.capture_save), strong = unsaved) { callbacks?.onCaptureSave() })
         col.addView(row, matchWidth())
     }
 

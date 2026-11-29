@@ -78,7 +78,7 @@ class RiskEngine(
         }
         val hardAnywhere = config.hardCombinations.any { combo -> window.containsAll(combo) }
 
-        val decision = when {
+        val byRules = when {
             urgent -> Decision.Urgent(Scenario.SEXTORTION)
             // The combination is there but spread out, or the model did not back it: ask, under the caps.
             hardAnywhere -> Decision.CheckIn(Scenario.SEXTORTION)
@@ -87,6 +87,11 @@ class RiskEngine(
             assessment.flagged || contact.score >= config.peekScore -> Decision.Peek(scenario)
             else -> Decision.None
         }
+        // A chat that only the stage model flagged (no rule cue at all, as in a language without
+        // cue lists) gets a peek at most: the child decides by tapping (SPEC-v2.1.md 1.5).
+        val decision = if (!assessment.ruleBacked && (byRules is Decision.CheckIn || byRules is Decision.Urgent)) {
+            Decision.Peek(scenario)
+        } else byRules
         val allowed = if (decision is Decision.Urgent || decision == Decision.None) decision
         else if (capped(contact, nowMillis)) Decision.None
         else decision

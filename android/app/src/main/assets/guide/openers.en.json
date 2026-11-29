@@ -6,6 +6,10 @@
   "no_end": "Okay. Thanks for checking.",
   "finished": "You did the important steps.",
   "talk": "Talk to someone now",
+  "save_first_title": "Before anything else",
+  "save_first_body": "Want me to keep a copy of this chat? Pictures get blacked out.",
+  "save_first_yes": "Yes, keep a copy",
+  "save_first_no": "Not now",
   "openers": {
     "sextortion": "Hey, this looks like it could be someone pressuring you with pictures. Is that right?",
     "image_pressure": "Hey, this looks like it could be someone asking you for pictures you don't want to send. Is that right?",

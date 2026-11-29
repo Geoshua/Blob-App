@@ -37,6 +37,12 @@ data class Assessment(
     val modelOnlyCues: Set<String> = emptySet(),
     /** Stage model probabilities for this message, in StageLabel order; for the debug screen. */
     val modelScores: List<Float>? = null,
+    /**
+     * False when no hand-written rule found any cue in this chat's window: everything known
+     * about it comes from the stage model. That is what a chat in a language without cue lists
+     * looks like, and there the model may raise at most a peek (SPEC-v2.1.md 1.5).
+     */
+    val ruleBacked: Boolean = true,
 ) {
     companion object {
         val NOT_SCORED = Assessment(false, 0.0, false, null, emptyList())
@@ -85,7 +91,7 @@ class FlagEngine(
     val burstMaxMessages: Int = 6,
 ) {
     /** One received message in a chat's window: its cues, the cues the model confirmed, and its time. */
-    private class Entry(val cues: Set<String>, val strong: Set<String>, val atMillis: Long)
+    private class Entry(val cues: Set<String>, val strong: Set<String>, val atMillis: Long, val byRule: Boolean)
 
     private val windows = object : LinkedHashMap<String, ArrayDeque<Entry>>(16, 0.75f, true) {
         override fun removeEldestEntry(
@@ -110,7 +116,7 @@ class FlagEngine(
         val fused = if (scores != null && fusion.mode == FusionMode.ON) CueFusion.fuse(ruleCues, scores, fusion) else null
         val cues = fused?.cues ?: ruleCues
         val window = windows.getOrPut(event.contactKey) { ArrayDeque() }
-        window.addLast(Entry(cues, fused?.strong ?: emptySet(), event.sentAtMillis ?: event.observedAtMillis))
+        window.addLast(Entry(cues, fused?.strong ?: emptySet(), event.sentAtMillis ?: event.observedAtMillis, ruleCues.isNotEmpty()))
         while (window.size > thresholds.windowMessages) window.removeFirst()
         if (cues.isEmpty()) return if (scores == null) Assessment.NO_CUE else Assessment.NO_CUE.copy(modelScores = scores)
 
@@ -118,12 +124,13 @@ class FlagEngine(
         val burstCues = burst.flatMapTo(LinkedHashSet()) { it.cues }
         val strong = if (fused != null) burst.flatMapTo(LinkedHashSet()) { it.strong } else null
         val modelOnly = fused?.modelOnly ?: emptySet()
+        val ruleBacked = window.any { it.byRule }
 
         val windowScores = RuleScorer.score(window.map { it.cues })
         val type = ThreatType.entries
             .filter { t -> cues.any { it in t.cues } }
             .maxByOrNull { windowScores[it] - thresholds.byType.getValue(it) }
-            ?: return Assessment(true, 0.0, false, null, cues.toList(), windowScores.cues, burstCues, strong, modelOnly, scores)
+            ?: return Assessment(true, 0.0, false, null, cues.toList(), windowScores.cues, burstCues, strong, modelOnly, scores, ruleBacked)
         val confidence = windowScores[type]
         return Assessment(
             scored = true,
@@ -136,6 +143,7 @@ class FlagEngine(
             strongCues = strong,
             modelOnlyCues = modelOnly,
             modelScores = scores,
+            ruleBacked = ruleBacked,
         )
     }
 

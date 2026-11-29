@@ -196,7 +196,21 @@ data class Openers(
     val byScenario: Map<String, String>,
     /** Label of the way to the support step that every guide screen offers. Empty: not offered. */
     val talk: String = "",
+    /** "Want me to keep a copy of this chat?", offered first while the chat is on screen. Empty title: not offered. */
+    val saveFirstTitle: String = "",
+    val saveFirstBody: String = "",
+    val saveFirstYes: String = "",
+    val saveFirstNo: String = "",
 ) {
+    /** The save-first step, built from these texts; it looks like the guide's own evidence step. */
+    fun saveFirst(icon: String): GuideStep? {
+        if (listOf(saveFirstTitle, saveFirstBody, saveFirstYes, saveFirstNo).any { it.isBlank() }) return null
+        return GuideStep(
+            id = GuideOrder.SAVE_FIRST, icon = icon, title = saveFirstTitle, body = saveFirstBody,
+            actions = listOf(GuideAction(ActionKind.EVIDENCE, saveFirstYes), GuideAction(ActionKind.NEXT, saveFirstNo)),
+        )
+    }
+
     companion object {
         fun fromJson(json: String): Openers {
             val root = JSONObject(json)
@@ -209,6 +223,10 @@ data class Openers(
                 finished = root.getString("finished"),
                 byScenario = o.keys().asSequence().associateWith(o::getString),
                 talk = root.optString("talk"),
+                saveFirstTitle = root.optString("save_first_title"),
+                saveFirstBody = root.optString("save_first_body"),
+                saveFirstYes = root.optString("save_first_yes"),
+                saveFirstNo = root.optString("save_first_no"),
             )
         }
     }

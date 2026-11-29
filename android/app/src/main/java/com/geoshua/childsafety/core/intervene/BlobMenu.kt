@@ -14,6 +14,9 @@ enum class BlobMenuItem {
     /** The police report: filled from the saved chat if there is one, typed otherwise. */
     REPORT,
 
+    /** NCMEC's Take It Down, opened in the browser: stops a picture from spreading. */
+    TAKE_IT_DOWN,
+
     /** The app's "Who can help" page. */
     HELP,
 
@@ -25,7 +28,7 @@ enum class BlobMenuItem {
 }
 
 object BlobMenu {
-    /** First10's order: the guide, evidence, the report, then the people to talk to. */
+    /** First10's order: the guide, evidence, the report, Take It Down, then the people to talk to. */
     fun items(inGuide: Boolean): List<BlobMenuItem> =
         BlobMenuItem.entries.filter { it != BlobMenuItem.GUIDE || !inGuide }
 
