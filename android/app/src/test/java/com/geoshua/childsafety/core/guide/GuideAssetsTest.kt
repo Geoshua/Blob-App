@@ -84,7 +84,7 @@ class GuideAssetsTest {
                             assertTrue(step.count in 1..Guide.MAX_STEPS)
                             val forward = step.step.actions.first { it.kind == ActionKind.NEXT || it.kind == ActionKind.DONE }
                             session.act(forward)
-                            assertTrue("loop in ${s.key}.$lang", guard++ < 20)
+                            assertTrue("loop in ${s.key}.$lang", guard++ < 60)
                         }
                         assertTrue(session.screen is Screen.Finished)
                         paths++

@@ -74,6 +74,12 @@ class CheckInOverlay(private val service: AccessibilityService) {
     val context: Context get() = service
 
     private val ctx: Context = service
+
+    /**
+     * Always the light scheme: a white dialog, also on phones in dark mode (team decision
+     * 2026-11-29). The dialog sits on top of other apps, so it does not follow this app's theme.
+     */
+    private val palette: Palette = Palette.LIGHT
     private val wm = service.getSystemService(WindowManager::class.java)
     private val dp = service.resources.displayMetrics.density
     private val prefs = service.getSharedPreferences("buddy", Context.MODE_PRIVATE)
@@ -348,7 +354,6 @@ class CheckInOverlay(private val service: AccessibilityService) {
     /** [compact]: the small peek bubble; otherwise the full dialog. */
     private fun showCard(focusable: Boolean, compact: Boolean = false, content: (LinearLayout) -> Unit) {
         if (blob == null) return
-        val palette = Design.palette(ctx)
         val f = frame()
         val tail = px(TAIL_DP)
         val place = Placement.dialog(
@@ -427,7 +432,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
     private fun peekBubble(col: LinearLayout) {
         col.addView(body(ctx.getString(R.string.checkin_peek_line)).apply {
             setPadding(px(8), px(4), px(8), 0)
-            setTextColor(Design.palette(ctx).ink)
+            setTextColor(palette.ink)
             setOnClickListener { callbacks?.onBlobTap() }
         })
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
@@ -470,11 +475,16 @@ class CheckInOverlay(private val service: AccessibilityService) {
             is Screen.Step -> {
                 col.addView(header(screen.index to screen.count, voice, speaking))
                 col.addView(title(screen.step.title, stepIcon(screen.step.icon)))
-                col.addView(body(screen.step.body))
-                screen.extra?.let { col.addView(note(it)) }
-                screen.step.actions.filter { it.kind in supported }.forEachIndexed { i, action ->
-                    val click = { callbacks?.onAction(action) ?: Unit }
-                    col.addView(if (i == 0) primaryButton(action.label, click) else secondaryButton(action.label, click))
+                // A long step comes as several short cards; its buttons are on the last one.
+                col.addView(if (screen.isNote) note(screen.text) else body(screen.text))
+                if (screen.lastPage) {
+                    screen.step.actions.filter { it.kind in supported }.forEachIndexed { i, action ->
+                        val click = { callbacks?.onAction(action) ?: Unit }
+                        col.addView(if (i == 0) primaryButton(action.label, click) else secondaryButton(action.label, click))
+                    }
+                } else {
+                    val more = ctx.getString(R.string.checkin_more)
+                    col.addView(primaryButton(more) { callbacks?.onAction(GuideAction(ActionKind.NEXT, more)) })
                 }
                 if (screen.canGoBack) col.addView(backButton())
             }
@@ -488,7 +498,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
 
     /** Progress dots (guide steps only), the speaker and "Not now". */
     private fun header(progress: Pair<Int, Int>?, voice: Boolean, speaking: Boolean): View {
-        val p = Design.palette(ctx)
+        val p = palette
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         if (progress != null) {
             row.addView(DotsView(ctx, progress.second, progress.first, p).apply {
@@ -503,7 +513,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
         }
         row.addView(iconButton(R.drawable.ic_close, ctx.getString(R.string.checkin_not_now)) { callbacks?.onNotNow() })
         // The 56 dp touch targets bring their own air: pull the row up and out so the icons align with the padding.
-        return row.apply { layoutParams = matchWidth().apply { topMargin = -px(12); marginEnd = -px(12) } }
+        return row.apply { layoutParams = matchWidth().apply { topMargin = -px(10); marginEnd = -px(10) } }
     }
 
     // --- small builders ------------------------------------------------------------------------
@@ -516,28 +526,28 @@ class CheckInOverlay(private val service: AccessibilityService) {
         setLineSpacing(0f, 1.15f)
     }
 
-    private fun title(value: String, icon: Int = 0) = text(value, 22f, Design.palette(ctx).ink, strong = true).apply {
-        setPadding(0, px(4), 0, px(8))
+    private fun title(value: String, icon: Int = 0) = text(value, 18f, palette.ink, strong = true).apply {
+        setPadding(0, px(2), 0, px(6))
         if (icon != 0) {
             compoundDrawablePadding = px(12)
-            setCompoundDrawablesRelativeWithIntrinsicBounds(tinted(icon, Design.palette(ctx).ink), null, null, null)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(tinted(icon, palette.ink), null, null, null)
         }
     }
 
-    private fun body(value: String) = text(value, 18f, Design.palette(ctx).ink2, strong = false).apply {
-        setPadding(0, px(4), 0, px(12))
+    private fun body(value: String) = text(value, 16f, palette.ink2, strong = false).apply {
+        setPadding(0, px(2), 0, px(8))
     }
 
     /** The deadline note: set apart on a raised surface. */
-    private fun note(value: String) = text(value, 18f, Design.palette(ctx).ink, strong = false).apply {
-        background = GradientDrawable().apply { setColor(Design.palette(ctx).raised); cornerRadius = 12 * dp }
-        setPadding(px(16), px(12), px(16), px(12))
+    private fun note(value: String) = text(value, 16f, palette.ink, strong = false).apply {
+        background = GradientDrawable().apply { setColor(palette.raised); cornerRadius = 12 * dp }
+        setPadding(px(12), px(8), px(12), px(8))
         layoutParams = matchWidth().apply { bottomMargin = px(12) }
     }
 
     private fun button(label: String, fill: Int, textColor: Int, outline: Boolean, onClick: () -> Unit) =
-        text(label, 18f, textColor, strong = true).apply {
-            val p = Design.palette(ctx)
+        text(label, 16f, textColor, strong = true).apply {
+            val p = palette
             val shape = GradientDrawable().apply {
                 setColor(fill)
                 cornerRadius = BUTTON_RADIUS_DP * dp
@@ -549,23 +559,23 @@ class CheckInOverlay(private val service: AccessibilityService) {
             setPadding(px(16), px(8), px(16), px(8))
             isClickable = true
             isFocusable = true
-            layoutParams = matchWidth().apply { topMargin = px(8) }
+            layoutParams = matchWidth().apply { topMargin = px(6) }
             setOnClickListener { guarded(onClick) }
         }
 
     private fun primaryButton(label: String, onClick: () -> Unit): TextView {
-        val p = Design.palette(ctx)
+        val p = palette
         return button(label, p.accent, p.onAccent, outline = false, onClick)
     }
 
     private fun secondaryButton(label: String, onClick: () -> Unit): TextView {
-        val p = Design.palette(ctx)
+        val p = palette
         return button(label, p.raised, p.ink, outline = true, onClick)
     }
 
     /** Every answer looks the same: no colour says which one is "right". */
     private fun answerButton(label: String, icon: AnswerIcon, onClick: () -> Unit): TextView {
-        val p = Design.palette(ctx)
+        val p = palette
         val res = when (icon) {
             AnswerIcon.YES -> R.drawable.ic_answer_yes
             AnswerIcon.NO -> R.drawable.ic_answer_no
@@ -580,30 +590,30 @@ class CheckInOverlay(private val service: AccessibilityService) {
     }
 
     private fun quietButton(label: String, strong: Boolean = false, onClick: () -> Unit) =
-        text(label, 17f, if (strong) Design.palette(ctx).accent else Design.palette(ctx).ink2, strong).apply {
+        text(label, 15f, if (strong) palette.accent else palette.ink2, strong).apply {
             gravity = Gravity.CENTER
             minHeight = px(Design.TOUCH_DP)
             minWidth = px(Design.TOUCH_DP)
             setPadding(px(12), 0, px(12), 0)
             isClickable = true
             isFocusable = true
-            background = RippleDrawable(ColorStateList.valueOf(Design.palette(ctx).hair), null, GradientDrawable().apply { setColor(-1); cornerRadius = 12 * dp })
+            background = RippleDrawable(ColorStateList.valueOf(palette.hair), null, GradientDrawable().apply { setColor(-1); cornerRadius = 12 * dp })
             setOnClickListener { guarded(onClick) }
         }
 
     private fun backButton() = quietButton(ctx.getString(R.string.checkin_back)) { callbacks?.onBack() }.apply {
         compoundDrawablePadding = px(4)
-        setCompoundDrawablesRelativeWithIntrinsicBounds(tinted(R.drawable.ic_back, Design.palette(ctx).ink2), null, null, null)
+        setCompoundDrawablesRelativeWithIntrinsicBounds(tinted(R.drawable.ic_back, palette.ink2), null, null, null)
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(4) }
     }
 
     private fun iconButton(icon: Int, description: String, onClick: () -> Unit) = ImageView(ctx).apply {
-        setImageDrawable(tinted(icon, Design.palette(ctx).ink2))
+        setImageDrawable(tinted(icon, palette.ink2))
         contentDescription = description
         scaleType = ImageView.ScaleType.CENTER
         isClickable = true
         isFocusable = true
-        background = RippleDrawable(ColorStateList.valueOf(Design.palette(ctx).hair), null, GradientDrawable().apply { setColor(-1); shape = GradientDrawable.OVAL })
+        background = RippleDrawable(ColorStateList.valueOf(palette.hair), null, GradientDrawable().apply { setColor(-1); shape = GradientDrawable.OVAL })
         layoutParams = LinearLayout.LayoutParams(px(Design.TOUCH_DP), px(Design.TOUCH_DP))
         setOnClickListener { onClick() }
     }
@@ -676,14 +686,14 @@ class CheckInOverlay(private val service: AccessibilityService) {
         const val TUCK_DP = 10
         const val MARGIN_DP = 12
         const val ABOVE_INPUT_DP = 120
-        const val MAX_WIDTH_DP = 360
-        const val PEEK_WIDTH_DP = 232
+        const val MAX_WIDTH_DP = 280
+        const val PEEK_WIDTH_DP = 200
         const val PEEK_PAD_DP = 12
-        const val MIN_SIDE_DP = 300
+        const val MIN_SIDE_DP = 240
         const val TAIL_DP = 10
-        const val PAD_DP = 20
-        const val RADIUS_DP = 24
-        const val BUTTON_RADIUS_DP = 16
+        const val PAD_DP = 14
+        const val RADIUS_DP = 20
+        const val BUTTON_RADIUS_DP = 14
         const val TAP_GUARD_MS = 400L
     }
 }

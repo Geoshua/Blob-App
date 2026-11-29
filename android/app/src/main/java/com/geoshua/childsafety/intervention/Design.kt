@@ -15,7 +15,8 @@ object Design {
     /** Small overshoot; the blob only. */
     val PLAY = PathInterpolator(0.34f, 1.4f, 0.64f, 1f)
 
-    const val TOUCH_DP = 56
+    /** Compact dialog (team decision 2026-11-29): Android's 48 dp minimum instead of the 56 dp child size. */
+    const val TOUCH_DP = 48
 
     fun palette(context: Context): Palette {
         val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK

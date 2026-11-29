@@ -5,6 +5,7 @@
     <string name="checkin_move_blob">Auf die andere Seite</string>
     <string name="checkin_not_now">Jetzt nicht</string>
     <string name="checkin_open">Okay</string>
+    <string name="checkin_more">Weiter</string>
     <string name="checkin_back">Zurück</string>
     <string name="checkin_step_of">Schritt %1$d von %2$d</string>
     <string name="checkin_trust">Dieser Person vertraue ich</string>

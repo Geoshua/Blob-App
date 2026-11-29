@@ -28,7 +28,7 @@ class TailBubbleDrawable(
     private val side: TailSide,
     private val tailAt: Float,
 ) : Drawable() {
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.page }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.sheet } // white in the light scheme
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 1.5f

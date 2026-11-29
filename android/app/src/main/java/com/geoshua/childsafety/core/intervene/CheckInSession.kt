@@ -28,7 +28,17 @@ sealed interface Screen {
         /** The deadline note, if the cue was seen. */
         val extra: String?,
         val canGoBack: Boolean,
-    ) : Screen
+        /** A long step is spread over several short cards; this is card [page] of [pages]. */
+        val page: Int = 0,
+        val pages: Int = 1,
+        /** The part of the body (or the note) this card shows. */
+        val text: String = step.body,
+        /** This card shows the [extra] note. */
+        val isNote: Boolean = false,
+    ) : Screen {
+        /** The step's buttons are on its last card only. */
+        val lastPage: Boolean get() = page == pages - 1
+    }
 
     data class Finished(val text: String) : Screen
 }
@@ -53,6 +63,7 @@ class CheckInSession(
     private val extraFlags = HashSet<QFlag>()
     private var steps: List<GuideStep> = emptyList()
     private var stepIndex = 0
+    private var page = 0
 
     var screen: Screen = openers.byScenario[scenarioKey]?.takeIf { urgent }
         ?.let { Screen.Opener(it, openers.yes, openers.no, openers.unsure) }
@@ -93,8 +104,12 @@ class CheckInSession(
                 screen = questionScreen()
             }
             is Screen.Step -> {
-                if (s.index == 0) return false
-                stepIndex--
+                if (page > 0) page--
+                else {
+                    if (s.index == 0) return false
+                    stepIndex--
+                    page = 0
+                }
                 screen = stepScreen()
             }
             else -> return false
@@ -105,13 +120,18 @@ class CheckInSession(
     /**
      * Applies a guide button. NEXT, JUMP and DONE move inside the guide and return null; every
      * other kind is returned for the caller to carry out (dial, open an app), the step stays.
+     * NEXT first turns to the step's next card, if it has one.
      */
     fun act(action: GuideAction): GuideAction? {
-        if (screen !is Screen.Step) return null
+        val current = screen as? Screen.Step ?: return null
         when (action.kind) {
             ActionKind.NEXT -> {
-                if (stepIndex < steps.lastIndex) {
+                if (!current.lastPage) {
+                    page++
+                    screen = stepScreen()
+                } else if (stepIndex < steps.lastIndex) {
                     stepIndex++
+                    page = 0
                     screen = stepScreen()
                 } else screen = Screen.Finished(openers.finished)
             }
@@ -119,6 +139,7 @@ class CheckInSession(
                 val i = steps.indexOfFirst { it.id == action.to }
                 if (i >= 0) {
                     stepIndex = i
+                    page = 0
                     screen = stepScreen()
                 }
             }
@@ -139,12 +160,44 @@ class CheckInSession(
     private fun startSteps(): Screen {
         steps = guide.select(flags, questions.unsureOn)
         stepIndex = 0
+        page = 0
         return if (steps.isEmpty()) Screen.Finished(openers.finished) else stepScreen()
     }
 
     private fun stepScreen(): Screen {
         val step = steps[stepIndex]
-        return Screen.Step(stepIndex, steps.size, step, step.extraFor(cues), canGoBack = stepIndex > 0)
+        val extra = step.extraFor(cues)
+        val cards = Cards.split(step.body) + listOfNotNull(extra)
+        page = page.coerceIn(0, cards.lastIndex)
+        return Screen.Step(
+            stepIndex, steps.size, step, extra,
+            canGoBack = stepIndex > 0 || page > 0,
+            page = page, pages = cards.size, text = cards[page],
+            isNote = extra != null && page == cards.lastIndex,
+        )
+    }
+}
+
+/**
+ * Keeps the dialog small: a long text is cut at sentence ends into cards of at most
+ * [MAX_CHARS] characters (a single longer sentence stays whole).
+ */
+object Cards {
+    const val MAX_CHARS = 110
+    // Sentence ends in Latin, Arabic (\u061F) and Urdu/Persian (\u06D4) punctuation, followed by white space.
+    private val sentenceEnd = Regex("(?<=[.!?\u061F\u06D4])\\s+")
+
+    fun split(text: String): List<String> {
+        val cards = ArrayList<String>()
+        var current = ""
+        for (sentence in text.trim().split(sentenceEnd).filter { it.isNotBlank() }) {
+            if (current.isNotEmpty() && current.length + 1 + sentence.length > MAX_CHARS) {
+                cards += current
+                current = sentence
+            } else current = if (current.isEmpty()) sentence else "$current $sentence"
+        }
+        if (current.isNotEmpty()) cards += current
+        return cards.ifEmpty { listOf(text) }
     }
 }
 
@@ -154,7 +207,8 @@ object VoiceScript {
         is Screen.Opener -> listOf(screen.text, screen.yes, screen.no, screen.unsure)
         is Screen.Question -> listOf(screen.node.text) + screen.node.answers.map { it.label }
         is Screen.Ending -> screen.lines
-        is Screen.Step -> listOfNotNull(screen.step.title, screen.step.body, screen.extra)
+        // The whole step is read on its first card; the following cards of the same step are silent.
+        is Screen.Step -> if (screen.page == 0) listOfNotNull(screen.step.title, screen.step.body, screen.extra) else emptyList()
         is Screen.Finished -> listOf(screen.text)
     }
 }

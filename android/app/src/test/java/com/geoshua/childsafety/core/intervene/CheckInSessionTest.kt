@@ -46,7 +46,7 @@ class CheckInSessionTest {
         val ids = ArrayList<String>()
         while (true) {
             val screen = s.screen as? Screen.Step ?: break
-            ids += screen.step.id
+            if (ids.lastOrNull() != screen.step.id) ids += screen.step.id // a long step has several cards
             val forward = screen.step.actions.first { it.kind == ActionKind.NEXT || it.kind == ActionKind.DONE }
             s.act(forward)
         }
@@ -140,6 +140,41 @@ class CheckInSessionTest {
         assertEquals("No need to rush.", (with.screen as Screen.Step).extra)
         val without = session(urgent = true).also { it.answerOpener(OpenerAnswer.YES) }
         assertNull((without.screen as Screen.Step).extra)
+    }
+
+    @Test
+    fun longTextIsCutIntoShortCardsAtSentenceEnds() {
+        assertEquals(listOf("Short one. And two."), Cards.split("Short one. And two."))
+        val long = "Take It Down makes a fingerprint of your picture on your phone. The picture itself is never uploaded. " +
+            "Platforms like Instagram can then find it and take it down. It does not work for WhatsApp."
+        val cards = Cards.split(long)
+        assertEquals(2, cards.size)
+        assertTrue(cards.all { it.length <= Cards.MAX_CHARS })
+        assertEquals(long, cards.joinToString(" "))
+        // One sentence longer than a card stays whole.
+        val one = "a".repeat(150) + "."
+        assertEquals(listOf(one), Cards.split(one))
+    }
+
+    @Test
+    fun deadlineNoteIsItsOwnCardAndButtonsWaitForTheLastCard() {
+        val s = session(urgent = true, cues = setOf("deadline"))
+        s.answerOpener(OpenerAnswer.YES)
+        val first = s.screen as Screen.Step
+        assertEquals(0 to 2, first.page to first.pages)
+        assertFalse(first.lastPage)
+        assertFalse(first.isNote)
+        s.act(first.step.actions.first { it.kind == ActionKind.NEXT })
+        val note = s.screen as Screen.Step
+        assertEquals("calm", note.step.id)
+        assertTrue(note.isNote && note.lastPage && note.canGoBack)
+        assertEquals("No need to rush.", note.text)
+        assertEquals(emptyList<String>(), VoiceScript.forScreen(note)) // read once, on the first card
+        assertTrue(s.back())
+        assertEquals(0, (s.screen as Screen.Step).page)
+        s.act(first.step.actions.first { it.kind == ActionKind.NEXT })
+        s.act(first.step.actions.first { it.kind == ActionKind.NEXT })
+        assertEquals("dont_pay", (s.screen as Screen.Step).step.id)
     }
 
     @Test
