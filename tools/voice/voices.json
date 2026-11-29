@@ -1,10 +1,21 @@
 {
   "note": "Voices for tools/voice/generate.py (SPEC-v2.md 6.5). Fill in voice_id per language from your ElevenLabs voice library: one calm, warm voice; the same id works across languages with a multilingual model. A language with an empty voice_id is skipped. 'draft' stays true until the wording has been reviewed. Persian (fa) and Kurdish/Kurmanji (kmr) are not covered by eleven_multilingual_v2; check ElevenLabs' current model list (v3) or record a human speaker and add the files to the manifest by hand.",
+  "voiced_note": "Decision 2026-11-29: voice is a bonus, used only for calming lines. Not voiced: Urgent openers (they name the situation), questions and answer buttons, instruction steps (wording still under review), and any text with a phone number (a synthetic voice can misread it). Places are explained in generate.py, dialog_texts().",
+  "voiced": [
+    "guide/*/calm/title",
+    "guide/*/calm/body",
+    "guide/*/calm/extra",
+    "guide/*/support/title",
+    "guide/*/support/front_title",
+    "guide/openers/no_end",
+    "guide/openers/finished",
+    "questionnaire/*/ALL_OK/*"
+  ],
   "output_format": "mp3_44100_64",
   "voices": {
-    "en": { "voice_id": "", "model": "eleven_multilingual_v2", "draft": true,
+    "en": { "voice_id": "fMyxhh0AKDSSvBYRDhz7", "model": "eleven_multilingual_v2", "draft": true,
             "settings": { "stability": 0.6, "similarity_boost": 0.75, "speed": 0.92 } },
-    "de": { "voice_id": "", "model": "eleven_multilingual_v2", "draft": true,
+    "de": { "voice_id": "fMyxhh0AKDSSvBYRDhz7", "model": "eleven_multilingual_v2", "draft": true,
             "settings": { "stability": 0.6, "similarity_boost": 0.75, "speed": 0.92 } },
     "es": { "voice_id": "", "model": "eleven_multilingual_v2", "draft": true,
             "settings": { "stability": 0.6, "similarity_boost": 0.75, "speed": 0.92 } },

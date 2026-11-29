@@ -10,6 +10,9 @@ image-model/data/benign/
 # Voice audition clips (tools/voice/samples.py)
 tools/voice/samples/
 
+# Stage model (118 MB): copy it in, see android/README.md. Without it the app runs on rules alone.
+android/app/src/main/assets/model/model.onnx
+
 # Local noise
 __pycache__/
 *.pyc

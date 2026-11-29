@@ -21,6 +21,15 @@
           "kind": "jump",
           "to": "support",
           "label": "Talk to someone now"
+        },
+        {
+          "kind": "topic",
+          "to": "scared",
+          "label": "I'm scared"
+        },
+        {
+          "kind": "compact",
+          "label": "Just show me the steps"
         }
       ]
     },
@@ -56,7 +65,7 @@
       "id": "block",
       "icon": "user-x",
       "title": "Block and report the account",
-      "body": "When the chat is saved, you can block. Open the chat, tap the name at the top, tap Report, then tap Block.",
+      "body": "When the chat is saved, you can block. Open the chat, tap the name at the top, tap Report, then tap Block. Please don't delete your own account.",
       "actions": [
         {
           "kind": "open_chat_app",
@@ -111,6 +120,20 @@
         {
           "kind": "done",
           "label": "Done"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "scared",
+      "icon": "heart",
+      "title": "It's okay to be scared",
+      "body": "That makes sense. Most people feel that way. The feeling comes in waves, and this one will pass.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
         }
       ]
     }

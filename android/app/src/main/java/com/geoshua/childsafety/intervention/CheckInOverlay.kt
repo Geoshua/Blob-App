@@ -67,13 +67,18 @@ class CheckInOverlay(private val service: AccessibilityService) {
         fun onTrust()
         fun onFinish()
         fun onSpeaker()
+
+        /** Capture mode: "Save this view" and "Done" on the small bar (SPEC-v2.1.md 4.3). */
+        fun onCaptureSave()
+        fun onCaptureDone()
     }
 
     var callbacks: Callbacks? = null
 
     val context: Context get() = service
 
-    private val ctx: Context = service
+    /** The service, with the language from the settings screen applied to its texts. */
+    private val ctx: Context get() = com.geoshua.childsafety.ui.BuddySettings.localized(service, keep = true)
 
     /**
      * Always the light scheme: a white dialog, also on phones in dark mode (team decision
@@ -94,6 +99,8 @@ class CheckInOverlay(private val service: AccessibilityService) {
         if (prefs.getString(KEY_EDGE, "RIGHT") == "LEFT") Edge.LEFT else Edge.RIGHT,
         prefs.getFloat(KEY_Y, 0.78f),
     )
+    /** Capture mode: where the blob sat before it docked at the bottom; null outside capture mode. */
+    private var dockedFrom: BlobPos? = null
     private var tucked = false
     private var dragging = false
     private var hidden = false
@@ -122,6 +129,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
 
     /** The dialog shows [screen]. [voice]: a recording exists, so the speaker button is offered. */
     fun showScreen(screen: Screen, supported: Set<ActionKind>, voice: Boolean, speaking: Boolean) {
+        undock()
         tucked = false
         val caring = screen is Screen.Ending || screen is Screen.Finished ||
             (screen is Screen.Step && screen.step.id == "support")
@@ -146,6 +154,7 @@ class CheckInOverlay(private val service: AccessibilityService) {
 
     /** The dialog goes away for now; the blob stays, smaller and half-tucked at its edge. */
     fun putAway() {
+        undock()
         rebuild = null
         removeDialog()
         tucked = true
@@ -156,7 +165,43 @@ class CheckInOverlay(private val service: AccessibilityService) {
         } else placeBlob(BlobMood.RESTING)
     }
 
+    /**
+     * Capture mode (SPEC-v2.1.md 4.3): the dialog makes room for the chat. The blob docks at the
+     * bottom on its own side and a small bar offers "Save this view" and "Done". [saved] is how
+     * many views the case holds; [note] is one neutral line, for example after a failed try.
+     * Nothing on the bar says what is being saved or why.
+     */
+    fun showCapture(saved: Int, note: String?) {
+        tucked = false
+        if (dockedFrom == null) {
+            dockedFrom = pos
+            pos = BlobPos(pos.edge, 1f)
+        }
+        blob?.stopBreathing()
+        placeBlob(BlobMood.LISTENING)
+        rebuild = { showCard(focusable = false, compact = true) { captureBar(it, saved, note) } }
+        rebuild?.invoke()
+    }
+
+    /** The blob and the bar must not be in the picture: gone before the shot, back right after. */
+    fun hideForShot() {
+        blob?.visibility = View.INVISIBLE
+        dialog?.visibility = View.INVISIBLE
+    }
+
+    fun showAfterShot() {
+        if (hidden) return
+        blob?.visibility = View.VISIBLE
+        dialog?.visibility = View.VISIBLE
+    }
+
+    private fun undock() {
+        dockedFrom?.let { pos = it }
+        dockedFrom = null
+    }
+
     fun hide() {
+        undock()
         rebuild = null
         removeDialog()
         snap?.cancel()
@@ -206,7 +251,9 @@ class CheckInOverlay(private val service: AccessibilityService) {
         size = px(if (tucked) BLOB_AWAY_DP else BLOB_DP),
         margin = px(if (tucked) 0 else MARGIN_DP),
         tuck = if (tucked) px(TUCK_DP) else 0,
-        bottomClear = px(ABOVE_INPUT_DP),
+        // Docked for a capture the blob sits right at the bottom, over the message field: the
+        // one place where no messages are.
+        bottomClear = if (dockedFrom != null) 0 else px(ABOVE_INPUT_DP),
     )
 
     private fun placeBlob(mood: BlobMood) {
@@ -438,6 +485,18 @@ class CheckInOverlay(private val service: AccessibilityService) {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
         row.addView(quietButton(ctx.getString(R.string.checkin_not_now)) { callbacks?.onNotNow() })
         row.addView(quietButton(ctx.getString(R.string.checkin_open), strong = true) { callbacks?.onBlobTap() })
+        col.addView(row, matchWidth())
+    }
+
+    private fun captureBar(col: LinearLayout, saved: Int, note: String?) {
+        val line = note ?: if (saved > 0) ctx.getString(R.string.capture_count, saved) else ctx.getString(R.string.capture_intro)
+        col.addView(body(line).apply {
+            setPadding(px(8), px(4), px(8), 0)
+            setTextColor(palette.ink)
+        })
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
+        row.addView(quietButton(ctx.getString(R.string.capture_done)) { callbacks?.onCaptureDone() })
+        row.addView(quietButton(ctx.getString(R.string.capture_save), strong = true) { callbacks?.onCaptureSave() })
         col.addView(row, matchWidth())
     }
 

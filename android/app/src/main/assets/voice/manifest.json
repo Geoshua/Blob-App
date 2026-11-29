@@ -1,0 +1,89 @@
+{
+ "languages": {
+  "de": {
+   "1efa4c0f681a8c17ff37373b7bdf8ca0cc0bf64cb9d3a9370b2f542d1dfa91f5": {
+    "draft": true,
+    "file": "de/1efa4c0f681a8c17.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "287dded1a7f5eac1d18f911b1b7038e94a7e96749f65ab2ef237cc167b3b5527": {
+    "draft": true,
+    "file": "de/287dded1a7f5eac1.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "2c3ca28f05568a48cafb8c171772c564adfef6f06c87756483d0a6d78975d1e0": {
+    "draft": true,
+    "file": "de/2c3ca28f05568a48.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "2cddb199592d9225f4bf49a76d2f1d69e66455bd9f23ece60758480cbc71c8c7": {
+    "draft": true,
+    "file": "de/2cddb199592d9225.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "89847f6457f450034179fbef497e0ff50e367c817f4617d236574e9f86bf4f47": {
+    "draft": true,
+    "file": "de/89847f6457f45003.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "a6d73473196375d062136bf7283b26d3795f4461ad733802569e7d3bb5e34889": {
+    "draft": true,
+    "file": "de/a6d73473196375d0.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "aa0c1fdc8894ec5f43db40f125ee9c8016b8dd7611449866a098838475ee4b7e": {
+    "draft": true,
+    "file": "de/aa0c1fdc8894ec5f.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "b590e2d873b826b7e6f5ec25f2d5427682f1ee8a2c348a5436d5c585274a67d0": {
+    "draft": true,
+    "file": "de/b590e2d873b826b7.mp3",
+    "voice": "54b96c41c0df9129"
+   }
+  },
+  "en": {
+   "0efeaab9dc728889a30dec8b0f8da8b59d5ee51f519ac71c5fa001417f47918a": {
+    "draft": true,
+    "file": "en/0efeaab9dc728889.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "267698bf75c7350bb7b2c9bf9a19f4e5c6c4b2557445df120502e21e2582e2d4": {
+    "draft": true,
+    "file": "en/267698bf75c7350b.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "523f0222b25aeb647f29474f87b4f6a3b71d7c407e58c020faa00b3f7272f5ce": {
+    "draft": true,
+    "file": "en/523f0222b25aeb64.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "98f3352aeda0cde210fbfceb704a8de32551b3e7e8f9f2358a64791e19f22067": {
+    "draft": true,
+    "file": "en/98f3352aeda0cde2.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "c71102793e887f96bd63fd0be1071cdde607de2d63fd21955613a54e3ddf0b01": {
+    "draft": true,
+    "file": "en/c71102793e887f96.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "cff93ee27c471c27248856f656404d9331229471f006345d8acccdab07509280": {
+    "draft": true,
+    "file": "en/cff93ee27c471c27.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "e89562f820dd8ffc24e6da576cbc5e2f4962d2f0e3049652a4e3bfe765d3ded2": {
+    "draft": true,
+    "file": "en/e89562f820dd8ffc.mp3",
+    "voice": "54b96c41c0df9129"
+   },
+   "eaad6b611ce1e5f91a37d9e426ef00e5c9974f12e48574315f09ae96b1c8909d": {
+    "draft": true,
+    "file": "en/eaad6b611ce1e5f9.mp3",
+    "voice": "54b96c41c0df9129"
+   }
+  }
+ },
+ "version": 1
+}

@@ -1,0 +1,73 @@
+{
+ "n_pieces": 250002,
+ "first": [
+  [
+   "<s>",
+   0.0
+  ],
+  [
+   "<pad>",
+   0.0
+  ],
+  [
+   "</s>",
+   0.0
+  ],
+  [
+   "<unk>",
+   0.0
+  ],
+  [
+   ",",
+   -3.4635426998138428
+  ]
+ ],
+ "last": [
+  "<mask>",
+  0.0
+ ],
+ "unk_id": 3,
+ "pieces_with_tab_or_newline": [],
+ "normalizer": {
+  "type": "Precompiled",
+  "precompiled_charsmap": "<316720 base64 chars omitted>"
+ },
+ "pre_tokenizer": {
+  "type": "Sequence",
+  "pretokenizers": [
+   {
+    "type": "WhitespaceSplit"
+   },
+   {
+    "type": "Metaspace",
+    "replacement": "▁",
+    "prepend_scheme": "always",
+    "split": true
+   }
+  ]
+ },
+ "post_processor_type": "TemplateProcessing",
+ "added_tokens": [
+  {
+   "id": 0,
+   "content": "<s>"
+  },
+  {
+   "id": 1,
+   "content": "<pad>"
+  },
+  {
+   "id": 2,
+   "content": "</s>"
+  },
+  {
+   "id": 3,
+   "content": "<unk>"
+  },
+  {
+   "id": 250001,
+   "content": "<mask>"
+  }
+ ],
+ "tokenizer_len": 250002
+}

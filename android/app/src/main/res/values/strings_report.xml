@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report page (SPEC-v2.md 8, SPEC-v2.1.md 3). The app's own screen, opened by the child, so plain
+     words like "threat" and "pictures" are allowed here.
+     Sentence case, no exclamation marks, buttons without a final period, reading level of a 10-year-old. -->
+<resources>
+    <string name="evidence_report_title">Your report</string>
+    <string name="evidence_report_leave">Leave</string>
+    <string name="evidence_report_leave_description">Leave and go to the home screen</string>
+    <string name="evidence_report_blob_description">Safety Buddy. Double tap to hide or show what I say.</string>
+    <string name="evidence_report_next">Next</string>
+    <string name="evidence_report_back">Back</string>
+
+    <!-- The six stops of the blob guide. -->
+    <string name="evidence_report_stop_1">I filled in what I know. Check it with me.</string>
+    <string name="evidence_report_stop_2">Add your town here. The police need it.</string>
+    <string name="evidence_report_stop_3">This is what they asked for.</string>
+    <string name="evidence_report_stop_4">This is your statement. Change anything that\'s wrong.</string>
+    <string name="evidence_report_stop_5">Save it, then open the police page.</string>
+    <string name="evidence_report_stop_6">Done. Want to talk to someone now?</string>
+
+    <!-- Stop 1 -->
+    <string name="evidence_report_facts_title">What I know</string>
+    <string name="evidence_report_platform">App</string>
+    <string name="evidence_report_username">Name of the other account</string>
+    <string name="evidence_report_first_contact">When they first wrote to you</string>
+    <string name="evidence_report_first_threat">When they first threatened you</string>
+    <string name="evidence_report_last_message">Their last message</string>
+    <string name="evidence_report_time_hint">Day and time, if you know them</string>
+    <string name="evidence_report_threat_question">What did they say they would do?</string>
+    <string name="evidence_report_threat_pictures">Send pictures of me to others</string>
+    <string name="evidence_report_threat_harm">Hurt me in another way</string>
+    <string name="evidence_report_paid_question">Did you pay them?</string>
+    <string name="evidence_report_yes">Yes</string>
+    <string name="evidence_report_no">No</string>
+
+    <!-- Stop 2 -->
+    <string name="evidence_report_town_title">Your town</string>
+    <string name="evidence_report_town_hint">Town or city</string>
+
+    <!-- Stop 3 -->
+    <string name="evidence_report_payment_title">What they asked for</string>
+    <string name="evidence_report_payment_none">I found no payment details in the saved chat.</string>
+    <string name="evidence_report_payment_amount">How much</string>
+    <string name="evidence_report_payment_method">How to pay</string>
+    <string name="evidence_report_payment_deadline">By when</string>
+    <string name="evidence_report_payment_iban">Bank account</string>
+    <string name="evidence_report_payment_paypal">PayPal link</string>
+    <string name="evidence_report_payment_wallet">Crypto wallet</string>
+    <string name="evidence_report_payment_email">E-mail</string>
+
+    <!-- Stop 4 -->
+    <string name="evidence_report_statement_title">Your statement</string>
+    <string name="evidence_report_statement_note">It is in German, because it goes to the German police.</string>
+    <string name="evidence_report_translation_label">What the German says</string>
+    <string name="evidence_report_copy">Copy</string>
+    <string name="evidence_report_copied">Copied</string>
+
+    <!-- Stop 5 -->
+    <string name="evidence_report_save_title">Save and send</string>
+    <string name="evidence_report_saved_views">Saved views of the chat: %1$d</string>
+    <string name="evidence_report_check_ok">I checked them. Nothing was changed.</string>
+    <string name="evidence_report_check_broken">One saved view no longer matches. The report says so.</string>
+    <string name="evidence_report_time_note">Times come from the phone. The order of the captures and that nothing was changed afterwards are proven by the signature.</string>
+    <string name="evidence_report_save_pdf">Save the report</string>
+    <string name="evidence_report_save_zip">Save the report with the chat copies</string>
+    <string name="evidence_report_open_portal">Open the police page</string>
+    <string name="evidence_report_no_browser">I could not open a browser on this phone.</string>
+    <string name="evidence_report_export_failed">That did not work. Please try again.</string>
+    <string name="evidence_report_working">One moment</string>
+    <string name="evidence_report_delete">Delete everything</string>
+    <string name="evidence_report_delete_warning">This deletes the saved chat copies and the report from this phone. You cannot get them back.</string>
+    <string name="evidence_report_delete_confirm">Yes, delete it all</string>
+    <string name="evidence_report_delete_cancel">Keep it</string>
+    <string name="evidence_report_deleted">Everything is deleted.</string>
+
+    <!-- Stop 6 -->
+    <string name="evidence_report_done_title">Done</string>
+    <string name="evidence_report_done_talk">Yes, show me who</string>
+    <string name="evidence_report_done_later">Not now</string>
+
+    <!-- The statement in the child's language, so they can check what the German says.
+         Keep the {placeholders} as they are. -->
+    <string name="evidence_report_gloss_template">On {firstContact} the account {user} wrote to me on {platform}. From {firstThreat} the person demanded {demand} and threatened to {threat}.</string>
+    <string name="evidence_report_gloss_threat_pictures">send pictures of me to other people</string>
+    <string name="evidence_report_gloss_threat_harm">harm me</string>
+    <string name="evidence_report_gloss_paid_yes">I paid.</string>
+    <string name="evidence_report_gloss_paid_no">I did not pay.</string>
+    <string name="evidence_report_gloss_evidence">Evidence: {n} screenshots and a log with hash values are attached.</string>
+    <string name="evidence_report_gloss_money">money</string>
+    <string name="evidence_report_gloss_by">by</string>
+    <string name="evidence_report_gloss_within">within</string>
+    <string name="evidence_report_gloss_missing">[please add]</string>
+
+    <!-- Capture bar next to the blob, drawn over the chat app: neutral words only (SPEC-v2.1.md 4.3). -->
+    <string name="capture_intro">Scroll to what you want to keep. Then tap Save.</string>
+    <string name="capture_save">Save this view</string>
+    <string name="capture_done">Done</string>
+    <string name="capture_count">%1$d saved</string>
+    <string name="capture_retry">That did not work. Try again.</string>
+    <string name="capture_open_chat">Open the chat first.</string>
+    <string name="capture_full">That is enough for now.</string>
+    <string name="nav_saved_chat">Saved chat and report</string>
+</resources>

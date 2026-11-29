@@ -2,6 +2,11 @@ package com.geoshua.childsafety.core.detect
 
 import com.geoshua.childsafety.core.Direction
 import com.geoshua.childsafety.core.MessageEvent
+import com.geoshua.childsafety.core.detect.model.CueFusion
+import com.geoshua.childsafety.core.detect.model.FusionConfig
+import com.geoshua.childsafety.core.detect.model.FusionMode
+import com.geoshua.childsafety.core.detect.model.StageLabel
+import com.geoshua.childsafety.core.detect.model.StageModel
 import org.json.JSONObject
 
 /** The verdict on one message. */
@@ -17,6 +22,21 @@ data class Assessment(
     val cues: List<String>,
     /** Cues of this chat's recent received messages, this one included. The risk engine reads them. */
     val windowCues: Set<String> = emptySet(),
+    /**
+     * Cues of the current burst (SPEC-v2.1.md 1.5): the latest run of received messages with at
+     * most [FlagEngine.burstGapMillis] between neighbours, [FlagEngine.burstMaxMessages] at most.
+     * In a group chat only this message, because the senders of the others are not known.
+     */
+    val burstCues: Set<String> = windowCues,
+    /**
+     * Burst cues that the rule and the stage model agree on. Null when the model takes no part in
+     * decisions (not bundled, failed, or shadow mode): the decision is then made by rules alone.
+     */
+    val strongCues: Set<String>? = null,
+    /** Cues of this message that only the stage model found. They weigh less in the contact score. */
+    val modelOnlyCues: Set<String> = emptySet(),
+    /** Stage model probabilities for this message, in StageLabel order; for the debug screen. */
+    val modelScores: List<Float>? = null,
 ) {
     companion object {
         val NOT_SCORED = Assessment(false, 0.0, false, null, emptyList())
@@ -51,42 +71,110 @@ data class Thresholds(val byType: Map<ThreatType, Double>, val windowMessages: I
  *   confidence is that window score; the message is flagged if it reaches the threshold.
  *
  * So one cue alone rarely flags, and the message that completes a pattern is the one flagged.
+ *
+ * With a [stageModel] and a [fusion] config the cues of a message are the fused ones
+ * (SPEC-v2.1.md 1.4). In shadow mode the model only reports its scores; cues stay rule cues.
  */
 class FlagEngine(
     private val cueSet: CueSet,
     private val thresholds: Thresholds,
     private val maxChats: Int = 200,
+    private val stageModel: StageModel? = null,
+    private val fusion: FusionConfig = FusionConfig.OFF,
+    val burstGapMillis: Long = 10 * 60_000L,
+    val burstMaxMessages: Int = 6,
 ) {
-    private val windows = object : LinkedHashMap<String, ArrayDeque<Set<String>>>(16, 0.75f, true) {
+    /** One received message in a chat's window: its cues, the cues the model confirmed, and its time. */
+    private class Entry(val cues: Set<String>, val strong: Set<String>, val atMillis: Long)
+
+    private val windows = object : LinkedHashMap<String, ArrayDeque<Entry>>(16, 0.75f, true) {
         override fun removeEldestEntry(
-            eldest: MutableMap.MutableEntry<String, ArrayDeque<Set<String>>>?,
+            eldest: MutableMap.MutableEntry<String, ArrayDeque<Entry>>?,
         ): Boolean = size > maxChats
     }
+
+    /** Set once the model failed; from then on rules alone decide ("Basic protection"). */
+    @Volatile
+    var modelFailed: Boolean = false
+        private set
+
+    /** What the stage model does right now: OFF without a model or after a failure. */
+    val modelMode: FusionMode get() = if (stageModel == null || modelFailed) FusionMode.OFF else fusion.mode
 
     @Synchronized
     fun assess(event: MessageEvent): Assessment {
         if (event.direction == Direction.OUTGOING) return Assessment.NOT_SCORED
 
-        val cues = cueSet.match(event.text)
+        val ruleCues = cueSet.match(event.text)
+        val scores = modelScores(event.text)
+        val fused = if (scores != null && fusion.mode == FusionMode.ON) CueFusion.fuse(ruleCues, scores, fusion) else null
+        val cues = fused?.cues ?: ruleCues
         val window = windows.getOrPut(event.contactKey) { ArrayDeque() }
-        window.addLast(cues)
+        window.addLast(Entry(cues, fused?.strong ?: emptySet(), event.sentAtMillis ?: event.observedAtMillis))
         while (window.size > thresholds.windowMessages) window.removeFirst()
-        if (cues.isEmpty()) return Assessment.NO_CUE
+        if (cues.isEmpty()) return if (scores == null) Assessment.NO_CUE else Assessment.NO_CUE.copy(modelScores = scores)
 
-        val scores = RuleScorer.score(window)
+        val burst = burst(window, event.isGroup)
+        val burstCues = burst.flatMapTo(LinkedHashSet()) { it.cues }
+        val strong = if (fused != null) burst.flatMapTo(LinkedHashSet()) { it.strong } else null
+        val modelOnly = fused?.modelOnly ?: emptySet()
+
+        val windowScores = RuleScorer.score(window.map { it.cues })
         val type = ThreatType.entries
             .filter { t -> cues.any { it in t.cues } }
-            .maxByOrNull { scores[it] - thresholds.byType.getValue(it) }
-            ?: return Assessment(true, 0.0, false, null, cues.toList(), scores.cues)
-        val confidence = scores[type]
+            .maxByOrNull { windowScores[it] - thresholds.byType.getValue(it) }
+            ?: return Assessment(true, 0.0, false, null, cues.toList(), windowScores.cues, burstCues, strong, modelOnly, scores)
+        val confidence = windowScores[type]
         return Assessment(
             scored = true,
             confidence = confidence,
             flagged = confidence >= thresholds.byType.getValue(type),
             type = type,
             cues = cues.toList(),
-            windowCues = scores.cues,
+            windowCues = windowScores.cues,
+            burstCues = burstCues,
+            strongCues = strong,
+            modelOnlyCues = modelOnly,
+            modelScores = scores,
         )
+    }
+
+    /** The model must never take the detector down: any failure switches to rules alone. */
+    private fun modelScores(text: String): List<Float>? {
+        val model = stageModel ?: return null
+        if (fusion.mode == FusionMode.OFF || modelFailed) return null
+        return try {
+            val p = model.scores(text)
+            if (p == null || p.size != StageLabel.entries.size) {
+                modelFailed = true
+                null
+            } else {
+                p.toList()
+            }
+        } catch (e: Exception) {
+            modelFailed = true
+            null
+        }
+    }
+
+    /**
+     * The newest messages that belong together in time. A reply of the child does not end a
+     * burst: a frightened "please don't" in the middle of the script must not hide it.
+     */
+    private fun burst(window: ArrayDeque<Entry>, isGroup: Boolean): List<Entry> {
+        val newest = window.last()
+        if (isGroup) return listOf(newest)
+        val out = ArrayList<Entry>()
+        var next = newest
+        for (i in window.indices.reversed()) {
+            val entry = window[i]
+            if (out.size >= burstMaxMessages) break
+            // Old messages seen late (scrolling up) carry old times; a jump either way ends the burst.
+            if (kotlin.math.abs(next.atMillis - entry.atMillis) > burstGapMillis) break
+            out.add(entry)
+            next = entry
+        }
+        return out
     }
 
     @Synchronized

@@ -6,7 +6,13 @@ import org.json.JSONObject
 /** What a button on a guide step does. A fixed list: the files cannot invent behaviour. */
 enum class ActionKind(val key: String) {
     NEXT("next"), JUMP("jump"), EVIDENCE("evidence"), OPEN_CHAT_APP("open_chat_app"),
-    TAKE_IT_DOWN("take_it_down"), REPORT("report"), CALL("call"), HAND_OFF("hand_off"), DONE("done");
+    TAKE_IT_DOWN("take_it_down"), REPORT("report"), CALL("call"), HAND_OFF("hand_off"), DONE("done"),
+
+    /** Opens the side topic [GuideAction.to]; the child comes back to this step afterwards. */
+    TOPIC("topic"),
+
+    /** "Just show me the steps": go on, and from here on show the plain steps without side topics. */
+    COMPACT("compact");
 
     companion object {
         fun fromKey(key: String): ActionKind? = entries.firstOrNull { it.key == key }
@@ -38,8 +44,19 @@ data class GuideStep(
 /**
  * The steps after "needs help" (SPEC-v2.md 5): fixed, pre-written texts in a fixed order, one
  * file per scenario and language. Which steps a child sees depends on their answers.
+ *
+ * [steps] are the backbone and keep their order. [topics] are short side answers ("I'm scared",
+ * "I already paid") a child can open from a step and return from (SPEC-v2.1.md 2). They are
+ * written texts like everything else; nothing is generated.
  */
-data class Guide(val id: String, val version: Int, val draft: Boolean, val steps: List<GuideStep>) {
+data class Guide(
+    val id: String,
+    val version: Int,
+    val draft: Boolean,
+    val steps: List<GuideStep>,
+    val topics: List<GuideStep> = emptyList(),
+) {
+    fun topic(id: String?): GuideStep? = topics.firstOrNull { it.id == id }
 
     /** The steps for these answers, in order. */
     fun select(flags: Set<QFlag>, unsureOn: Set<String>): List<GuideStep> {
@@ -72,6 +89,7 @@ data class Guide(val id: String, val version: Int, val draft: Boolean, val steps
                 when (a.kind) {
                     ActionKind.JUMP -> if (a.to !in ids) errors += "$at: jump to missing step '${a.to}'"
                     ActionKind.CALL -> if (a.number !in NUMBERS) errors += "$at: call to '${a.number}' not allowed"
+                    ActionKind.TOPIC -> if (topic(a.to) == null) errors += "$at: missing topic '${a.to}'"
                     else -> Unit
                 }
             }
@@ -81,6 +99,34 @@ data class Guide(val id: String, val version: Int, val draft: Boolean, val steps
         }
         if (steps.isNotEmpty() && steps.last().actions.none { it.kind == ActionKind.DONE }) {
             errors += "$id: last step has no done action"
+        }
+        errors += validateTopics(ids)
+        return errors
+    }
+
+    /** A side topic is a short answer with a way back; it cannot branch further or end the guide. */
+    private fun validateTopics(stepIds: List<String>): List<String> {
+        val errors = ArrayList<String>()
+        val topicIds = topics.map { it.id }
+        if (topicIds.toSet().size != topicIds.size) errors += "$id: duplicate topic ids"
+        val opened = steps.flatMap { s -> s.actions.filter { it.kind == ActionKind.TOPIC }.mapNotNull { it.to } }.toSet()
+        for (t in topics) {
+            val at = "$id/topic ${t.id}"
+            if (t.id in stepIds) errors += "$at: same id as a step"
+            if (t.id !in opened) errors += "$at: no step opens it"
+            if (t.title.isBlank() || t.body.isBlank()) errors += "$at: empty title or body"
+            if (t.icon !in ICONS) errors += "$at: unknown icon '${t.icon}'"
+            if (t.showIf != null || t.frontIfFlag != null || t.extraCue != null) errors += "$at: a topic has no conditions"
+            if (t.actions.none { it.kind == ActionKind.NEXT }) errors += "$at: no way back (next)"
+            for (a in t.actions) {
+                if (a.label.isBlank()) errors += "$at: action without label"
+                when (a.kind) {
+                    ActionKind.NEXT -> Unit
+                    ActionKind.CALL -> if (a.number !in NUMBERS) errors += "$at: call to '${a.number}' not allowed"
+                    ActionKind.JUMP -> if (a.to !in stepIds) errors += "$at: jump to missing step '${a.to}'"
+                    else -> errors += "$at: action '${a.kind.key}' is not allowed in a topic"
+                }
+            }
         }
         return errors
     }
@@ -94,41 +140,45 @@ data class Guide(val id: String, val version: Int, val draft: Boolean, val steps
 
         fun fromJson(json: String): Guide {
             val root = JSONObject(json)
-            val arr = root.getJSONArray("steps")
-            val steps = (0 until arr.length()).map { i ->
-                val s = arr.getJSONObject(i)
-                val extra = s.optJSONObject("extra")
-                val show = s.optJSONObject("show_if")
-                val actions = s.getJSONArray("actions")
-                GuideStep(
-                    id = s.getString("id"),
-                    icon = s.getString("icon"),
-                    title = s.getString("title"),
-                    body = s.getString("body"),
-                    extraCue = extra?.getString("if_cue"),
-                    extraText = extra?.getString("text"),
-                    showIf = show?.let {
-                        val flags = it.optJSONArray("any_flag")
-                        ShowIf(
-                            if (flags == null) emptySet() else (0 until flags.length()).map(flags::getString).toSet(),
-                            it.optString("or_unsure_on").ifEmpty { null },
-                        )
-                    },
-                    frontIfFlag = s.optString("front_if_flag").ifEmpty { null },
-                    frontTitle = s.optString("front_title").ifEmpty { null },
-                    actions = (0 until actions.length()).map { j ->
-                        val a = actions.getJSONObject(j)
-                        GuideAction(
-                            kind = ActionKind.fromKey(a.getString("kind"))
-                                ?: throw IllegalArgumentException("unknown action kind '${a.getString("kind")}'"),
-                            label = a.getString("label"),
-                            to = a.optString("to").ifEmpty { null },
-                            number = a.optString("number").ifEmpty { null },
-                        )
-                    },
-                )
-            }
-            return Guide(root.getString("id"), root.getInt("version"), root.optBoolean("draft", false), steps)
+            return Guide(
+                root.getString("id"), root.getInt("version"), root.optBoolean("draft", false),
+                steps = parseSteps(root.getJSONArray("steps")),
+                topics = root.optJSONArray("topics")?.let(::parseSteps) ?: emptyList(),
+            )
+        }
+
+        private fun parseSteps(arr: org.json.JSONArray): List<GuideStep> = (0 until arr.length()).map { i ->
+            val s = arr.getJSONObject(i)
+            val extra = s.optJSONObject("extra")
+            val show = s.optJSONObject("show_if")
+            val actions = s.getJSONArray("actions")
+            GuideStep(
+                id = s.getString("id"),
+                icon = s.getString("icon"),
+                title = s.getString("title"),
+                body = s.getString("body"),
+                extraCue = extra?.getString("if_cue"),
+                extraText = extra?.getString("text"),
+                showIf = show?.let {
+                    val flags = it.optJSONArray("any_flag")
+                    ShowIf(
+                        if (flags == null) emptySet() else (0 until flags.length()).map(flags::getString).toSet(),
+                        it.optString("or_unsure_on").ifEmpty { null },
+                    )
+                },
+                frontIfFlag = s.optString("front_if_flag").ifEmpty { null },
+                frontTitle = s.optString("front_title").ifEmpty { null },
+                actions = (0 until actions.length()).map { j ->
+                    val a = actions.getJSONObject(j)
+                    GuideAction(
+                        kind = ActionKind.fromKey(a.getString("kind"))
+                            ?: throw IllegalArgumentException("unknown action kind '${a.getString("kind")}'"),
+                        label = a.getString("label"),
+                        to = a.optString("to").ifEmpty { null },
+                        number = a.optString("number").ifEmpty { null },
+                    )
+                },
+            )
         }
     }
 }
@@ -144,6 +194,8 @@ data class Openers(
     val finished: String,
     /** Scenario key -> "Hey, this looks like it could be ___. Is that right?" */
     val byScenario: Map<String, String>,
+    /** Label of the way to the support step that every guide screen offers. Empty: not offered. */
+    val talk: String = "",
 ) {
     companion object {
         fun fromJson(json: String): Openers {
@@ -156,6 +208,7 @@ data class Openers(
                 noEnd = root.getString("no_end"),
                 finished = root.getString("finished"),
                 byScenario = o.keys().asSequence().associateWith(o::getString),
+                talk = root.optString("talk"),
             )
         }
     }

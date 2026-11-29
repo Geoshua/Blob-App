@@ -38,6 +38,37 @@
             </intent-filter>
         </activity>
 
+        <!-- The app's own child-facing screens, in the "Still water" design (SPEC-v2.md 3). -->
+        <activity android:name=".ui.SettingsActivity" android:exported="false" />
+        <activity android:name=".ui.HelpActivity" android:exported="false" />
+        <!-- What the child types lives in memory only: the screen handles rotation itself instead
+             of being rebuilt, and stays out of the recent-apps list (SPEC-v2.1.md 3). -->
+        <activity
+            android:name=".ui.ReportActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- The report filled from a saved chat (SPEC-v2.1.md 3). Shows message text, so it stays
+             out of the recent-apps list; the screen itself sets FLAG_SECURE. -->
+        <activity
+            android:name=".ui.EvidenceReportActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Hands report.pdf to the share sheet. Nothing else is reachable through it. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.reports"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/report_paths" />
+        </provider>
+
         <service
             android:name=".capture.NotificationReaderService"
             android:exported="true"

@@ -21,6 +21,15 @@
           "kind": "jump",
           "to": "support",
           "label": "Jetzt mit jemandem reden"
+        },
+        {
+          "kind": "topic",
+          "to": "scared",
+          "label": "Ich habe Angst"
+        },
+        {
+          "kind": "compact",
+          "label": "Zeig mir nur die Schritte"
         }
       ]
     },
@@ -56,7 +65,7 @@
       "id": "block",
       "icon": "user-x",
       "title": "Blockiere und melde das Konto",
-      "body": "Wenn der Chat gespeichert ist, kannst du blockieren. Öffne den Chat und tipp oben auf den Namen. Tipp auf Melden und dann auf Blockieren.",
+      "body": "Wenn der Chat gespeichert ist, kannst du blockieren. Öffne den Chat und tipp oben auf den Namen. Tipp auf Melden und dann auf Blockieren. Lösch bitte nicht dein eigenes Konto.",
       "actions": [
         {
           "kind": "open_chat_app",
@@ -81,6 +90,11 @@
         {
           "kind": "next",
           "label": "Weiter"
+        },
+        {
+          "kind": "topic",
+          "to": "parents",
+          "label": "Brauche ich meine Eltern dafür?"
         }
       ]
     },
@@ -105,6 +119,32 @@
         {
           "kind": "done",
           "label": "Fertig"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "scared",
+      "icon": "heart",
+      "title": "Angst zu haben ist okay",
+      "body": "Das ist verständlich. Den meisten geht es so. Das Gefühl kommt in Wellen, und diese geht vorbei.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "icon": "users",
+      "title": "Du kannst das selbst machen",
+      "body": "Du kannst selbst mit der Polizei sprechen. Du kannst auch jemanden mitnehmen, dem du vertraust.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
         }
       ]
     }

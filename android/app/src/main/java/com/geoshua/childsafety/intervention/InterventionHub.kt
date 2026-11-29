@@ -1,5 +1,13 @@
 package com.geoshua.childsafety.intervention
 
+import android.accessibilityservice.AccessibilityService
+import android.content.Intent
+import android.view.Choreographer
+import com.geoshua.childsafety.core.evidence.CaptureRefusal
+import com.geoshua.childsafety.evidence.CaptureResult
+import com.geoshua.childsafety.evidence.CaseRepo
+import com.geoshua.childsafety.evidence.EvidenceCapturer
+import com.geoshua.childsafety.ui.EvidenceReportActivity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -29,6 +37,7 @@ import com.geoshua.childsafety.core.risk.RiskEngine
 import com.geoshua.childsafety.core.risk.RiskState
 import com.geoshua.childsafety.core.risk.RiskStore
 import com.geoshua.childsafety.core.risk.Scenario
+import com.geoshua.childsafety.ui.BuddySettings
 import java.io.File
 import java.io.IOException
 
@@ -58,6 +67,31 @@ object InterventionHub : CheckInOverlay.Callbacks {
 
     /** The check-in on screen: its questions, answers and guide position. Memory only. */
     private var session: CheckInSession? = null
+
+    /** The child tapped "Save the chat": the capture bar is up instead of the dialog (SPEC-v2.1.md 4.3). */
+    private var capturing = false
+
+    /** The evidence report page is in front: the overlay blob steps aside (SPEC-v2.1.md 3). */
+    private var reportInFront = false
+
+    private val reportHost = object : EvidenceReportActivity.Host {
+        override fun onReportShown() {
+            reportInFront = true
+            overlay?.setHidden(true)
+        }
+
+        override fun onReportHidden() {
+            reportInFront = false
+        }
+
+        override fun onReportDone(wantsSupport: Boolean) {
+            reportInFront = false
+            // "Want to talk to someone now?" answered with yes: the guide continues at the support step.
+            if (wantsSupport && session?.act(GuideAction(ActionKind.JUMP, "", to = "support")) == null && session != null) {
+                apply(controller.onOpen())
+            }
+        }
+    }
 
     /** For the debug screen: the last decision other than None. */
     @Volatile
@@ -103,6 +137,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
         this.overlay = overlay.also { it.callbacks = this }
         this.env = env
         if (voice == null) voice = VoicePlayer(overlay.context)
+        EvidenceReportActivity.host = reportHost
         startTicking()
     }
 
@@ -132,7 +167,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
             apply(controller.tick(now, e))
             if (controller.shown) {
                 if (e.blocked) voice?.stop()
-                overlay?.setHidden(e.blocked)
+                overlay?.setHidden(e.blocked || reportInFront)
                 overlay?.setKeyboardTop(e.keyboardTop)
             }
             if (controller.needsTicks) main.postDelayed(this, TICK_MS) else ticking = false
@@ -158,10 +193,12 @@ object InterventionHub : CheckInOverlay.Callbacks {
                 render(autoPlay = true)
             }
             Effect.PutAway -> {
+                capturing = false
                 voice?.stop()
                 overlay?.putAway()
             }
             Effect.Hide -> {
+                capturing = false
                 voice?.stop()
                 overlay?.hide()
                 session = null // answers and flags are gone with it
@@ -190,6 +227,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
 
     /** Draws the session's current screen and, where it is safe, starts reading it. */
     private fun render(autoPlay: Boolean) {
+        capturing = false
         val context = app ?: return
         val s = session
         if (s == null) {
@@ -199,8 +237,9 @@ object InterventionHub : CheckInOverlay.Callbacks {
         val lang = HandOff.language(context).key
         val v = voice
         v?.stop()
-        val hasVoice = v?.available(lang) == true
-        val play = autoPlay && v?.shouldAutoPlay(lang) == true
+        // Per screen, not per language: a screen without a recorded line gets no speaker button.
+        val hasVoice = v?.hasClip(lang, VoiceScript.forScreen(s.screen)) == true
+        val play = autoPlay && hasVoice && v?.shouldAutoPlay(lang) == true
         overlay?.showScreen(s.screen, supportedActions(), voice = hasVoice, speaking = play)
         if (play) speak(s.screen, lang)
     }
@@ -210,9 +249,10 @@ object InterventionHub : CheckInOverlay.Callbacks {
         overlay?.setSpeaking(voice?.playing == true)
     }
 
-    /** Evidence and the police report come with the next build stages; their buttons stay hidden. */
     private fun supportedActions(): Set<ActionKind> = buildSet {
-        addAll(listOf(ActionKind.NEXT, ActionKind.JUMP, ActionKind.DONE, ActionKind.CALL, ActionKind.OPEN_CHAT_APP, ActionKind.TAKE_IT_DOWN))
+        add(ActionKind.EVIDENCE) // "Save the chat": only ever started by this button (SPEC-v2.1.md 4.1)
+        addAll(listOf(ActionKind.NEXT, ActionKind.JUMP, ActionKind.DONE, ActionKind.CALL, ActionKind.OPEN_CHAT_APP, ActionKind.TAKE_IT_DOWN, ActionKind.REPORT))
+        addAll(listOf(ActionKind.TOPIC, ActionKind.COMPACT)) // side topics and "just the steps" (SPEC-v2.1.md 2)
         if (HandOff.helpPageAvailable) add(ActionKind.HAND_OFF)
     }
 
@@ -260,9 +300,18 @@ object InterventionHub : CheckInOverlay.Callbacks {
             ActionKind.CALL -> HandOff.dial(context, external.number.orEmpty())
             ActionKind.OPEN_CHAT_APP -> HandOff.openChatApp(context, offer?.app?.packages ?: AppId.entries.flatMap { it.packages })
             ActionKind.TAKE_IT_DOWN -> HandOff.openTakeItDown(context, HandOff.language(context))
+            ActionKind.EVIDENCE -> {
+                startCapture()
+                return
+            }
+            // With a saved chat the report is filled from it; without one the child types it.
+            ActionKind.REPORT -> openEvidenceReport(context, offer) || HandOff.openReport(context, offer?.scenario, offer?.app)
             ActionKind.HAND_OFF -> offer != null && HandOff.openHelpPage(
                 context,
-                Payload(scenario = offer.scenario, flags = s.flags, language = HandOff.language(context), platform = offer.app),
+                Payload(
+                    scenario = offer.scenario, flags = s.flags, language = HandOff.language(context),
+                    region = BuddySettings.load(context).region, platform = offer.app,
+                ),
             )
             else -> false
         }
@@ -270,11 +319,86 @@ object InterventionHub : CheckInOverlay.Callbacks {
         if (opened) apply(controller.onPutAway())
     }
 
+    // --- evidence (SPEC-v2.1.md 4) --------------------------------------------------------------
+
+    private fun savedViews(context: Context): Int = try {
+        CaseRepo.get(context).count()
+    } catch (e: Exception) {
+        Log.w(TAG, "evidence case unreadable: ${e.javaClass.simpleName}")
+        0
+    }
+
+    /** The dialog makes room for the chat; nothing is saved until the child taps "Save this view". */
+    private fun startCapture() {
+        val context = app ?: return
+        voice?.stop()
+        capturing = true
+        overlay?.showCapture(savedViews(context), note = null)
+    }
+
+    /** One tap, one masked copy of the chat on screen. The blob and the bar are not in it. */
+    override fun onCaptureSave() {
+        val context = app ?: return
+        val o = overlay ?: return
+        val service = o.context as? AccessibilityService ?: return
+        if (!capturing) return
+        o.hideForShot()
+        // Two frames, so the windows are really gone from the screen before the picture is taken.
+        val frames = Choreographer.getInstance()
+        frames.postFrameCallback {
+            frames.postFrameCallback {
+                EvidenceCapturer(context).capture(
+                    service,
+                    cueNames = controller.offer?.cues?.sorted() ?: emptyList(),
+                    onShotTaken = { overlay?.showAfterShot() },
+                ) { result ->
+                    if (!capturing) return@capture
+                    val text = BuddySettings.localized(context)
+                    val note = when (result) {
+                        is CaptureResult.Saved -> null
+                        is CaptureResult.Refused -> when (result.reason) {
+                            CaptureRefusal.TOO_SOON, CaptureRefusal.BUSY -> null
+                            CaptureRefusal.CASE_FULL -> text.getString(R.string.capture_full)
+                            CaptureRefusal.NOT_A_CHAT_APP -> text.getString(R.string.capture_open_chat)
+                            else -> text.getString(R.string.capture_retry)
+                        }
+                    }
+                    overlay?.showCapture(savedViews(context), note)
+                }
+            }
+        }
+    }
+
+    /** "Done": back to the guide, one step further. */
+    override fun onCaptureDone() {
+        if (!capturing) return
+        capturing = false
+        session?.act(GuideAction(ActionKind.NEXT, ""))
+        render(autoPlay = true)
+    }
+
+    /** False if there is no saved chat to build the report from (or the page could not open). */
+    private fun openEvidenceReport(context: Context, offer: Offer?): Boolean {
+        if (savedViews(context) == 0) return false
+        val pictures = offer?.scenario in setOf(Scenario.SEXTORTION, Scenario.IMAGE_PRESSURE, Scenario.UNWANTED_IMAGE)
+        return try {
+            context.startActivity(
+                Intent(context, EvidenceReportActivity::class.java)
+                    .putExtra(EvidenceReportActivity.EXTRA_APP_PACKAGE, offer?.app?.packages?.firstOrNull())
+                    .putExtra(EvidenceReportActivity.EXTRA_THREAT, if (pictures) "PICTURES" else "HARM")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            true
+        } catch (e: android.content.ActivityNotFoundException) {
+            false
+        }
+    }
+
     override fun onTrust() {
         val context = app ?: return
         controller.offer?.let { risk?.markTrusted(it.contactKey, System.currentTimeMillis()) }
         voice?.stop()
-        overlay?.showMessage(context.getString(R.string.checkin_trust_saved))
+        overlay?.showMessage(BuddySettings.localized(context).getString(R.string.checkin_trust_saved))
     }
 
     override fun onFinish() = apply(controller.onClose(System.currentTimeMillis()))

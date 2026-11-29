@@ -53,6 +53,12 @@ class VoicePlayer(context: Context) {
 
     fun available(lang: String): Boolean = manifest.hasLanguage(lang)
 
+    /**
+     * Whether any of [texts] has a recording. Only chosen calming lines are voiced
+     * (tools/voice/voices.json, "voiced"), so most screens have none and show no speaker button.
+     */
+    fun hasClip(lang: String, texts: List<String>): Boolean = texts.any { manifest.fileFor(lang, it) != null }
+
     /** The child's own switch: "read everything to me". */
     var readAloud: Boolean
         get() = prefs.getBoolean(KEY_READ_ALOUD, false)

@@ -65,6 +65,14 @@ class CheckInSession(
     private var stepIndex = 0
     private var page = 0
 
+    /** The side topic on screen, if the child opened one from the current step. */
+    private var topic: GuideStep? = null
+    private val seenTopics = HashSet<String>()
+
+    /** "Just show me the steps": the plain backbone, no side topics offered any more. */
+    var compact = false
+        private set
+
     var screen: Screen = openers.byScenario[scenarioKey]?.takeIf { urgent }
         ?.let { Screen.Opener(it, openers.yes, openers.no, openers.unsure) }
         ?: questionScreen()
@@ -105,6 +113,7 @@ class CheckInSession(
             }
             is Screen.Step -> {
                 if (page > 0) page--
+                else if (topic != null) leaveTopic()
                 else {
                     if (s.index == 0) return false
                     stepIndex--
@@ -125,9 +134,20 @@ class CheckInSession(
     fun act(action: GuideAction): GuideAction? {
         val current = screen as? Screen.Step ?: return null
         when (action.kind) {
-            ActionKind.NEXT -> {
+            ActionKind.TOPIC -> {
+                val opened = guide.topic(action.to) ?: return null
+                topic = opened
+                page = 0
+                screen = stepScreen()
+            }
+            ActionKind.NEXT, ActionKind.COMPACT -> {
+                if (action.kind == ActionKind.COMPACT) compact = true
                 if (!current.lastPage) {
                     page++
+                    screen = stepScreen()
+                } else if (topic != null) {
+                    // Back to the step the child came from, at its buttons.
+                    leaveTopic()
                     screen = stepScreen()
                 } else if (stepIndex < steps.lastIndex) {
                     stepIndex++
@@ -138,6 +158,8 @@ class CheckInSession(
             ActionKind.JUMP -> {
                 val i = steps.indexOfFirst { it.id == action.to }
                 if (i >= 0) {
+                    topic?.let { seenTopics += it.id }
+                    topic = null
                     stepIndex = i
                     page = 0
                     screen = stepScreen()
@@ -164,19 +186,46 @@ class CheckInSession(
         return if (steps.isEmpty()) Screen.Finished(openers.finished) else stepScreen()
     }
 
+    private fun leaveTopic() {
+        topic?.let { seenTopics += it.id }
+        topic = null
+        page = Int.MAX_VALUE // the last card of the step, where its buttons are
+    }
+
+    /**
+     * The buttons a screen really shows (SPEC-v2.1.md 2.3): a side topic is offered once and not
+     * at all in compact mode, and every screen has a way to the support step.
+     */
+    private fun withChatActions(step: GuideStep): GuideStep {
+        val shown = step.actions.filter { a ->
+            when (a.kind) {
+                ActionKind.TOPIC -> !compact && a.to !in seenTopics
+                ActionKind.COMPACT -> !compact
+                else -> true
+            }
+        }
+        val needsTalk = openers.talk.isNotBlank() && step.id != SUPPORT && steps.any { it.id == SUPPORT } &&
+            shown.none { it.kind == ActionKind.JUMP && it.to == SUPPORT }
+        val talk = if (needsTalk) listOf(GuideAction(ActionKind.JUMP, openers.talk, to = SUPPORT)) else emptyList()
+        return step.copy(actions = shown + talk)
+    }
+
     private fun stepScreen(): Screen {
-        val step = steps[stepIndex]
+        val side = topic
+        val step = withChatActions(side ?: steps[stepIndex])
         val extra = step.extraFor(cues)
         val cards = Cards.split(step.body) + listOfNotNull(extra)
         page = page.coerceIn(0, cards.lastIndex)
         return Screen.Step(
             stepIndex, steps.size, step, extra,
-            canGoBack = stepIndex > 0 || page > 0,
+            canGoBack = stepIndex > 0 || page > 0 || side != null,
             page = page, pages = cards.size, text = cards[page],
             isNote = extra != null && page == cards.lastIndex,
         )
     }
 }
+
+private const val SUPPORT = "support"
 
 /**
  * Keeps the dialog small: a long text is cut at sentence ends into cards of at most

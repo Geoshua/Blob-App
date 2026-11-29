@@ -21,6 +21,20 @@
           "kind": "jump",
           "to": "support",
           "label": "Jetzt mit jemandem reden"
+        },
+        {
+          "kind": "topic",
+          "to": "scared",
+          "label": "Ich habe Angst"
+        },
+        {
+          "kind": "topic",
+          "to": "safety",
+          "label": "Ich fühle mich nicht sicher"
+        },
+        {
+          "kind": "compact",
+          "label": "Zeig mir nur die Schritte"
         }
       ]
     },
@@ -33,6 +47,11 @@
         {
           "kind": "next",
           "label": "Verstanden"
+        },
+        {
+          "kind": "topic",
+          "to": "paid_already",
+          "label": "Ich habe schon gezahlt"
         }
       ]
     },
@@ -56,7 +75,7 @@
       "id": "block",
       "icon": "user-x",
       "title": "Blockiere und melde das Konto",
-      "body": "Wenn der Chat gespeichert ist, kannst du blockieren. Öffne den Chat und tipp oben auf den Namen. Tipp auf Melden und dann auf Blockieren.",
+      "body": "Wenn der Chat gespeichert ist, kannst du blockieren. Öffne den Chat und tipp oben auf den Namen. Tipp auf Melden und dann auf Blockieren. Lösch bitte nicht dein eigenes Konto.",
       "actions": [
         {
           "kind": "open_chat_app",
@@ -81,6 +100,11 @@
         {
           "kind": "next",
           "label": "Weiter"
+        },
+        {
+          "kind": "topic",
+          "to": "parents",
+          "label": "Brauche ich meine Eltern dafür?"
         }
       ]
     },
@@ -105,6 +129,61 @@
         {
           "kind": "done",
           "label": "Fertig"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "scared",
+      "icon": "heart",
+      "title": "Angst zu haben ist okay",
+      "body": "Das ist verständlich. Den meisten geht es so. Das Gefühl kommt in Wellen, und diese geht vorbei.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "icon": "shield",
+      "title": "Deine Sicherheit geht vor",
+      "body": "Wenn du gerade in Gefahr bist, ruf 110 an. Geh, wenn es geht, dorthin, wo andere Menschen sind.",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "110 anrufen"
+        },
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "paid_already",
+      "icon": "heart",
+      "title": "Das ist okay",
+      "body": "Viele zahlen, wenn sie Angst haben. Du bekommst deswegen keinen Ärger. Wer noch einmal zahlt, bekommt meistens neue Forderungen. Schick deshalb bitte nichts mehr. Hast du mit Karte oder App gezahlt? Dann sag es deiner Bank oder dem Support der App. Manchmal können sie helfen.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "icon": "users",
+      "title": "Du kannst das selbst machen",
+      "body": "Du kannst selbst mit der Polizei sprechen. Du kannst auch jemanden mitnehmen, dem du vertraust.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
         }
       ]
     }

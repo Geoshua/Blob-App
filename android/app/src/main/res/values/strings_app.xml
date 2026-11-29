@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's own child-facing screens: settings, who can help, police report (SPEC-v2.md 3.5, 8; SPEC-v2.1.md 3).
+     Sentence case, no exclamation marks, buttons without a final period. Reading level of a 10-year-old.
+     Draft wording: needs the same review as the guide texts. -->
+<resources>
+    <string name="nav_help">Who can help</string>
+    <string name="nav_report">Prepare a police report</string>
+    <string name="nav_settings">Settings</string>
+    <string name="open_failed">Nothing on this phone can open that</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_intro">Tell me a little about you, so I can help better. You can skip all of it.</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_why">I write and speak in this language.</string>
+    <string name="settings_language_system">Same as my phone</string>
+    <string name="settings_region">Where you live</string>
+    <string name="settings_region_why">Only the federal state. It tells me which police page is the right one. I never ask for your town or address here.</string>
+    <string name="settings_region_change">Change</string>
+    <string name="settings_gender">How should I talk to you?</string>
+    <string name="settings_gender_why">Some languages use different words for girls and boys. I only use this to pick the right words.</string>
+    <string name="settings_gender_girl">As a girl</string>
+    <string name="settings_gender_boy">As a boy</string>
+    <string name="settings_gender_other">Neither fits</string>
+    <string name="settings_prefer_not">I\'d rather not say</string>
+    <string name="settings_private">These choices stay on this phone. Nothing is sent anywhere.</string>
+
+    <!-- Who can help -->
+    <string name="help_title">Who can help</string>
+    <string name="help_buddy_line">You don\'t have to do this alone. These people help for free.</string>
+    <string name="help_emergency_title">In danger right now?</string>
+    <string name="help_emergency_body">Call the police on 110. Go to a place where other people are.</string>
+    <string name="help_call">Call %1$s</string>
+    <string name="help_open_site">Open the website</string>
+    <string name="help_reveals_number">A phone call can show your number to the person who answers.</string>
+    <string name="help_talk_heading">Talk to someone</string>
+    <string name="help_more_heading">More you can do</string>
+
+    <string name="contact_krisenchat_name">krisenchat</string>
+    <string name="contact_krisenchat_body">Write with a counsellor in a chat. For everyone under 25.</string>
+    <string name="contact_krisenchat_hours">Day and night</string>
+    <string name="contact_nummer_gegen_kummer_name">Nummer gegen Kummer</string>
+    <string name="contact_nummer_gegen_kummer_body">A helpline for children and teenagers. Free and anonymous. It doesn\'t show on the phone bill.</string>
+    <string name="contact_nummer_gegen_kummer_hours">Monday to Saturday, 14:00 to 20:00</string>
+    <string name="contact_hilfe_telefon_name">Hilfe-Telefon Sexueller Missbrauch</string>
+    <string name="contact_hilfe_telefon_body">People who know a lot about sexual pressure and abuse. Free and anonymous.</string>
+    <string name="contact_hilfe_telefon_hours">Not open all day. The times are on their website.</string>
+    <string name="contact_juuuport_name">JUUUPORT</string>
+    <string name="contact_juuuport_body">Young people answer your questions about trouble online. An answer takes about two days.</string>
+    <string name="contact_juuuport_hours">Write any time</string>
+    <string name="contact_take_it_down_name">Take It Down</string>
+    <string name="contact_take_it_down_body">Helps to stop a picture of you from spreading. The picture itself is never uploaded.</string>
+    <string name="contact_take_it_down_hours">Any time</string>
+    <string name="contact_onlinewache_name">Report it to the police online</string>
+    <string name="contact_onlinewache_body">The Onlinewache is the police\'s website for reports. A report is not anonymous. You decide if you make one.</string>
+    <string name="contact_onlinewache_state">On the page, choose: %1$s</string>
+    <string name="contact_onlinewache_no_state">The page first asks for your federal state.</string>
+    <string name="contact_onlinewache_open">Open the police page</string>
+    <string name="contact_onlinewache_prepare">Prepare my report first</string>
+
+    <!-- Police report -->
+    <string name="report_title">My report</string>
+    <string name="report_leave">Leave</string>
+    <string name="report_next">Next</string>
+    <string name="report_step_of">Step %1$d of %2$d</string>
+
+    <string name="report_intro_line">Before we start: you decide. I only help you get ready.</string>
+    <string name="report_intro_heading">What a police report means</string>
+    <string name="report_intro_1">It is not anonymous. The police need your name.</string>
+    <string name="report_intro_2">They will want to see the chat. Please don\'t delete it.</string>
+    <string name="report_intro_3">You can bring someone you trust.</string>
+    <string name="report_intro_4">This app sends nothing. You send the report yourself, when you want.</string>
+    <string name="report_intro_start">Start</string>
+    <string name="report_intro_talk_first">Talk to someone first</string>
+
+    <string name="report_what_line">Tell me what happened. Fill in what you know. You can leave things empty.</string>
+    <string name="report_platform">Which app was it?</string>
+    <string name="report_account">Username of the other account</string>
+    <string name="report_account_hint">As it is written in the app</string>
+    <string name="report_threat">What happened?</string>
+    <string name="report_threat_sextortion">Someone threatens to share pictures of me</string>
+    <string name="report_threat_image_pressure">Someone pushes me to send pictures</string>
+    <string name="report_threat_unwanted_image">Someone sent me sexual pictures I didn\'t want</string>
+    <string name="report_threat_grooming">An adult writes to me in a sexual way</string>
+    <string name="report_threat_blackmail">Someone threatens me or wants money</string>
+    <string name="report_threat_other">Something else</string>
+    <string name="report_first_contact">When did they first write to you?</string>
+    <string name="report_first_threat">When did the first threat come?</string>
+    <string name="report_last_message">When was the last message?</string>
+    <string name="report_when_hint">For example: 12 March, in the evening</string>
+
+    <string name="report_town_line">Add your town here. The police need it to know who is responsible.</string>
+    <string name="report_town">My town</string>
+    <string name="report_town_private">Your town goes only into the report. I don\'t keep it.</string>
+
+    <string name="report_pay_line">Did they ask for money or something else? Write it down here.</string>
+    <string name="report_pay_empty">Leave this empty if they asked for nothing.</string>
+    <string name="report_amount">How much?</string>
+    <string name="report_method">How should it be paid?</string>
+    <string name="report_method_hint">For example: PayPal, gift card, bank transfer</string>
+    <string name="report_deadline">Until when?</string>
+    <string name="report_pay_to">Where should it go?</string>
+    <string name="report_pay_to_hint">IBAN, PayPal link, wallet or e-mail</string>
+
+    <string name="report_statement_line">This is your statement. Change anything that\'s wrong.</string>
+    <string name="report_statement">Statement in German</string>
+    <string name="report_statement_why">The police form is in German, so the statement is too.</string>
+    <string name="report_statement_reset">Write it again from my answers</string>
+    <string name="report_translation">What it says</string>
+
+    <string name="report_send_line">Save it, then open the police page.</string>
+    <string name="report_send_heading">Your report is ready</string>
+    <string name="report_send_body">On the police page, copy your answers into the form. Nothing is sent until you send it there.</string>
+    <string name="report_copy">Copy the text</string>
+    <string name="report_copied">Copied</string>
+    <string name="report_share_pdf">Save or share as PDF</string>
+    <string name="report_share_title">Save or share my report</string>
+    <string name="report_pdf_failed">The PDF could not be made. You can still copy the text.</string>
+    <string name="report_pdf_expires">The PDF is removed from this app after one day.</string>
+
+    <string name="report_done_line">Done. Want to talk to someone now?</string>
+    <string name="report_done_heading">You did something hard</string>
+    <string name="report_done_body">Whatever you decide next is okay.</string>
+    <string name="report_done_talk">Show me who can help</string>
+    <string name="report_done_close">Close</string>
+</resources>

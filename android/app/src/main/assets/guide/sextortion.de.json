@@ -21,6 +21,15 @@
           "kind": "jump",
           "to": "support",
           "label": "Jetzt mit jemandem reden"
+        },
+        {
+          "kind": "topic",
+          "to": "scared",
+          "label": "Ich habe Angst"
+        },
+        {
+          "kind": "compact",
+          "label": "Zeig mir nur die Schritte"
         }
       ]
     },
@@ -33,6 +42,16 @@
         {
           "kind": "next",
           "label": "Verstanden"
+        },
+        {
+          "kind": "topic",
+          "to": "paid_already",
+          "label": "Ich habe schon gezahlt"
+        },
+        {
+          "kind": "topic",
+          "to": "what_if_shared",
+          "label": "Und wenn sie es trotzdem verschicken?"
         }
       ]
     },
@@ -56,7 +75,7 @@
       "id": "block",
       "icon": "user-x",
       "title": "Blockiere und melde das Konto",
-      "body": "Wenn der Chat gespeichert ist, kannst du blockieren. Öffne den Chat und tipp oben auf den Namen. Tipp auf Melden und dann auf Blockieren.",
+      "body": "Wenn der Chat gespeichert ist, kannst du blockieren. Öffne den Chat und tipp oben auf den Namen. Tipp auf Melden und dann auf Blockieren. Lösch bitte nicht dein eigenes Konto.",
       "actions": [
         {
           "kind": "open_chat_app",
@@ -103,6 +122,11 @@
         {
           "kind": "next",
           "label": "Weiter"
+        },
+        {
+          "kind": "topic",
+          "to": "parents",
+          "label": "Brauche ich meine Eltern dafür?"
         }
       ]
     },
@@ -127,6 +151,56 @@
         {
           "kind": "done",
           "label": "Fertig"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "scared",
+      "icon": "heart",
+      "title": "Angst zu haben ist okay",
+      "body": "Das ist verständlich. Den meisten geht es so. Das Gefühl kommt in Wellen, und diese geht vorbei.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "paid_already",
+      "icon": "heart",
+      "title": "Das ist okay",
+      "body": "Viele zahlen, wenn sie Angst haben. Du bekommst deswegen keinen Ärger. Wer noch einmal zahlt, bekommt meistens neue Forderungen. Schick deshalb bitte nichts mehr. Hast du mit Karte oder App gezahlt? Dann sag es deiner Bank oder dem Support der App. Manchmal können sie helfen.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "what_if_shared",
+      "icon": "heart",
+      "title": "Wenn sie es trotzdem verschicken",
+      "body": "Dann kann es gelöscht werden, und du bekommst dabei Hilfe. Das Verschicken ist ihre Straftat, nicht deine. Solche Konten geben oft auf, wenn niemand antwortet.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "icon": "users",
+      "title": "Du kannst das selbst machen",
+      "body": "Du kannst selbst mit der Polizei sprechen. Du kannst auch jemanden mitnehmen, dem du vertraust.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
         }
       ]
     }

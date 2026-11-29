@@ -15,12 +15,14 @@ data class RiskConfig(
     val groupFactor: Double,
     val peekScore: Double,
     val checkInScore: Double,
-    /** Any of these cue sets found together in a chat's window gives `Urgent(SEXTORTION)`. */
+    /** Any of these cue sets found together in one burst gives `Urgent(SEXTORTION)`; across the window, a check-in. */
     val hardCombinations: List<Set<String>>,
     val capsEnabled: Boolean,
     val perContactHours: Int,
     val perWeek: Int,
     val trustDays: Int,
+    /** Weight factor for a cue that only the stage model found (SPEC-v2.1.md 1.4). */
+    val modelOnlyFactor: Double = 0.5,
 ) {
     companion object {
         fun fromJson(json: String, capsEnabled: Boolean): RiskConfig {
@@ -44,6 +46,7 @@ data class RiskConfig(
                 perContactHours = caps.getInt("per_contact_hours"),
                 perWeek = caps.getInt("per_week"),
                 trustDays = caps.getInt("trust_days"),
+                modelOnlyFactor = root.optDouble("model_only_factor", 0.5),
             )
         }
     }

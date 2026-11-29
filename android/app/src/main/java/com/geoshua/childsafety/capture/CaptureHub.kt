@@ -15,8 +15,15 @@ import com.geoshua.childsafety.core.detect.CueSet
 import com.geoshua.childsafety.core.detect.FlagEngine
 import com.geoshua.childsafety.core.detect.FlagLog
 import com.geoshua.childsafety.core.detect.Thresholds
+import com.geoshua.childsafety.core.detect.model.FusionConfig
+import com.geoshua.childsafety.core.detect.model.FusionMode
+import com.geoshua.childsafety.core.detect.model.StageLabel
+import com.geoshua.childsafety.core.detect.model.StageModel
 import com.geoshua.childsafety.intervention.InterventionHub
+import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 /**
  * Single meeting point of the two capture sources. Both services submit here. Each new message
@@ -51,6 +58,32 @@ object CaptureHub {
     /** False if the cue lists could not be loaded; messages are then captured but not scored. */
     val detectorReady: Boolean get() = engine != null
 
+    /**
+     * The stage model runs for several milliseconds per message, so with it the scoring moves to
+     * one background thread. Its queue is short: under a flood the oldest waiting batch is dropped
+     * rather than letting messages pile up (SPEC-v2.1.md 1.7).
+     */
+    private val modelWorker = ThreadPoolExecutor(
+        1, 1, 0L, TimeUnit.MILLISECONDS, ArrayBlockingQueue(50), ThreadPoolExecutor.DiscardOldestPolicy(),
+    )
+
+    @Volatile
+    private var modelBundled = false
+
+    /** For the status and debug screens: what the stage model is doing. */
+    val modelStatus: String
+        get() {
+            val e = engine
+            return when {
+                e == null -> "no detector"
+                !modelBundled -> "rules only (model not in this build)"
+                e.modelFailed -> "rules only (model failed)"
+                e.modelMode == FusionMode.ON -> "rules + model"
+                e.modelMode == FusionMode.SHADOW -> "rules decide, model in shadow mode"
+                else -> "rules only (model switched off)"
+            }
+        }
+
     /** Demo builds only: log the node tree of chat screens, to write app adapters from. */
     @Volatile
     var dumpTrees: Boolean = false
@@ -62,9 +95,18 @@ object CaptureHub {
         if (notifier == null) notifier = FlagNotifier(app)
         if (engine == null) {
             engine = try {
+                val fusion = try {
+                    FusionConfig.fromJson(readAsset(app, "detector/fusion.json"))
+                } catch (e: Exception) {
+                    Log.w(TAG, "fusion config unreadable; rules only", e)
+                    FusionConfig.OFF
+                }
+                modelBundled = app.assets.list("model")?.contains("model.onnx") == true
                 FlagEngine(
                     CueSet.fromJson(readAsset(app, "detector/cues.json")),
                     Thresholds.fromJson(readAsset(app, "detector/thresholds.json")),
+                    stageModel = if (modelBundled && fusion.mode != FusionMode.OFF) lazyModel(app) else null,
+                    fusion = fusion,
                 )
             } catch (e: Exception) {
                 Log.e(TAG, "detector could not be loaded; messages will not be scored", e)
@@ -76,7 +118,22 @@ object CaptureHub {
     private fun readAsset(context: Context, path: String): String =
         context.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() }
 
+    /**
+     * Loads the model on first use, on the scoring thread: copying it out of the APK and opening
+     * it takes seconds. A failure here or later makes [FlagEngine] fall back to rules alone.
+     */
+    private fun lazyModel(app: Context): StageModel {
+        val loaded by lazy { OnnxStageModel.loadOrNull(app) }
+        return StageModel { text -> loaded?.scores(text) }
+    }
+
     fun submit(events: List<MessageEvent>) {
+        if (events.isEmpty()) return
+        if (engine?.modelMode != FusionMode.OFF && engine != null) modelWorker.execute { process(events) }
+        else process(events)
+    }
+
+    private fun process(events: List<MessageEvent>) {
         val fresh = events.filter(deduper::isNew)
         if (fresh.isEmpty()) return
         val detector = engine
@@ -98,13 +155,22 @@ object CaptureHub {
             !a.scored -> "not scored"
             a.flagged -> "FLAGGED ${a.type?.key} ${"%.2f".format(a.confidence)} ${a.cues}"
             else -> "ok ${"%.2f".format(a.confidence)} ${a.cues}"
-        }
+        } + (modelLine(a)?.let { " | $it" } ?: "")
         // Message text and names reach logcat in demo builds only.
         if (BuildConfig.SHOW_CONTENT) {
             Log.d(TAG, "${e.source} ${e.app} ${e.direction} ${e.debugTitle}: ${e.text} -> $verdict")
         } else {
             Log.d(TAG, "${e.source} ${e.app} ${e.direction} -> $verdict")
         }
+    }
+
+    /** The stage model's opinion on a message, for the debug screen and logcat: labels at 0.15 or more. */
+    fun modelLine(a: Assessment): String? {
+        val p = a.modelScores ?: return null
+        val shown = StageLabel.entries
+            .filter { it != StageLabel.NEUTRAL && p[it.ordinal] >= 0.15f }
+            .joinToString(", ") { "${it.name.lowercase()} ${"%.2f".format(p[it.ordinal])}" }
+        return "model: " + shown.ifEmpty { "nothing" }
     }
 
     fun addListener(listener: Listener) = listeners.add(listener)

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Berichtsseite (SPEC-v2.md 8, SPEC-v2.1.md 3). Gleiche Regeln wie im Englischen:
+     keine Ausrufezeichen, Knöpfe ohne Punkt am Ende, Wörter, die ein zehnjähriges Kind versteht. -->
+<resources>
+    <string name="evidence_report_title">Dein Bericht</string>
+    <string name="evidence_report_leave">Verlassen</string>
+    <string name="evidence_report_leave_description">Verlassen und zum Startbildschirm gehen</string>
+    <string name="evidence_report_blob_description">Safety Buddy. Doppelt tippen, um meinen Text zu verstecken oder zu zeigen.</string>
+    <string name="evidence_report_next">Weiter</string>
+    <string name="evidence_report_back">Zurück</string>
+
+    <string name="evidence_report_stop_1">Ich habe eingetragen, was ich weiß. Schau es dir mit mir an.</string>
+    <string name="evidence_report_stop_2">Trag hier deinen Wohnort ein. Die Polizei braucht ihn.</string>
+    <string name="evidence_report_stop_3">Das haben sie von dir verlangt.</string>
+    <string name="evidence_report_stop_4">Das ist deine Aussage. Ändere alles, was nicht stimmt.</string>
+    <string name="evidence_report_stop_5">Speichere den Bericht. Dann öffne die Seite der Polizei.</string>
+    <string name="evidence_report_stop_6">Fertig. Möchtest du jetzt mit jemandem reden?</string>
+
+    <string name="evidence_report_facts_title">Was ich weiß</string>
+    <string name="evidence_report_platform">App</string>
+    <string name="evidence_report_username">Name des anderen Kontos</string>
+    <string name="evidence_report_first_contact">Wann sie dir zum ersten Mal geschrieben haben</string>
+    <string name="evidence_report_first_threat">Wann sie dir zum ersten Mal gedroht haben</string>
+    <string name="evidence_report_last_message">Ihre letzte Nachricht</string>
+    <string name="evidence_report_time_hint">Tag und Uhrzeit, wenn du sie weißt</string>
+    <string name="evidence_report_threat_question">Was haben sie angedroht?</string>
+    <string name="evidence_report_threat_pictures">Bilder von mir an andere schicken</string>
+    <string name="evidence_report_threat_harm">Mir anders schaden</string>
+    <string name="evidence_report_paid_question">Hast du ihnen etwas bezahlt?</string>
+    <string name="evidence_report_yes">Ja</string>
+    <string name="evidence_report_no">Nein</string>
+
+    <string name="evidence_report_town_title">Dein Wohnort</string>
+    <string name="evidence_report_town_hint">Ort oder Stadt</string>
+
+    <string name="evidence_report_payment_title">Was sie verlangt haben</string>
+    <string name="evidence_report_payment_none">Ich habe im gespeicherten Chat keine Angaben zum Bezahlen gefunden.</string>
+    <string name="evidence_report_payment_amount">Wie viel</string>
+    <string name="evidence_report_payment_method">Wie bezahlen</string>
+    <string name="evidence_report_payment_deadline">Bis wann</string>
+    <string name="evidence_report_payment_iban">Bankkonto</string>
+    <string name="evidence_report_payment_paypal">PayPal-Link</string>
+    <string name="evidence_report_payment_wallet">Krypto-Adresse</string>
+    <string name="evidence_report_payment_email">E-Mail</string>
+
+    <string name="evidence_report_statement_title">Deine Aussage</string>
+    <string name="evidence_report_statement_note">Sie ist auf Deutsch, weil sie an die deutsche Polizei geht.</string>
+    <string name="evidence_report_translation_label">Was der deutsche Text sagt</string>
+    <string name="evidence_report_copy">Kopieren</string>
+    <string name="evidence_report_copied">Kopiert</string>
+
+    <string name="evidence_report_save_title">Speichern und senden</string>
+    <string name="evidence_report_saved_views">Gespeicherte Ansichten vom Chat: %1$d</string>
+    <string name="evidence_report_check_ok">Ich habe sie geprüft. Nichts wurde verändert.</string>
+    <string name="evidence_report_check_broken">Eine gespeicherte Ansicht passt nicht mehr. Das steht auch im Bericht.</string>
+    <string name="evidence_report_time_note">Die Zeiten stammen vom Telefon. Die Reihenfolge der Aufnahmen und dass danach nichts verändert wurde, sind durch die Signatur belegt.</string>
+    <string name="evidence_report_save_pdf">Bericht speichern</string>
+    <string name="evidence_report_save_zip">Bericht mit den Chat-Kopien speichern</string>
+    <string name="evidence_report_open_portal">Seite der Polizei öffnen</string>
+    <string name="evidence_report_no_browser">Ich konnte auf diesem Telefon keinen Browser öffnen.</string>
+    <string name="evidence_report_export_failed">Das hat nicht geklappt. Bitte versuch es noch einmal.</string>
+    <string name="evidence_report_working">Einen Moment</string>
+    <string name="evidence_report_delete">Alles löschen</string>
+    <string name="evidence_report_delete_warning">Das löscht die gespeicherten Chat-Kopien und den Bericht von diesem Telefon. Du kannst sie nicht zurückholen.</string>
+    <string name="evidence_report_delete_confirm">Ja, alles löschen</string>
+    <string name="evidence_report_delete_cancel">Behalten</string>
+    <string name="evidence_report_deleted">Alles ist gelöscht.</string>
+
+    <string name="evidence_report_done_title">Fertig</string>
+    <string name="evidence_report_done_talk">Ja, zeig mir wen</string>
+    <string name="evidence_report_done_later">Jetzt nicht</string>
+
+    <string name="evidence_report_gloss_template">Am {firstContact} schrieb mich das Konto {user} auf {platform} an. Ab {firstThreat} forderte die Person {demand} und drohte, {threat}.</string>
+    <string name="evidence_report_gloss_threat_pictures">Bilder von mir an andere Personen zu schicken</string>
+    <string name="evidence_report_gloss_threat_harm">mir zu schaden</string>
+    <string name="evidence_report_gloss_paid_yes">Ich habe gezahlt.</string>
+    <string name="evidence_report_gloss_paid_no">Ich habe nicht gezahlt.</string>
+    <string name="evidence_report_gloss_evidence">Beweise: {n} Screenshots, Protokoll mit Hashwerten anbei.</string>
+    <string name="evidence_report_gloss_money">Geld</string>
+    <string name="evidence_report_gloss_by">per</string>
+    <string name="evidence_report_gloss_within">innerhalb von</string>
+    <string name="evidence_report_gloss_missing">[bitte ergänzen]</string>
+
+    <!-- Capture bar next to the blob, drawn over the chat app: neutral words only (SPEC-v2.1.md 4.3). -->
+    <string name="capture_intro">Scroll zu dem, was du behalten willst. Tipp dann auf Sichern.</string>
+    <string name="capture_save">Diese Ansicht sichern</string>
+    <string name="capture_done">Fertig</string>
+    <string name="capture_count">%1$d gesichert</string>
+    <string name="capture_retry">Das hat nicht geklappt. Versuch es noch einmal.</string>
+    <string name="capture_open_chat">Öffne zuerst den Chat.</string>
+    <string name="capture_full">Das reicht fürs Erste.</string>
+    <string name="nav_saved_chat">Gesicherter Chat und Anzeige</string>
+</resources>

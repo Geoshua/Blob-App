@@ -1,0 +1,11 @@
+{
+  "note": "How First10's stage model joins the cue rules (SPEC-v2.1.md 1.3 and 1.4). mode: off = model not run; shadow = model runs, scores shown on the debug screen, decisions by rules alone; on = fused cues. Keep 'shadow' until the checks of SPEC-v2.1.md 1.8 pass. tau_high starts at the model's shipped thresholds; raise it if the benign replay shows a false cue, never lower it to gain recall. tau_low values are untuned placeholders, low on purpose because the model misses a third to a half of true cases at its shipped thresholds. Labels with add=false only confirm a rule hit (their precision is too low to add cues).",
+  "mode": "shadow",
+  "labels": {
+    "THREAT_EXPOSE": { "cue": "share_threat", "tau_low": 0.15, "add": true, "tau_high": 0.51 },
+    "PAYMENT_DEMAND": { "cue": "payment_demand", "tau_low": 0.15, "add": true, "tau_high": 0.94 },
+    "DEADLINE": { "cue": "deadline", "tau_low": 0.15, "add": true, "tau_high": 0.5 },
+    "HAS_MATERIAL_CLAIM": { "cue": "image_ref", "tau_low": 0.15, "add": false },
+    "GENERAL_THREAT": { "cue": "threat_violence", "tau_low": 0.15, "add": false }
+  }
+}

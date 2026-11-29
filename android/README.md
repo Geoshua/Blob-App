@@ -19,11 +19,27 @@ Nothing is written to disk and the app holds no internet permission.
 
 ## Flagging
 
-Only the cue lists run in the app (`core/detect/`); the classifier of `../text-model` is not on
-the phone yet. The cue lists and thresholds are copied from `../text-model` at build time.
+The cue lists decide (`core/detect/`). First10's stage model can run next to them as a second
+opinion (`core/detect/model/`, `capture/OnnxStageModel.kt`, `../SPEC-v2.1.md` section 1). The cue
+lists, thresholds and `fusion.json` are copied from `../text-model` at build time.
+
+**Stage model.** `app/src/main/assets/model/model.onnx` (118 MB) is not in git. Copy it from
+First10 (`Protect-sonion/app/src/main/assets/model/model.onnx`); the small files next to it
+(`head.bin`, `vocab.tsv`, `thresholds.json`) are checked in. Without the file the app builds and
+runs on rules alone. `text-model/fusion.json` sets what the model does:
+
+| `mode` | Effect |
+|---|---|
+| `off` | Model not run |
+| `shadow` (now) | Model runs on a background thread; its scores appear under each message on the debug screen and in logcat; decisions are made by rules alone |
+| `on` | Fused cues: the model backs rule hits ("strong") and adds share-threat, payment and deadline cues the rules missed, at half weight |
+
+If the model fails to load or run, the app falls back to rules alone and says so on the debug screen.
 
 1. Each received message is matched against the 16 cues. Messages sent from the phone are not scored.
-2. Per chat, the cues (not the text) of the last 12 received messages are kept.
+2. Per chat, the cues (not the text) of the last 12 received messages are kept, with their times.
+   The newest messages at most 10 minutes apart (6 at most) are the **burst**; in a group chat the
+   burst is the message alone, because the senders of the others are not known.
 3. That window is scored per type by `RuleScorer`, a port of `text-model/rules.py`.
 4. The message is judged for the types its own cues count towards. Its confidence is the window
    score of the type furthest above its threshold. It is flagged if that score reaches the threshold.
@@ -136,3 +152,10 @@ exposes its messages at all and to add exact view ids to `AppHints` in `core/Scr
 - Screen sharing and casting are not detected; the blob is only held back on the lock screen.
 - Right-to-left layout of the dialog, the "110 first" order for a planned meeting.
 - Check-in log (time, scenario, outcome), image sampler, text model.
+
+## Evidence and report (SPEC-v2.1.md sections 3 and 4)
+
+- **Only on the child's tap.** "Save the chat" in the guide opens capture mode: the dialog goes away, the blob docks at the bottom, and each tap on "Save this view" stores one screenshot of the chat app in front. `evidence/EvidenceCapturer.kt` plans the mask from the accessibility tree before the screenshot is taken, blacks out every picture before anything is encoded, and refuses the capture if the screen changed in between.
+- **Stored** encrypted in `noBackupFilesDir` with a Keystore key, as a hash-chained log signed with a Keystore ECDSA key (`core/evidence/`, `evidence/CaseRepo.kt`). No timestamp server: each entry keeps phone time, time zone, the auto-time setting, time since boot and the boot count.
+- **Report** (`ui/EvidenceReportActivity.kt`): fields for the Onlinewache form, payment details found in the saved messages, a German statement, PDF and ZIP export through the share sheet (wiped after 24 h), and "Delete everything".
+- **Not run on a device yet:** screenshot capture, bitmap masking, Keystore, PDF and sharing.

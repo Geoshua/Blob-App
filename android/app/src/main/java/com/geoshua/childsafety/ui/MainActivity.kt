@@ -60,6 +60,15 @@ class MainActivity : Activity(), CaptureHub.Listener {
             fitsSystemWindows = true
         }
 
+        // The child-facing screens. This screen itself stays the plain debug screen.
+        val screens = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        screens.addView(button(R.string.nav_help) { startActivity(Intent(this, HelpActivity::class.java)) })
+        screens.addView(button(R.string.nav_report) { startActivity(Intent(this, ReportActivity::class.java)) })
+        // Saved chat copies must always be reachable, also to delete them (SPEC-v2.md 7).
+        screens.addView(button(R.string.nav_saved_chat) { startActivity(Intent(this, EvidenceReportActivity::class.java)) })
+        screens.addView(button(R.string.nav_settings) { startActivity(Intent(this, SettingsActivity::class.java)) })
+        column.addView(android.widget.HorizontalScrollView(this).apply { addView(screens) })
+
         notificationStatus = TextView(this).also(column::addView)
         column.addView(button(R.string.action_open_notification_settings) {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -191,7 +200,8 @@ class MainActivity : Activity(), CaptureHub.Listener {
             .joinToString(" / ").ifEmpty { e.contactKey.take(8) }
         val body = if (BuildConfig.SHOW_CONTENT) e.text
         else getString(R.string.content_hidden, e.text.length)
-        return "$head\n$who: $body\n${verdict(item)}"
+        val model = CaptureHub.modelLine(item.assessment)?.let { "\n$it" } ?: ""
+        return "$head\n$who: $body\n${verdict(item)}$model"
     }
 
     private fun verdict(item: AssessedEvent): String {

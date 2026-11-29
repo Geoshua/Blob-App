@@ -107,43 +107,80 @@ class GuideAssetsTest {
         }
     }
 
-    /** Every text the dialog can read aloud. `tools/voice/generate.py` collects the same list. */
-    private fun voicedTexts(lang: String): Set<String> {
-        val texts = LinkedHashSet<String>()
+    /**
+     * Every text of the dialog with the place it sits at. `tools/voice/generate.py`
+     * (dialog_texts) builds the same places; "voiced" in voices.json selects among them.
+     */
+    private fun dialogTexts(lang: String): List<Pair<String, String>> {
+        val out = ArrayList<Pair<String, String>>()
         for (s in shipped) {
-            for (node in tree(s, lang).nodes.values) when (node) {
-                is Node.Question -> { texts += node.text; texts += node.answers.map { it.label } }
-                is Node.End -> texts += node.lines
+            for ((id, node) in tree(s, lang).nodes) when (node) {
+                is Node.Question -> {
+                    out += "questionnaire/${s.key}/$id/text" to node.text
+                    node.answers.forEachIndexed { i, a -> out += "questionnaire/${s.key}/$id/answer/$i" to a.label }
+                }
+                is Node.End -> node.lines.forEachIndexed { i, line -> out += "questionnaire/${s.key}/${node.outcome}/$i" to line }
             }
             for (step in guide(s, lang).steps) {
-                texts += step.title
-                texts += step.body
-                step.extraText?.let(texts::add)
-                step.frontTitle?.let(texts::add)
+                out += "guide/${s.key}/${step.id}/title" to step.title
+                out += "guide/${s.key}/${step.id}/body" to step.body
+                step.extraText?.let { out += "guide/${s.key}/${step.id}/extra" to it }
+                step.frontTitle?.let { out += "guide/${s.key}/${step.id}/front_title" to it }
             }
         }
         val o = openers(lang)
-        texts += listOf(o.yes, o.no, o.unsure, o.noEnd, o.finished)
-        texts += o.byScenario.values
-        return texts.map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        out += listOf("yes" to o.yes, "no" to o.no, "unsure" to o.unsure, "no_end" to o.noEnd, "finished" to o.finished)
+            .map { (k, t) -> "guide/openers/$k" to t }
+        out += o.byScenario.map { (k, t) -> "guide/openers/opener/$k" to t }
+        return out.map { (p, t) -> p to t.trim() }.filter { it.second.isNotEmpty() }
+    }
+
+    /** The "voiced" patterns of tools/voice/voices.json; `*` stands for any run of characters. */
+    private fun voicedPatterns(): List<Regex> {
+        val config = org.json.JSONObject(File("../../tools/voice/voices.json").readText(Charsets.UTF_8))
+        val list = config.getJSONArray("voiced")
+        return (0 until list.length()).map { i ->
+            Regex(list.getString(i).split("*").joinToString(".*") { Regex.escape(it) })
+        }
     }
 
     /**
-     * SPEC-v2.md 6.4: a language either has no voice at all (speaker button hidden) or a current
-     * clip for every text. Changed wording without a new recording fails here.
+     * SPEC-v2.1.md 2.4: voice is a bonus for chosen calming lines. A language with a voice has a
+     * current clip for every chosen text and none for any other, so changed wording without a
+     * new recording fails here, and so does a clip nobody chose.
      */
     @Test
-    fun voiceManifestCoversEveryTextOfALanguageItClaims() {
+    fun voiceManifestHoldsExactlyTheChosenTexts() {
         val file = File(assets, "voice/manifest.json")
         if (!file.exists()) return // no clips recorded yet
         val manifest = VoiceManifest.fromJson(file.readText(Charsets.UTF_8))
+        val patterns = voicedPatterns()
         for (lang in languages) {
             if (!manifest.hasLanguage(lang)) continue
-            val missing = voicedTexts(lang).filter { text ->
+            val all = dialogTexts(lang)
+            val chosen = all.filter { (place, _) -> patterns.any { it.matches(place) } }.map { it.second }.toSet()
+            assertTrue("$lang: nothing chosen for voice", chosen.isNotEmpty())
+            val missing = chosen.filter { text ->
                 val clip = manifest.fileFor(lang, text)
                 clip == null || !File(assets, "voice/$clip").exists()
             }
-            assertTrue("$lang: ${missing.size} texts without a current clip, e.g. ${missing.take(3)}. Run tools/voice/generate.py --write", missing.isEmpty())
+            assertTrue("$lang: ${missing.size} chosen texts without a current clip, e.g. ${missing.take(3)}. Run tools/voice/generate.py --write", missing.isEmpty())
+            val unchosen = all.map { it.second }.toSet().filter { it !in chosen && manifest.fileFor(lang, it) != null }
+            assertTrue("$lang: clips for texts that are not chosen: ${unchosen.take(3)}", unchosen.isEmpty())
+        }
+    }
+
+    /** The lines kept out of the voice on purpose must never be chosen by a pattern. */
+    @Test
+    fun voiceNeverReadsOpenersQuestionsOrPhoneNumbers() {
+        val patterns = voicedPatterns()
+        for (lang in languages) {
+            for ((place, text) in dialogTexts(lang)) {
+                if (patterns.none { it.matches(place) }) continue
+                assertFalse("$lang $place: Urgent opener is voiced", place.startsWith("guide/openers/opener/"))
+                assertFalse("$lang $place: question or answer is voiced", place.endsWith("/text") || "/answer/" in place)
+                assertFalse("$lang $place: voiced text has a phone number: $text", Regex("\\d{3}").containsMatchIn(text))
+            }
         }
     }
 }

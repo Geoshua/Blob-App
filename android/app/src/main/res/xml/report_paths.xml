@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only folder the share sheet can read from: report exports in the cache (wiped after 24 h). -->
+<paths>
+    <cache-path name="reports" path="reports/" />
+    <!-- Exports of the evidence report (report.pdf, evidence zip); same 24 h rule. -->
+    <cache-path name="report_exports" path="report_exports/" />
+</paths>

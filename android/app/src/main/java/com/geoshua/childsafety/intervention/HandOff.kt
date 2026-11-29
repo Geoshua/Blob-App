@@ -12,7 +12,10 @@ import com.geoshua.childsafety.core.handoff.Language
 import com.geoshua.childsafety.core.handoff.Payload
 import com.geoshua.childsafety.core.handoff.PayloadBuilder
 import com.geoshua.childsafety.core.questionnaire.Tree
+import com.geoshua.childsafety.core.AppId
 import com.geoshua.childsafety.core.risk.Scenario
+import com.geoshua.childsafety.ui.BuddySettings
+import com.geoshua.childsafety.ui.ReportActivity
 import java.io.IOException
 
 /**
@@ -54,8 +57,12 @@ object HandOff {
         return start(context, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     }
 
-    fun language(context: Context): Language =
-        Language.fromTag(context.resources.configuration.locales[0]?.toLanguageTag())
+    /** The child's choice from the settings screen, else the phone's language. */
+    fun language(context: Context): Language = BuddySettings.language(context)
+
+    /** The report screen, started from the guide's police step with what the check-in knows. */
+    fun openReport(context: Context, scenario: Scenario?, app: AppId?): Boolean =
+        start(context, ReportActivity.intent(context, scenario, app))
 
     private fun start(context: Context, intent: Intent): Boolean = try {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

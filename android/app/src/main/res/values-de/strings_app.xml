@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Entwurf: braucht dieselbe Prüfung wie die Guide-Texte. -->
+<resources>
+    <string name="nav_help">Wer helfen kann</string>
+    <string name="nav_report">Anzeige vorbereiten</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="open_failed">Auf diesem Handy lässt sich das nicht öffnen</string>
+
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_intro">Erzähl mir ein bisschen von dir, dann kann ich besser helfen. Du kannst alles auslassen.</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_why">In dieser Sprache schreibe und spreche ich.</string>
+    <string name="settings_language_system">Wie mein Handy</string>
+    <string name="settings_region">Wo du wohnst</string>
+    <string name="settings_region_why">Nur das Bundesland. So weiß ich, welche Polizei-Seite die richtige ist. Nach deinem Ort oder deiner Adresse frage ich hier nie.</string>
+    <string name="settings_region_change">Ändern</string>
+    <string name="settings_gender">Wie soll ich dich ansprechen?</string>
+    <string name="settings_gender_why">Manche Sprachen haben andere Wörter für Mädchen und Jungen. Ich nutze das nur, um die richtigen Wörter zu wählen.</string>
+    <string name="settings_gender_girl">Als Mädchen</string>
+    <string name="settings_gender_boy">Als Junge</string>
+    <string name="settings_gender_other">Beides passt nicht</string>
+    <string name="settings_prefer_not">Möchte ich nicht sagen</string>
+    <string name="settings_private">Das bleibt auf diesem Handy. Nichts wird irgendwohin geschickt.</string>
+
+    <string name="help_title">Wer helfen kann</string>
+    <string name="help_buddy_line">Du musst das nicht allein schaffen. Diese Menschen helfen kostenlos.</string>
+    <string name="help_emergency_title">Bist du gerade in Gefahr?</string>
+    <string name="help_emergency_body">Ruf die Polizei unter 110 an. Geh dorthin, wo andere Menschen sind.</string>
+    <string name="help_call">%1$s anrufen</string>
+    <string name="help_open_site">Website öffnen</string>
+    <string name="help_reveals_number">Bei einem Anruf kann die Person am Telefon deine Nummer sehen.</string>
+    <string name="help_talk_heading">Mit jemandem reden</string>
+    <string name="help_more_heading">Was du noch tun kannst</string>
+
+    <string name="contact_krisenchat_name">krisenchat</string>
+    <string name="contact_krisenchat_body">Schreib im Chat mit einer Beraterin oder einem Berater. Für alle unter 25.</string>
+    <string name="contact_krisenchat_hours">Tag und Nacht</string>
+    <string name="contact_nummer_gegen_kummer_name">Nummer gegen Kummer</string>
+    <string name="contact_nummer_gegen_kummer_body">Ein Sorgentelefon für Kinder und Jugendliche. Kostenlos und anonym. Der Anruf steht nicht auf der Telefonrechnung.</string>
+    <string name="contact_nummer_gegen_kummer_hours">Montag bis Samstag, 14 bis 20 Uhr</string>
+    <string name="contact_hilfe_telefon_name">Hilfe-Telefon Sexueller Missbrauch</string>
+    <string name="contact_hilfe_telefon_body">Menschen, die sich mit sexuellem Druck und Missbrauch gut auskennen. Kostenlos und anonym.</string>
+    <string name="contact_hilfe_telefon_hours">Nicht den ganzen Tag erreichbar. Die Zeiten stehen auf der Website.</string>
+    <string name="contact_juuuport_name">JUUUPORT</string>
+    <string name="contact_juuuport_body">Junge Leute beantworten deine Fragen zu Ärger im Netz. Eine Antwort dauert etwa zwei Tage.</string>
+    <string name="contact_juuuport_hours">Schreiben geht immer</string>
+    <string name="contact_take_it_down_name">Take It Down</string>
+    <string name="contact_take_it_down_body">Hilft zu verhindern, dass sich ein Bild von dir verbreitet. Das Bild selbst wird nie hochgeladen.</string>
+    <string name="contact_take_it_down_hours">Jederzeit</string>
+    <string name="contact_onlinewache_name">Online bei der Polizei anzeigen</string>
+    <string name="contact_onlinewache_body">Die Onlinewache ist die Website der Polizei für Anzeigen. Eine Anzeige ist nicht anonym. Du entscheidest, ob du eine machst.</string>
+    <string name="contact_onlinewache_state">Wähle auf der Seite: %1$s</string>
+    <string name="contact_onlinewache_no_state">Die Seite fragt zuerst nach deinem Bundesland.</string>
+    <string name="contact_onlinewache_open">Polizei-Seite öffnen</string>
+    <string name="contact_onlinewache_prepare">Erst meine Anzeige vorbereiten</string>
+
+    <string name="report_title">Meine Anzeige</string>
+    <string name="report_leave">Verlassen</string>
+    <string name="report_next">Weiter</string>
+    <string name="report_step_of">Schritt %1$d von %2$d</string>
+
+    <string name="report_intro_line">Bevor wir anfangen: Du entscheidest. Ich helfe dir nur beim Vorbereiten.</string>
+    <string name="report_intro_heading">Was eine Anzeige bedeutet</string>
+    <string name="report_intro_1">Sie ist nicht anonym. Die Polizei braucht deinen Namen.</string>
+    <string name="report_intro_2">Die Polizei möchte den Chat sehen. Bitte lösch ihn nicht.</string>
+    <string name="report_intro_3">Du kannst jemanden mitbringen, dem du vertraust.</string>
+    <string name="report_intro_4">Diese App schickt nichts ab. Du schickst die Anzeige selbst, wenn du möchtest.</string>
+    <string name="report_intro_start">Anfangen</string>
+    <string name="report_intro_talk_first">Erst mit jemandem reden</string>
+
+    <string name="report_what_line">Erzähl mir, was passiert ist. Trag ein, was du weißt. Du kannst Felder leer lassen.</string>
+    <string name="report_platform">Welche App war es?</string>
+    <string name="report_account">Benutzername des anderen Accounts</string>
+    <string name="report_account_hint">So, wie er in der App steht</string>
+    <string name="report_threat">Was ist passiert?</string>
+    <string name="report_threat_sextortion">Jemand droht, Bilder von mir zu verbreiten</string>
+    <string name="report_threat_image_pressure">Jemand drängt mich, Bilder zu schicken</string>
+    <string name="report_threat_unwanted_image">Jemand hat mir sexuelle Bilder geschickt, die ich nicht wollte</string>
+    <string name="report_threat_grooming">Ein Erwachsener schreibt mir auf sexuelle Art</string>
+    <string name="report_threat_blackmail">Jemand bedroht mich oder will Geld</string>
+    <string name="report_threat_other">Etwas anderes</string>
+    <string name="report_first_contact">Wann hat die Person dir zum ersten Mal geschrieben?</string>
+    <string name="report_first_threat">Wann kam die erste Drohung?</string>
+    <string name="report_last_message">Wann kam die letzte Nachricht?</string>
+    <string name="report_when_hint">Zum Beispiel: 12. März, abends</string>
+
+    <string name="report_town_line">Trag hier deinen Ort ein. Die Polizei braucht ihn, um zu wissen, wer zuständig ist.</string>
+    <string name="report_town">Mein Ort</string>
+    <string name="report_town_private">Dein Ort kommt nur in die Anzeige. Ich merke ihn mir nicht.</string>
+
+    <string name="report_pay_line">Wurde Geld oder etwas anderes verlangt? Schreib es hier auf.</string>
+    <string name="report_pay_empty">Lass das leer, wenn nichts verlangt wurde.</string>
+    <string name="report_amount">Wie viel?</string>
+    <string name="report_method">Wie soll bezahlt werden?</string>
+    <string name="report_method_hint">Zum Beispiel: PayPal, Gutscheinkarte, Überweisung</string>
+    <string name="report_deadline">Bis wann?</string>
+    <string name="report_pay_to">Wohin soll es gehen?</string>
+    <string name="report_pay_to_hint">IBAN, PayPal-Link, Wallet oder E-Mail</string>
+
+    <string name="report_statement_line">Das ist deine Aussage. Ändere alles, was nicht stimmt.</string>
+    <string name="report_statement">Aussage</string>
+    <string name="report_statement_why">So kannst du sie in das Formular der Polizei kopieren.</string>
+    <string name="report_statement_reset">Neu aus meinen Antworten schreiben</string>
+    <string name="report_translation">Was dort steht</string>
+
+    <string name="report_send_line">Speichere sie, dann öffne die Polizei-Seite.</string>
+    <string name="report_send_heading">Deine Anzeige ist vorbereitet</string>
+    <string name="report_send_body">Kopiere deine Antworten auf der Polizei-Seite in das Formular. Nichts wird abgeschickt, bis du es dort abschickst.</string>
+    <string name="report_copy">Text kopieren</string>
+    <string name="report_copied">Kopiert</string>
+    <string name="report_share_pdf">Als PDF speichern oder teilen</string>
+    <string name="report_share_title">Meine Anzeige speichern oder teilen</string>
+    <string name="report_pdf_failed">Das PDF konnte nicht erstellt werden. Du kannst den Text trotzdem kopieren.</string>
+    <string name="report_pdf_expires">Das PDF wird nach einem Tag aus dieser App gelöscht.</string>
+
+    <string name="report_done_line">Geschafft. Möchtest du jetzt mit jemandem reden?</string>
+    <string name="report_done_heading">Das war nicht leicht</string>
+    <string name="report_done_body">Egal, was du als Nächstes entscheidest: Es ist okay.</string>
+    <string name="report_done_talk">Zeig mir, wer helfen kann</string>
+    <string name="report_done_close">Schließen</string>
+</resources>

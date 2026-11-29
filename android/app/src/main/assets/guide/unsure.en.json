@@ -21,6 +21,20 @@
           "kind": "jump",
           "to": "support",
           "label": "Talk to someone now"
+        },
+        {
+          "kind": "topic",
+          "to": "scared",
+          "label": "I'm scared"
+        },
+        {
+          "kind": "topic",
+          "to": "safety",
+          "label": "I don't feel safe"
+        },
+        {
+          "kind": "compact",
+          "label": "Just show me the steps"
         }
       ]
     },
@@ -33,6 +47,11 @@
         {
           "kind": "next",
           "label": "Got it"
+        },
+        {
+          "kind": "topic",
+          "to": "paid_already",
+          "label": "I already paid"
         }
       ]
     },
@@ -56,7 +75,7 @@
       "id": "block",
       "icon": "user-x",
       "title": "Block and report the account",
-      "body": "When the chat is saved, you can block. Open the chat, tap the name at the top, tap Report, then tap Block.",
+      "body": "When the chat is saved, you can block. Open the chat, tap the name at the top, tap Report, then tap Block. Please don't delete your own account.",
       "actions": [
         {
           "kind": "open_chat_app",
@@ -81,6 +100,11 @@
         {
           "kind": "next",
           "label": "Next"
+        },
+        {
+          "kind": "topic",
+          "to": "parents",
+          "label": "Do I need my parents?"
         }
       ]
     },
@@ -105,6 +129,61 @@
         {
           "kind": "done",
           "label": "Done"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "scared",
+      "icon": "heart",
+      "title": "It's okay to be scared",
+      "body": "That makes sense. Most people feel that way. The feeling comes in waves, and this one will pass.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "icon": "shield",
+      "title": "Your safety comes first",
+      "body": "If you are in danger right now, call 110. If you can, go where other people are.",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "Call 110"
+        },
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "paid_already",
+      "icon": "heart",
+      "title": "That's okay",
+      "body": "Many people pay when they are scared. You are not in trouble for that. Paying again usually brings new demands, so please don't send more. If you paid by card or app, tell your bank or the app's support. They can sometimes help.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "icon": "users",
+      "title": "You can go yourself",
+      "body": "You can talk to the police yourself. You can also bring someone you trust.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Okay"
         }
       ]
     }

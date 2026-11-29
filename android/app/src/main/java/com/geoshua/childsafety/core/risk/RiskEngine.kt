@@ -28,7 +28,8 @@ sealed interface Decision {
  *
  * - Per-contact score: weighted sum of the message's cues, halved every [RiskConfig.halfLifeHours].
  *   Contacts first seen less than [RiskConfig.newContactDays] ago weigh more, group chats less.
- * - Hard combinations of cues in the chat's recent window skip the score and give `Urgent`.
+ * - Hard combinations of cues skip the score: inside one burst they give `Urgent`; spread over the
+ *   chat's window, or without the stage model's backing, a `CheckIn`.
  * - A message the flag engine flagged gives at least `Peek`; `CheckIn` needs the score.
  * - Caps: one check-in per contact per day, a few per week in total, none for a contact the
  *   child trusts. `Urgent` ignores all of them. Caps can be switched off (demo builds).
@@ -59,14 +60,28 @@ class RiskEngine(
         var factor = 1.0
         if (nowMillis - contact.firstSeenMillis < config.newContactDays * DAY) factor *= config.newContactFactor
         if (isGroup) factor *= config.groupFactor
-        contact.score += assessment.cues.sumOf { config.weights[it] ?: 0.0 } * factor
+        // A cue only the model found counts less than one a hand-written rule found.
+        contact.score += assessment.cues.sumOf {
+            (config.weights[it] ?: 0.0) * if (it in assessment.modelOnlyCues) config.modelOnlyFactor else 1.0
+        } * factor
         if (assessment.cues.isNotEmpty()) contact.lastCues = assessment.cues.toSortedSet()
 
         val window = assessment.windowCues + assessment.cues
         val scenario = scenarioFor(window, assessment.type)
 
+        // Urgent skips caps and the trust mark, so it has to be sure (SPEC-v2.1.md 1.5): the whole
+        // combination in one burst and, where the stage model decides too, backed by it.
+        val burst = assessment.burstCues + assessment.cues
+        val strong = assessment.strongCues
+        val urgent = config.hardCombinations.any { combo ->
+            burst.containsAll(combo) && (strong == null || combo.any { it in strong })
+        }
+        val hardAnywhere = config.hardCombinations.any { combo -> window.containsAll(combo) }
+
         val decision = when {
-            config.hardCombinations.any { combo -> window.containsAll(combo) } -> Decision.Urgent(Scenario.SEXTORTION)
+            urgent -> Decision.Urgent(Scenario.SEXTORTION)
+            // The combination is there but spread out, or the model did not back it: ask, under the caps.
+            hardAnywhere -> Decision.CheckIn(Scenario.SEXTORTION)
             contact.score >= config.checkInScore -> Decision.CheckIn(scenario)
             // A flag alone only peeks: most flags are false (D7), the child decides by tapping.
             assessment.flagged || contact.score >= config.peekScore -> Decision.Peek(scenario)

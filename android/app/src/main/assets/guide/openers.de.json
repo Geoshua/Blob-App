@@ -5,6 +5,7 @@
   "unsure": "Ich weiß nicht genau",
   "no_end": "Okay. Danke fürs Nachschauen.",
   "finished": "Du hast die wichtigen Schritte geschafft.",
+  "talk": "Jetzt mit jemandem reden",
   "openers": {
     "sextortion": "Hey, das sieht aus, als könnte es jemand sein, der dich mit Bildern unter Druck setzt. Stimmt das?",
     "image_pressure": "Hey, das sieht aus, als könnte es jemand sein, der Bilder von dir will, die du nicht schicken willst. Stimmt das?",
