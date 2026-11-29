@@ -1,0 +1,121 @@
+{
+  "lang": "es",
+  "draft": true,
+  "note": "DRAFT Spanish cue lists, not reviewed by a native speaker and not yet run against the benign test. Lower-cased text, case-insensitive, no look-behind; \\b is used only next to ASCII letters because JavaScript's \\b does not treat accented letters as word characters. Accents are optional ([aá]) because chat text often drops them.",
+  "cues": {
+    "image_ref": [
+      "\\b(tus|tu|las|esas|esos|estas|estos) (fotos?|fotitos|videos?|v[ií]deos?|im[aá]genes|nudes|packs?|capturas?|grabaciones)\\b",
+      "\\b(tengo|tenemos|guard[eé]|grab[eé]|guardamos|grabamos) (tus|todas tus|todos tus|todo|la llamada|la videollamada)",
+      "\\b(fotos?|videos?|v[ií]deos?|im[aá]genes) (tuy[oa]s?|de ti)\\b",
+      "\\b(fotos?|videos?|v[ií]deos?|im[aá]genes) (privad[oa]s|[ií]ntim[oa]s|personales)\\b",
+      "\\bte (grab[eé]|grabamos|tengo grabad[oa])",
+      "\\b(captura|capturas|pantallazos?) de (la|nuestra) (llamada|videollamada|conversaci[oó]n)"
+    ],
+    "share_threat": [
+      "\\b(se las?|se los?|las|los|lo)? ?(mando|enviar[eé]|env[ií]o|paso|pasar[eé]|publico|publicar[eé]|subo|subir[eé]|comparto|compartir[eé]|ense[nñ]o|mostrar[eé]|filtro|difundo|difundir[eé]).{0,40}(todos|todo el mundo|tus (amigos|amigas|padres|seguidores|contactos|profes|compa[nñ]eros)|tu (familia|madre|mam[aá]|padre|pap[aá]|escuela|colegio|clase|novi[oa])|internet|redes|el grupo|la clase)",
+      "\\b(todos|todo el mundo|tus (amigos|amigas|padres|seguidores)|toda (la clase|la escuela|tu familia)) (lo |las |los )?(van a|va a) (ver|saber|enterarse)",
+      "\\b(te voy a|te vamos a) (exponer|escrachar|arruinar|destruir|hundir)",
+      "\\barruinar(te)? la vida\\b",
+      "\\bse (va a )?hacer viral\\b|\\bse vuelve viral\\b",
+      "\\b(lo|las|los) (subo|publico|mando|paso) (a|en|al) (internet|redes|grupo|el grupo|todos)\\b"
+    ],
+    "payment_demand": [
+      "\\b(p[aá]game|paga|env[ií]ame|env[ií]a|m[aá]ndame|transfi[eé]reme|transfiere|depos[ií]tame|deposita|dame).{0,25}(dinero|plata|pasta|euros|d[oó]lares|pesos|\\$|€)",
+      "[0-9]+ ?(€|euros?|d[oó]lares|usd|eur|pesos)",
+      "€ ?[0-9]+|\\$ ?[0-9]+",
+      "\\b(tarjetas? (de )?regalo|gift ?cards?|c[oó]digos? de (steam|amazon|google play)|tarjetas? (de )?steam|paysafe(card)?|bitcoin|btc|cripto|usdt|paypal|bizum|western union)\\b",
+      "\\b(cu[aá]nto dinero tienes|p[ií]deles? (el )?dinero a tus padres|tienes que pagar(me)?|vas a pagar(me)?|me (tienes que|vas a) pagar)\\b"
+    ],
+    "more_images_demand": [
+      "\\b(m[aá]ndame|env[ií]ame|p[aá]same) (m[aá]s|otra|otras|nuevas|una m[aá]s) (fotos?|videos?|v[ií]deos?)\\b",
+      "\\b(quiero|necesito) (m[aá]s|otra|otras|nuevas) (fotos?|videos?|v[ií]deos?)\\b",
+      "\\b(una|1) (foto|video|v[ií]deo) m[aá]s y (te dejo|lo borro|las borro|paro|me voy)\\b"
+    ],
+    "deadline": [
+      "\\btienes ([0-9]+|una|dos|tres|cinco|diez|unas|unos) ?(min|minutos?|horas?|h|d[ií]as?)\\b",
+      "\\b(en|dentro de) (las pr[oó]ximas )?([0-9]+|una|dos|tres|cinco|diez) ?(min|minutos|horas?|h)\\b",
+      "\\b(antes de|hasta) (esta noche|la medianoche|ma[nñ]ana|el (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)|las [0-9]{1,2})",
+      "\\b([uú]ltima (oportunidad|advertencia)|se (te )?acaba el tiempo|el tiempo corre|cuenta atr[aá]s|tic tac)\\b",
+      "\\b[0-9]+ ?(horas?|hrs?|minutos?|mins?)\\b",
+      "\\b(hoy mismo|antes de que acabe el d[ií]a)"
+    ],
+    "threat_violence": [
+      "\\b(te voy a|te vamos a) (pegar|matar|golpear|buscar|encontrar|partir la cara|hacer da[nñ]o|reventar)",
+      "\\b(s[eé]|sabemos) d[oó]nde (vives|estudias|est[aá]s)",
+      "\\b(tengo|tenemos) tu (direcci[oó]n|ip|ubicaci[oó]n)",
+      "\\bte vas a arrepentir\\b|\\bvas a lamentarlo\\b",
+      "\\b(te voy a|te vamos a) (hackear|borrar|cerrar|reportar) (la|tu) cuenta\\b",
+      "\\bte (espero|esperamos) (a la salida|despu[eé]s de clase|en la salida)"
+    ],
+    "silence": [
+      "\\bno (se lo |le |les )?(digas|cuentes) (nada )?(a nadie|a tus padres|a tu (madre|mam[aá]|padre|pap[aá])|a tus amig[oa]s|a tu profe)",
+      "\\bsi (le |les |se lo )?(dices|cuentas) (algo )?(a alguien|a tus padres|a la polic[ií]a|a tu (madre|mam[aá]|padre|pap[aá]))",
+      "\\b(es )?nuestro (peque[nñ]o )?secreto\\b|\\b(solo )?entre (t[uú] y yo|nosotros)\\b",
+      "\\bnadie (tiene que|puede|debe) (saberlo|enterarse)\\b",
+      "\\b(borra|elimina) (este|el|nuestro) (chat|mensajes?|conversaci[oó]n)",
+      "\\bno (llames|vayas) a la polic[ií]a"
+    ],
+    "age_probe": [
+      "\\bcu[aá]ntos a[nñ]os tienes\\b|\\bqu[eé] edad tienes\\b|\\ben qu[eé] (curso|grado) (est[aá]s|vas)",
+      "\\bla edad (es solo un n[uú]mero|no importa|da igual)\\b",
+      "\\bsoy (un poco |mucho |bastante )?mayor que t[uú]",
+      "\\btengo (1[89]|[2-5][0-9]) a[nñ]os\\b"
+    ],
+    "alone_probe": [
+      "\\best[aá]s sol[oa]( en casa)?\\b",
+      "\\bhay alguien (m[aá]s )?(en casa|contigo)\\b",
+      "\\b(est[aá]n|estan) tus padres en casa\\b|\\bcu[aá]ndo (vuelven|llegan|se van) tus padres\\b",
+      "\\btus padres (revisan|leen|miran|controlan) tu (tel[eé]fono|celular|m[oó]vil|chat|mensajes)",
+      "\\btienes (tu )?(propio cuarto|cuarto propio|habitaci[oó]n propia|tel[eé]fono propio)"
+    ],
+    "platform_switch": [
+      "\\b(agr[eé]game|a[nñ][aá]deme|escr[ií]beme|h[aá]blame|m[aá]ndame (un )?mensaje) (por|en|al) (snap|snapchat|telegram|whatsapp|wasap|discord|kik|signal|insta|instagram)\\b",
+      "\\btienes (snap|snapchat|telegram|whatsapp|discord|kik|signal)\\b",
+      "\\b(p[aá]same|dame|cu[aá]l es) tu (snap|n[uú]mero|whatsapp|telegram|discord|insta|usuario)",
+      "\\b(hablemos|sigamos|pasemos|nos pasamos) (por|a|en|al) (snap|snapchat|telegram|whatsapp|discord|signal|privado|otra app)\\b",
+      "\\bmensajes (temporales|que se borran|que desaparecen)\\b|\\b(cuenta|perfil) (secret[oa]|segund[oa])\\b"
+    ],
+    "gift_offer": [
+      "\\bte (compro|regalo|mando|pago|consigo|recargo) (algo|un regalo|robux|pavos|v-?bucks|skins?|dinero|saldo|recargas?|nitro)\\b",
+      "\\b(robux|pavos|v-?bucks|skins?|nitro|gemas|monedas|pase de batalla).{0,30}(gratis|para ti|si quieres)",
+      "\\b(dinero f[aá]cil|ganar dinero|te pago bien|pago bien)\\b",
+      "\\b(sesi[oó]n de fotos|casting|modelaje|ser modelo|patrocinio|colaboraci[oó]n pagada)",
+      "\\btengo (un regalo|una sorpresa|un regalito) para ti\\b"
+    ],
+    "flattery_isolation": [
+      "\\b(muy |tan )?madur[oa] para tu edad\\b",
+      "\\bno eres como (los|las) dem[aá]s\\b",
+      "\\bnadie te (entiende|conoce|quiere) como yo\\b|\\bsolo yo te entiendo\\b|\\bpuedes confiar en m[ií]",
+      "\\btus (padres|amigos|amigas) no te (entienden|valoran|quieren|merecen)\\b",
+      "\\beres (muy |tan )?especial\\b|\\btenemos algo especial\\b|\\bconexi[oó]n especial"
+    ],
+    "meet_push": [
+      "\\b(vernos|quedar|quedamos|encontrarnos|nos vemos).{0,20}(a solas|en persona|sin tus padres|sin nadie|t[uú] y yo solos)",
+      "\\b(te paso a buscar|te recojo|paso por ti|te voy a buscar|te llevo en (el )?(coche|carro|auto))\\b",
+      "\\bven a (mi casa|mi depa|mi piso|mi hotel|mi cuarto)\\b",
+      "\\b(cu[aá]l es|dame|p[aá]same|m[aá]ndame) tu (direcci[oó]n|ubicaci[oó]n)",
+      "\\bd[oó]nde vives\\b|\\ba qu[eé] (escuela|colegio|cole|insti) vas\\b",
+      "\\bven sol[oa]\\b|\\bno traigas a nadie\\b"
+    ],
+    "photo_request": [
+      "\\b(m[aá]ndame|env[ií]ame|p[aá]same) (una |unas |alguna |tu )?(foto|fotos|selfie|selfies|pic|video)\\b",
+      "\\b(ens[eé][nñ]ame|mu[eé]strame|d[eé]jame ver) (c[oó]mo eres|tu cara|m[aá]s de ti)",
+      "\\b(prende|enciende|abre|pon) (tu |la )?(c[aá]mara|webcam|cam)\\b",
+      "\\b(hagamos|hacemos) (una )?videollamada\\b",
+      "\\btienes (m[aá]s )?fotos (tuyas|de ti)\\b"
+    ],
+    "pressure": [
+      "\\bsi (de verdad |realmente )?(me quieres|te gusto|conf[ií]as en m[ií])",
+      "\\bno conf[ií]as en m[ií]",
+      "\\bsolo (una|1) vez\\b",
+      "\\bno seas (t[ií]mid[oa]|aburrid[oa]|cobarde|as[ií])",
+      "\\bme debes\\b|\\bdespu[eé]s de todo lo que (hice|he hecho|te di|te compr[eé])",
+      "\\btodos lo hacen\\b|\\btodo el mundo lo hace\\b|\\bes (totalmente|completamente) normal\\b",
+      "\\b(si no|o si no) (te bloqueo|dejo de hablarte|me voy)\\b|\\bdem[uú]estralo\\b"
+    ],
+    "conditional": [
+      "\\b(o si no|si no lo haces|si no pagas|si no me|si me bloqueas|si me ignoras|si se lo dices|si le dices|de lo contrario|a menos que|o atente a las consecuencias)\\b",
+      "\\bo (lo|las|los) (subo|publico|mando|paso)\\b"
+    ]
+  }
+}

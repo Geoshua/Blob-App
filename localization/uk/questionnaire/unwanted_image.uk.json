@@ -1,0 +1,74 @@
+{
+  "id": "unwanted_image.uk",
+  "version": 1,
+  "draft": true,
+  "start": "q1",
+  "note": "Placeholder wording until a helpline and a child psychologist have reviewed it (SPEC-app.md 3.6).",
+  "nodes": {
+    "q1": {
+      "text": "Тобі надіслали фото, яке не хотілося бачити?",
+      "answers": [
+        {
+          "label": "Так",
+          "icon": "yes",
+          "next": "q2",
+          "set": []
+        },
+        {
+          "label": "Ні",
+          "icon": "no",
+          "next": "end_ok"
+        },
+        {
+          "label": "Не знаю / не хочу казати",
+          "icon": "unsure",
+          "next": "end_unsure"
+        }
+      ]
+    },
+    "q2": {
+      "text": "Хочеш, щоб тобі допоміг дорослий, якому ти довіряєш?",
+      "answers": [
+        {
+          "label": "Так",
+          "icon": "yes",
+          "next": "end_help",
+          "set": [
+            "wants_adult"
+          ]
+        },
+        {
+          "label": "Ні",
+          "icon": "no",
+          "next": "end_help"
+        },
+        {
+          "label": "Не знаю / не хочу казати",
+          "icon": "unsure",
+          "next": "end_help"
+        }
+      ]
+    },
+    "end_ok": {
+      "outcome": "ALL_OK",
+      "lines": [
+        "Дякую за відповідь. Мене завжди можна знайти в застосунку."
+      ]
+    },
+    "end_unsure": {
+      "outcome": "UNSURE",
+      "lines": [
+        "Якщо в чаті щось не так, можна просто перестати відповідати.",
+        "Ти завжди можеш поговорити з дорослим, якому довіряєш, або безкоштовно подзвонити на 116 111."
+      ]
+    },
+    "end_help": {
+      "outcome": "NEEDS_HELP",
+      "lines": [
+        "Це не твоя провина.",
+        "Не пересилай це фото.",
+        "Ти можеш заблокувати цю людину і поскаржитися на неї."
+      ]
+    }
+  }
+}

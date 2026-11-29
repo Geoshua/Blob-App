@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DRAFT (kmr): not reviewed by a native speaker. Translated from values/strings_checkin.xml. Child-facing check-in texts (SPEC-v2.md 3.5, 4). The peek line never names danger, a contact or a message. -->
+<resources>
+    <string name="checkin_peek_line">Silav, deqeyek wextê te heye?</string>
+    <string name="checkin_blob_description">Safety Buddy. Ji bo vekirin an girtinê du caran bitikîne.</string>
+    <string name="checkin_move_blob">Bibe aliyê din</string>
+    <string name="checkin_not_now">Ne niha</string>
+    <string name="checkin_open">Baş e</string>
+    <string name="checkin_back">Paşve</string>
+    <string name="checkin_step_of">Gav %1$d ji %2$d</string>
+    <string name="checkin_trust">Ez bi vî kesî bawer dikim</string>
+    <string name="checkin_close">Bigire</string>
+    <string name="checkin_show_help">Nîşanî min bide ka ez çi bikim</string>
+    <string name="checkin_trust_saved">Baş e. Heta hefteyekê ez li ser vê chatê napirsim.</string>
+    <string name="checkin_voice_play">Vê ji min re bixwîne</string>
+    <string name="checkin_voice_stop">Xwendinê rawestîne</string>
+</resources>

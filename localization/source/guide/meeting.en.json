@@ -1,0 +1,96 @@
+{
+  "id": "meeting.en",
+  "version": 1,
+  "draft": true,
+  "steps": [
+    {
+      "id": "dont_pay",
+      "icon": "ban",
+      "title": "Please don't go to a meeting alone",
+      "body": "Tell an adult you trust where and when. You can also say no to the meeting. You don't have to explain why.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Got it"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "icon": "clipboard",
+      "title": "Keep the chat for now",
+      "body": "Please don't delete the chat yet. It can help you later. The app can save it for you and blacks out every picture.",
+      "actions": [
+        {
+          "kind": "evidence",
+          "label": "Save the chat"
+        },
+        {
+          "kind": "next",
+          "label": "Next"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "icon": "user-x",
+      "title": "Block and report the account",
+      "body": "When the chat is saved, you can block. Open the chat, tap the name at the top, tap Report, then tap Block.",
+      "actions": [
+        {
+          "kind": "open_chat_app",
+          "label": "Open the app"
+        },
+        {
+          "kind": "next",
+          "label": "Next"
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "icon": "shield",
+      "title": "You can tell the police",
+      "body": "What this person is doing is not okay. You decide if you report it. The app can prepare everything for you.",
+      "show_if": {
+        "any_flag": [
+          "meeting_planned"
+        ]
+      },
+      "actions": [
+        {
+          "kind": "report",
+          "label": "Prepare my report"
+        },
+        {
+          "kind": "next",
+          "label": "Next"
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "icon": "users",
+      "title": "You don't have to do this alone",
+      "body": "Talk to someone you trust. Or call Nummer gegen Kummer on 116 111. It's free and anonymous, and it doesn't show on the phone bill. If you are in danger right now, call 110.",
+      "front_if_flag": "wants_adult",
+      "front_title": "Who can you talk to?",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Call 116 111"
+        },
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "Call 110"
+        },
+        {
+          "kind": "done",
+          "label": "Done"
+        }
+      ]
+    }
+  ]
+}

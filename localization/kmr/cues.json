@@ -1,0 +1,104 @@
+{
+  "lang": "kmr",
+  "draft": true,
+  "note": "DRAFT Kurmanji cue lists, written from scratch (no First10 draft exists), not reviewed by a native speaker and not yet run against the benign test. Lowest confidence of the five languages. Chat text often drops the Hawar diacritics, so ê/e, î/i, û/u, ş/s, ç/c are matched as classes. No \\b next to non-ASCII letters.",
+  "cues": {
+    "image_ref": [
+      "(w[eê]ney[eê]n te|w[eê]ney[eê] te|w[eê]ney[eê]n xwe y[eê]n taybet|v[iî]deoy[eê]n te|v[iî]deoya te|fotoy[eê]n te|w[eê]ney[eê]n taybet)",
+      "(min|me) (w[eê]ney[eê]n te|v[iî]deoya te|her ti[sş]t) (tomar kir|qeyd kir|girt)",
+      "(w[eê]ney[eê]n te|v[iî]deoya te) (li cem min|di dest[eê] min de)"
+    ],
+    "share_threat": [
+      "(d[eê]|[eê]) (bi[sş][iî]nim|belav bikim|parve bikim|n[iî][sş]an bidim|barkim|bar bikim).{0,40}(her kes[iî]|hem[uû] kesan|malbata te|d[eê] [uû] bav[eê] te|heval[eê]n te|dibistana te|pola te|[iî]nternet[eê]|instagram[eê]|gr[uû]b[eê]|kom[eê])",
+      "(ji|bo) (her kes[iî]|hem[uû] kesan|malbata te|d[eê] [uû] bav[eê] te|heval[eê]n te|dibistana te|pola te|gr[uû]b[eê]) re (bi[sş][iî]nim|n[iî][sş]an bidim|belav bikim|parve bikim)",
+      "(d[eê]|[eê]) (wan|w[eê]|v[eê]|w[eê]neyan|v[iî]deoy[eê])? ?(li ser|li) ([iî]nternet[eê]|instagram[eê]|tiktok[eê]|gr[uû]b[eê]) (bar bikim|belav bikim|parve bikim)",
+      "(her kes|hem[uû] kes|malbata te|heval[eê]n te) (d[eê]|[eê]) (bib[iî]nin|bizanin|p[eê] bihesin)",
+      "(d[eê]|[eê]) (te riswa bikim|nav[eê] te xerab bikim|jiyana te xerab bikim)"
+    ],
+    "payment_demand": [
+      "(pere|pera|euro|ewro|dolar|\\$|€).{0,20}(bi[sş][iî]ne|bide min|veguh[eê]ze)",
+      "(bi[sş][iî]ne|bide min).{0,20}(pere|euro|ewro|dolar|\\$|€)",
+      "[0-9]+ ?(€|euro|ewro|dolar)",
+      "(karta diyariy[eê]|gift ?card|paysafe|bitcoin|btc|kripto|paypal|steam kart)",
+      "(div[eê]|mecb[uû]r [iî]) tu pere bid[iî]"
+    ],
+    "more_images_demand": [
+      "(w[eê]ney[eê]n|v[iî]deoy[eê]n) (din|n[uû]|z[eê]detir) (bi[sş][iî]ne|dixwazim)",
+      "(w[eê]neyek[iî]|v[iî]deoyeke) din (j[iî] )?bi[sş][iî]ne"
+    ],
+    "deadline": [
+      "(dema te|wext[eê] te) (ten[eê] )?([0-9]+|yek|du|s[eê]|p[eê]nc|deh) ?(deq[iî]qe|deqe|saet|roj)",
+      "(heta|ta) ([eê]var[eê]|[sş]ev[eê]|sib[eê]|n[iî]v[eê] [sş]ev[eê]|saet [0-9]{1,2})",
+      "(derfeta daw[iî]|hi[sş]yariya daw[iî]|dem diqede|wext diqede)",
+      "[0-9]+ ?(saet|deq[iî]qe|deqe) (te heye|maye)"
+    ],
+    "threat_violence": [
+      "(d[eê]|[eê]) (te bikujim|li te bixim|te bib[iî]nim|te peyda bikim)",
+      "(dizanim|dizanin) (tu li ku dij[iî]|mala te li ku ye|dibistana te)",
+      "tu (y[eê]|d[eê]) po[sş]man bib[iî]",
+      "(d[eê]|[eê]) (hesab[eê] te|account[eê] te) (hack bikim|j[eê] bibim)"
+    ],
+    "silence": [
+      "(ji tu kes[iî] re|ji kes[iî] re|ji malbata xwe re|ji d[eê] [uû] bav[eê] xwe re|ji d[eê]ya xwe re|ji bav[eê] xwe re) (ti[sş]tek[iî] )?neb[eê]je",
+      "sira me ye|(di navbera me de|navbera min [uû] te de) (bim[iî]ne|dim[iî]ne)",
+      "(heke|eger|ger) tu (ji kes[iî]|ji pol[iî]san|ji malbata xwe) re (bib[eê]j[iî]|ti[sş]tek[iî] bib[eê]j[iî])",
+      "(chat[eê]|mesaj[eê]n me|mesajan|axaftin[eê]) j[eê] bibe",
+      "(ne[cç]e cem pol[iî]san|ji pol[iî]san re neb[eê]je)"
+    ],
+    "age_probe": [
+      "(tu )?[cç]end sal[iî] y[iî]|tu [cç]end sal[iî]|di [cç]end (pol[eê]|sinif[eê]) de y[iî]",
+      "(temen|emir) (ten[eê] hejmarek e|ne gir[iî]ng e)",
+      "ez (hinek |gelek )?ji te mezintir im"
+    ],
+    "alone_probe": [
+      "tu (bi tena ser[eê] xwe|bi ten[eê]) (y[iî]|li mal[eê] y[iî])|kes (li mal[eê]|bi te re) (heye|tune)",
+      "(d[eê] [uû] bav[eê] te|d[eê]ya te|bav[eê] te|malbata te) (li mal[eê] ne|di xew[eê] de ne|li kar in|keng[iî] t[eê]n)",
+      "(d[eê] [uû] bav[eê] te|malbata te) (telefona te|mesaj[eê]n te) (kontrol dikin|dixw[iî]nin)",
+      "(odeyeke te ya taybet|telefoneke te ya xwe) heye"
+    ],
+    "platform_switch": [
+      "(li ser|bi) (snap|snapchat|telegram|whatsapp|discord|signal|insta|instagram)([eê])? (min z[eê]de bike|biniv[iî]se|mesaj bike|bi[sş][iî]ne)",
+      "(snap|snapchat|telegram|whatsapp|discord|signal)(a|[eê])? te heye",
+      "(hejmara te|numara te|snapa te|instaya te|nav[eê] te y[eê] bikarh[eê]ner) (bide|bi[sş][iî]ne)",
+      "(em|were) (derbas[iî]|derbas bibin) .{0,10}(telegram|snap|whatsapp|signal|discord)",
+      "(mesaj[eê]n ku winda dibin|hesab[eê] duyem|hesabek[iî] ve[sş]art[iî])"
+    ],
+    "gift_offer": [
+      "(d[eê]|[eê]) (ji te re|ji bo te) (bikirim|bi[sş][iî]nim|diyar[iî] bikim)",
+      "(robux|v-?bucks|skins?|nitro|elmas).{0,30}(bela[sş]|ji te re|heke)",
+      "(perey[eê]n h[eê]san|pere qezenc bike|pere qezenc bik[iî]|modelt[iî]|model bib[iî]|casting|sponsor)",
+      "(diyariyek|surpr[iî]zek) (ji te re|ji bo te) (heye|min heye)"
+    ],
+    "flattery_isolation": [
+      "(li gor|ji bo) temen[eê] xwe (gelek )?(mezin|biaqil|j[iî]r)",
+      "(kes|tu kes) (wek min|m[iî]na min) (te f[eê]m nake|ji te hez nake)",
+      "(d[eê] [uû] bav[eê] te|malbata te|heval[eê]n te) (te f[eê]m nakin|qedr[eê] te nizanin)",
+      "tu (taybet [iî]|ne wek y[eê]n din [iî])",
+      "tu dikar[iî] bi min bawer bik[iî]"
+    ],
+    "meet_push": [
+      "(em )?(hev|hevdu) (bib[iî]nin).{0,20}(bi ten[eê]|bi tena ser[eê] xwe|r[uû] bi r[uû]|b[eê] d[eê] [uû] bav)",
+      "(d[eê]|[eê]) (b[eê]m te bibim|te ji dibistan[eê] bigirim|te bi ereb[eê] bibim)",
+      "were (mala min|cem min|ot[eê]la min)",
+      "(navn[iî][sş]ana te|cih[eê] te|lokasyona te) (bide|bi[sş][iî]ne)|tu li ku dij[iî]|tu di[cç][iî] k[iî]jan dibistan[eê]",
+      "bi tena ser[eê] xwe were|kes[iî] bi xwe re ney[iî]ne"
+    ],
+    "photo_request": [
+      "(w[eê]neyek[iî] xwe|selfiyek[eê]|v[iî]deoyek[eê]|fotoyek[eê]) (ji min re )?bi[sş][iî]ne",
+      "(bi[sş][iî]ne|ji min re bi[sş][iî]ne).{0,15}(w[eê]ne|selfie|v[iî]deo|foto)",
+      "(kameray[eê]|kameraya xwe|webcam[eê]) (veke|v[eê]xe)",
+      "tu [cç]awa xuya dik[iî]|xwe n[iî][sş]an[iî] min bide"
+    ],
+    "pressure": [
+      "(heke|eger|ger) tu (bi rast[iî] )?(ji min hez dik[iî]|bi min bawer dik[iî])",
+      "ten[eê] (carek[eê]|v[eê] car[eê])",
+      "tu bi min bawer nak[iî]",
+      "(her kes|hem[uû] kes) (v[eê] yek[eê] |wisa )?dikin",
+      "(an na|wek[iî] din) (d[eê]|[eê]) (te blok bikim|te bih[eê]lim)|[iî]spat bike",
+      "tu deyndar[eê] min [iî]|pi[sş]t[iî] her ti[sş]t[eê] ku min ji te re kir"
+    ],
+    "conditional": [
+      "(an na|wek[iî] din|heke tu (neb[iî]|ned[iî]|ne[sş][iî]n[iî]|min blok bik[iî]|bib[eê]j[iî])|eger tu (ned[iî]|ne[sş][iî]n[iî])|heta ku tu)"
+    ]
+  }
+}

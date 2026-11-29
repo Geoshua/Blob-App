@@ -1,0 +1,118 @@
+{
+  "id": "grooming_signs.kmr",
+  "version": 1,
+  "draft": true,
+  "start": "q1",
+  "note": "Placeholder wording until a helpline and a child psychologist have reviewed it (SPEC-app.md 3.6).",
+  "nodes": {
+    "q1": {
+      "text": "Kesek di chatekê de hesteke nebaş dide te?",
+      "answers": [
+        {
+          "label": "Erê",
+          "icon": "yes",
+          "next": "q2",
+          "set": []
+        },
+        {
+          "label": "Na",
+          "icon": "no",
+          "next": "end_ok"
+        },
+        {
+          "label": "Nizanim / naxwazim bibêjim",
+          "icon": "unsure",
+          "next": "end_unsure"
+        }
+      ]
+    },
+    "q2": {
+      "text": "Tu vî kesî ji derveyî înternetê jî nas dikî?",
+      "answers": [
+        {
+          "label": "Erê",
+          "icon": "yes",
+          "next": "q3",
+          "set": [
+            "knows_person_offline"
+          ]
+        },
+        {
+          "label": "Na",
+          "icon": "no",
+          "next": "q3"
+        },
+        {
+          "label": "Nizanim / naxwazim bibêjim",
+          "icon": "unsure",
+          "next": "q3"
+        }
+      ]
+    },
+    "q3": {
+      "text": "Vî kesî ji te xwest ku tu sirekê veşêrî?",
+      "answers": [
+        {
+          "label": "Erê",
+          "icon": "yes",
+          "next": "q4",
+          "set": []
+        },
+        {
+          "label": "Na",
+          "icon": "no",
+          "next": "q4"
+        },
+        {
+          "label": "Nizanim / naxwazim bibêjim",
+          "icon": "unsure",
+          "next": "q4"
+        }
+      ]
+    },
+    "q4": {
+      "text": "Tu dixwazî mezinekî ku tu pê bawer dikî alîkariya te bike?",
+      "answers": [
+        {
+          "label": "Erê",
+          "icon": "yes",
+          "next": "end_help",
+          "set": [
+            "wants_adult"
+          ]
+        },
+        {
+          "label": "Na",
+          "icon": "no",
+          "next": "end_help"
+        },
+        {
+          "label": "Nizanim / naxwazim bibêjim",
+          "icon": "unsure",
+          "next": "end_help"
+        }
+      ]
+    },
+    "end_ok": {
+      "outcome": "ALL_OK",
+      "lines": [
+        "Spas ku te bersiv da. Tu her tim dikarî min di appê de bibînî."
+      ]
+    },
+    "end_unsure": {
+      "outcome": "UNSURE",
+      "lines": [
+        "Heke chatek carekê ne baş xuya bike, tu dikarî êdî bersiv nedî.",
+        "Tu her tim dikarî bi mezinekî ku tu pê bawer dikî re biaxivî, an jî bi belaş telefonî 116 111 bikî."
+      ]
+    },
+    "end_help": {
+      "outcome": "NEEDS_HELP",
+      "lines": [
+        "Tu tiştekî xelet nakî.",
+        "Tu dikarî sirên ku hesteke nebaş didin te bibêjî.",
+        "Tu dikarî êdî bersiv nedî û vî kesî blok bikî."
+      ]
+    }
+  }
+}

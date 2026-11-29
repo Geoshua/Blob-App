@@ -1,0 +1,96 @@
+{
+  "id": "meeting.es",
+  "version": 1,
+  "draft": true,
+  "steps": [
+    {
+      "id": "dont_pay",
+      "icon": "ban",
+      "title": "Por favor, no vayas sin compañía a un encuentro",
+      "body": "Dile a un adulto de confianza dónde y cuándo. También puedes decir que no al encuentro. No tienes que explicar por qué.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Entendido"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "icon": "clipboard",
+      "title": "Guarda el chat por ahora",
+      "body": "Por favor, no borres el chat todavía. Te puede ayudar más tarde. La app puede guardarlo por ti y tapa en negro cada foto.",
+      "actions": [
+        {
+          "kind": "evidence",
+          "label": "Guardar el chat"
+        },
+        {
+          "kind": "next",
+          "label": "Siguiente"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "icon": "user-x",
+      "title": "Bloquea y denuncia la cuenta",
+      "body": "Cuando el chat esté guardado, puedes bloquear. Abre el chat y toca el nombre de arriba. Toca Denunciar y después Bloquear.",
+      "actions": [
+        {
+          "kind": "open_chat_app",
+          "label": "Abrir la app"
+        },
+        {
+          "kind": "next",
+          "label": "Siguiente"
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "icon": "shield",
+      "title": "Puedes contárselo a la policía",
+      "body": "Lo que hace esta persona no está bien. Tú decides si lo denuncias. La app puede prepararlo todo por ti.",
+      "show_if": {
+        "any_flag": [
+          "meeting_planned"
+        ]
+      },
+      "actions": [
+        {
+          "kind": "report",
+          "label": "Preparar mi denuncia"
+        },
+        {
+          "kind": "next",
+          "label": "Siguiente"
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "icon": "users",
+      "title": "No tienes que pasar por esto sin ayuda",
+      "body": "Habla con alguien de confianza. O llama a Nummer gegen Kummer al 116 111. Es gratis y anónimo, y no aparece en la factura del teléfono. Si estás en peligro ahora mismo, llama al 110.",
+      "front_if_flag": "wants_adult",
+      "front_title": "¿Con quién puedes hablar?",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "Llamar al 116 111"
+        },
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "Llamar al 110"
+        },
+        {
+          "kind": "done",
+          "label": "Listo"
+        }
+      ]
+    }
+  ]
+}

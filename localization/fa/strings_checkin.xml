@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DRAFT (fa): not reviewed by a native speaker. Translated from values/strings_checkin.xml. Child-facing check-in texts (SPEC-v2.md 3.5, 4). The peek line never names danger, a contact or a message. -->
+<resources>
+    <string name="checkin_peek_line">سلام، یک لحظه وقت داری؟</string>
+    <string name="checkin_blob_description">Safety Buddy. برای باز یا بسته کردن دو بار بزن.</string>
+    <string name="checkin_move_blob">بردن به طرف دیگر</string>
+    <string name="checkin_not_now">الان نه</string>
+    <string name="checkin_open">باشه</string>
+    <string name="checkin_back">برگشت</string>
+    <string name="checkin_step_of">قدم %1$d از %2$d</string>
+    <string name="checkin_trust">به این آدم اعتماد دارم</string>
+    <string name="checkin_close">بستن</string>
+    <string name="checkin_show_help">نشانم بده چه کار کنم</string>
+    <string name="checkin_trust_saved">باشه. تا یک هفته درباره‌ی این چت چیزی نمی‌پرسم.</string>
+    <string name="checkin_voice_play">این را برایم بخوان</string>
+    <string name="checkin_voice_stop">توقف خواندن</string>
+</resources>

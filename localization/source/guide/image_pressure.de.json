@@ -1,0 +1,118 @@
+{
+  "id": "image_pressure.de",
+  "version": 1,
+  "draft": true,
+  "steps": [
+    {
+      "id": "calm",
+      "icon": "heart",
+      "title": "Lass uns zusammen langsam atmen",
+      "body": "Das passiert vielen Menschen. Es ist nicht deine Schuld. Du bekommst keinen Ärger, und es gibt Hilfe.",
+      "extra": {
+        "if_cue": "deadline",
+        "text": "Du musst dich nicht beeilen. Solche Fristen sind ein Trick, um dir Druck zu machen."
+      },
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Weiter"
+        },
+        {
+          "kind": "jump",
+          "to": "support",
+          "label": "Jetzt mit jemandem reden"
+        }
+      ]
+    },
+    {
+      "id": "dont_pay",
+      "icon": "ban",
+      "title": "Du musst nie Bilder schicken",
+      "body": "Du darfst Nein sagen. Du musst nicht erklären, warum. Wenn du schon eins geschickt hast, ist das nicht deine Schuld. Du musst nicht antworten.",
+      "actions": [
+        {
+          "kind": "next",
+          "label": "Verstanden"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "icon": "clipboard",
+      "title": "Behalte den Chat erst mal",
+      "body": "Bitte lösch den Chat noch nicht. Er kann dir später helfen. Die App kann ihn für dich speichern und macht dabei jedes Bild schwarz.",
+      "actions": [
+        {
+          "kind": "evidence",
+          "label": "Chat speichern"
+        },
+        {
+          "kind": "next",
+          "label": "Weiter"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "icon": "user-x",
+      "title": "Blockiere und melde das Konto",
+      "body": "Wenn der Chat gespeichert ist, kannst du blockieren. Öffne den Chat und tipp oben auf den Namen. Tipp auf Melden und dann auf Blockieren.",
+      "actions": [
+        {
+          "kind": "open_chat_app",
+          "label": "App öffnen"
+        },
+        {
+          "kind": "next",
+          "label": "Weiter"
+        }
+      ]
+    },
+    {
+      "id": "take_it_down",
+      "icon": "image-off",
+      "title": "Damit sich die Bilder nicht verbreiten",
+      "body": "Take It Down macht auf deinem Handy einen Fingerabdruck von deinem Bild. Das Bild selbst wird nie hochgeladen. Plattformen wie Instagram können es dann finden und löschen. Für WhatsApp funktioniert das nicht.",
+      "show_if": {
+        "any_flag": [
+          "image_sent"
+        ],
+        "or_unsure_on": "q2"
+      },
+      "actions": [
+        {
+          "kind": "take_it_down",
+          "label": "Take It Down öffnen"
+        },
+        {
+          "kind": "next",
+          "label": "Weiter"
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "icon": "users",
+      "title": "Du musst das nicht allein schaffen",
+      "body": "Rede mit jemandem, dem du vertraust. Oder ruf die Nummer gegen Kummer an, unter 116 111. Das ist kostenlos und anonym, und es steht nicht auf der Telefonrechnung. Wenn du gerade in Gefahr bist, ruf 110 an.",
+      "front_if_flag": "wants_adult",
+      "front_title": "Mit wem kannst du reden?",
+      "actions": [
+        {
+          "kind": "call",
+          "number": "116111",
+          "label": "116 111 anrufen"
+        },
+        {
+          "kind": "call",
+          "number": "110",
+          "label": "110 anrufen"
+        },
+        {
+          "kind": "done",
+          "label": "Fertig"
+        }
+      ]
+    }
+  ]
+}

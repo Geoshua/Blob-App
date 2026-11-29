@@ -1,0 +1,16 @@
+{
+  "draft": true,
+  "yes": "Ja",
+  "no": "Nein",
+  "unsure": "Ich weiß nicht genau",
+  "no_end": "Okay. Danke fürs Nachschauen.",
+  "finished": "Du hast die wichtigen Schritte geschafft.",
+  "openers": {
+    "sextortion": "Hey, das sieht aus, als könnte es jemand sein, der dich mit Bildern unter Druck setzt. Stimmt das?",
+    "image_pressure": "Hey, das sieht aus, als könnte es jemand sein, der Bilder von dir will, die du nicht schicken willst. Stimmt das?",
+    "unwanted_image": "Hey, das sieht aus, als könnte es jemand sein, der dir ein Bild geschickt hat, das du nicht wolltest. Stimmt das?",
+    "grooming_signs": "Hey, das sieht aus, als könnte es jemand in einem Chat sein, bei dem du dich unwohl fühlst. Stimmt das?",
+    "meeting": "Hey, das sieht aus, als könnte es jemand sein, der dich unbedingt treffen will. Stimmt das?",
+    "unsure": "Hey, das sieht aus, als könnte es jemand sein, der dir droht. Stimmt das?"
+  }
+}

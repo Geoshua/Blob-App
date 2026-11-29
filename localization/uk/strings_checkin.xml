@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DRAFT (uk): not reviewed by a native speaker. Translated from values/strings_checkin.xml. Child-facing check-in texts (SPEC-v2.md 3.5, 4). The peek line never names danger, a contact or a message. -->
+<resources>
+    <string name="checkin_peek_line">Привіт, є хвилинка?</string>
+    <string name="checkin_blob_description">Safety Buddy. Двічі торкнися, щоб відкрити або закрити.</string>
+    <string name="checkin_move_blob">Перемістити на інший бік</string>
+    <string name="checkin_not_now">Не зараз</string>
+    <string name="checkin_open">Добре</string>
+    <string name="checkin_back">Назад</string>
+    <string name="checkin_step_of">Крок %1$d з %2$d</string>
+    <string name="checkin_trust">Я довіряю цій людині</string>
+    <string name="checkin_close">Закрити</string>
+    <string name="checkin_show_help">Покажи, що робити</string>
+    <string name="checkin_trust_saved">Добре. Тиждень я не питатиму про цей чат.</string>
+    <string name="checkin_voice_play">Прочитай мені це</string>
+    <string name="checkin_voice_stop">Зупинити читання</string>
+</resources>
