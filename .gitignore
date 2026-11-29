@@ -21,3 +21,6 @@ __pycache__/
 
 # Built APKs
 dist/
+
+# Specifications: kept on the developers' machines, not published
+SPEC-*.md
