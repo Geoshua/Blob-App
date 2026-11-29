@@ -106,7 +106,7 @@ In combined mode:
 - **Synthetic test data:** the chats were written by language models, not real teenagers or offenders. Expect worse results on real chats.
 - **Test blindness:** the first evaluation run printed held-out errors before the cue lists were revised. The revision used only the tuning half, but the held-out half is no longer strictly blind. The first-run numbers are kept in `text-model/eval/report_v0_first_run.json`.
 - **Mirrored grooming set:** the English half largely mirrors the German half, so the two languages are not independent samples.
-- **Known contacts:** family members trigger the grooming rule. The app should apply it only to new or unknown contacts; this is not implemented.
+- **Known contacts:** family members trigger the grooming rule. The Android app now has a familiarity layer (`android/.../core/trust/`, spec in `SPEC-app.md` 3.9): the child says whether they know the contact and are fine with the messages, and the app stays quiet about that contact for 1 day, 1 week or 1 month. The detectors are unchanged. Sextortion and blackmail are never silenced; a strong grooming pattern ends a quiet period early. Unit-tested and built into the app; the question in the blob's dialog has not been tried on a phone yet, and the wording is untested with children.
 - **On-device packaging:** the encoder is not yet exported for Android, and its size and phone speed are not measured.
 
 ## 4. Child-facing phrases
@@ -166,7 +166,7 @@ Not in the repository (rebuild locally): the downloaded third-party datasets and
 
 1. Fetch PAN12 and the Mittweida set, then retrain grooming and blackmail.
 2. Add the tuning-half persona chats as hard negatives and write a fresh blind test set.
-3. Gate the grooming rule on new or unknown contacts.
+3. Gate the grooming rule on new or unknown contacts: done as the familiarity layer; still to run on a phone and test the wording with teenagers.
 4. Export the encoder for Android and measure size and speed on a phone.
 5. Run the phrase selection with a local LLM.
 6. Have the phrases reviewed by a helpline, and re-check the hours.

@@ -23,7 +23,12 @@ import com.geoshua.childsafety.BuildConfig
 import com.geoshua.childsafety.R
 import com.geoshua.childsafety.core.AppId
 import com.geoshua.childsafety.core.MessageEvent
+import com.geoshua.childsafety.capture.PrefsTrustStore
 import com.geoshua.childsafety.core.detect.Assessment
+import com.geoshua.childsafety.core.detect.ThreatType
+import com.geoshua.childsafety.core.trust.ContactGate
+import com.geoshua.childsafety.core.trust.Familiarity
+import com.geoshua.childsafety.core.trust.QuietPeriod
 import com.geoshua.childsafety.core.guide.ActionKind
 import com.geoshua.childsafety.core.guide.GuideAction
 import com.geoshua.childsafety.core.handoff.Payload
@@ -93,6 +98,24 @@ object InterventionHub : CheckInOverlay.Callbacks {
     /** The blob's menu is up instead of the session's screen (SPEC-v2.1.md 7). */
     private var menuShowing = false
 
+    /**
+     * The familiarity layer (SPEC-app.md 3.9): what the child said about a contact, and for how
+     * long the blob stays quiet about it. Null only before [init]; check-ins then show as before.
+     */
+    @Volatile
+    var gate: ContactGate? = null
+        private set
+
+    /** Where the "Do you know this person?" question stands, while it is on screen. */
+    private enum class Asking { KNOWN, PERIOD }
+
+    private var asking: Asking? = null
+
+    /** Check-ins not shown because the child asked for quiet about that contact. For the debug screen. */
+    @Volatile
+    var silencedCount: Int = 0
+        private set
+
     /** The evidence report page is in front: the overlay blob steps aside (SPEC-v2.1.md 3). */
     private var reportInFront = false
 
@@ -125,6 +148,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
         if (app != null) return
         val application = context.applicationContext
         app = application
+        gate = ContactGate(PrefsTrustStore(application))
         risk = try {
             val json = application.assets.open("risk/config.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
             RiskEngine(
@@ -143,6 +167,19 @@ object InterventionHub : CheckInOverlay.Callbacks {
         val engine = risk ?: return
         val decision = engine.onAssessment(event.contactKey, event.app, event.isGroup, assessment, System.currentTimeMillis())
         if (decision == Decision.None) return
+        // The child said they know this contact and the messages are okay. Urgent, sextortion,
+        // blackmail and strong grooming get through anyway: a known person can be the danger.
+        val g = gate
+        if (g != null) {
+            val hard = decision is Decision.Urgent ||
+                (assessment.flagged && (assessment.type == ThreatType.SEXTORTION || assessment.type == ThreatType.BLACKMAIL))
+            val strong = g.isStrongGrooming(assessment.type, assessment.flagged, assessment.confidence)
+            if (!g.allowsCheckIn(event.contactKey, hard, strong)) {
+                silencedCount++
+                Log.i(TAG, "not shown: ${decision.javaClass.simpleName} (the child asked for quiet about this contact)")
+                return
+            }
+        }
         lastDecision = decision.toString()
         Log.i(TAG, "decision $decision (${event.app})")
         val cues = assessment.windowCues + assessment.cues
@@ -258,6 +295,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
         for (effect in effects) when (effect) {
             is Effect.ShowPeek -> {
                 session = null
+                asking = null
                 // A peek that only got louder is still the same check-in for the caps.
                 if (effect.first) risk?.onShown(effect.offer.contactKey, System.currentTimeMillis())
                 overlay?.showPeek(effect.offer.quiet)
@@ -279,6 +317,7 @@ object InterventionHub : CheckInOverlay.Callbacks {
                 voice?.stop()
                 overlay?.hide()
                 session = null // answers and flags are gone with it
+                asking = null
             }
         }
         startTicking()
@@ -317,6 +356,10 @@ object InterventionHub : CheckInOverlay.Callbacks {
         v?.stop()
         if (menuShowing) {
             overlay?.showMenu(BlobMenu.items(inGuide = s.inGuide))
+            return
+        }
+        asking?.let {
+            showAsking(context, it)
             return
         }
         // Per screen, not per language: a screen without a recorded line gets no speaker button.
@@ -363,6 +406,12 @@ object InterventionHub : CheckInOverlay.Callbacks {
     override fun onBack() {
         if (menuShowing) {
             menuShowing = false
+            render(autoPlay = false)
+            return
+        }
+        if (asking != null) {
+            // From "for how long" back to the question; from the question back to the ending.
+            asking = if (asking == Asking.PERIOD) Asking.KNOWN else null
             render(autoPlay = false)
             return
         }
@@ -543,11 +592,65 @@ object InterventionHub : CheckInOverlay.Callbacks {
         }
     }
 
+    /**
+     * "I know this person" on the all-okay ending opens the familiarity question. It replaces the
+     * former fixed "someone I trust, quiet for 7 days": the child says how it is, and for how long.
+     */
     override fun onTrust() {
-        val context = app ?: return
-        controller.offer?.let { risk?.markTrusted(it.contactKey, System.currentTimeMillis()) }
         voice?.stop()
-        overlay?.showMessage(BuddySettings.localized(context).getString(R.string.checkin_trust_saved))
+        asking = Asking.KNOWN
+        render(autoPlay = false)
+    }
+
+    private fun showAsking(context: Context, step: Asking) {
+        val text = BuddySettings.localized(context)
+        when (step) {
+            Asking.KNOWN -> overlay?.showChoices(
+                text.getString(R.string.familiar_ask),
+                listOf(R.string.familiar_known_ok, R.string.familiar_known_not_ok, R.string.familiar_unknown).map(text::getString),
+            )
+            Asking.PERIOD -> overlay?.showChoices(
+                text.getString(R.string.familiar_period_ask),
+                listOf(R.string.familiar_period_day, R.string.familiar_period_week, R.string.familiar_period_month).map(text::getString),
+            )
+        }
+    }
+
+    override fun onChoice(index: Int) {
+        val context = app ?: return
+        val step = asking ?: return
+        val offer = controller.offer ?: return
+        val text = BuddySettings.localized(context)
+        // A test check-in has no chat app and no real contact: the answer is shown but not kept.
+        fun keep(status: Familiarity, period: QuietPeriod = QuietPeriod.WEEK) {
+            offer.app?.let { gate?.answer(it, offer.contactKey, status, period) }
+        }
+        when (step) {
+            Asking.KNOWN -> when (index) {
+                0 -> {
+                    asking = Asking.PERIOD
+                    render(autoPlay = false)
+                }
+                1 -> {
+                    // Known, but the messages are not okay: never quiet, and straight to what helps.
+                    keep(Familiarity.KNOWN_NOT_OK)
+                    asking = null
+                    session?.showGuide()
+                    render(autoPlay = true)
+                }
+                else -> {
+                    keep(Familiarity.UNKNOWN)
+                    asking = null
+                    overlay?.showMessage(text.getString(R.string.familiar_saved_unknown))
+                }
+            }
+            Asking.PERIOD -> {
+                val period = QuietPeriod.entries.getOrElse(index) { QuietPeriod.WEEK }
+                keep(Familiarity.KNOWN_OK, period)
+                asking = null
+                overlay?.showMessage(text.getString(R.string.familiar_saved_quiet))
+            }
+        }
     }
 
     override fun onFinish() = apply(controller.onClose(System.currentTimeMillis()))

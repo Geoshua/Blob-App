@@ -8,10 +8,9 @@
     <string name="checkin_more">Weiter</string>
     <string name="checkin_back">Zurück</string>
     <string name="checkin_step_of">Schritt %1$d von %2$d</string>
-    <string name="checkin_trust">Dieser Person vertraue ich</string>
+    <string name="checkin_trust">Ich kenne diese Person</string>
     <string name="checkin_close">Schließen</string>
     <string name="checkin_show_help">Zeig mir, was ich tun kann</string>
-    <string name="checkin_trust_saved">Okay. Ich frage eine Woche lang nicht nach diesem Chat.</string>
     <string name="checkin_voice_play">Lies mir das vor</string>
     <string name="checkin_voice_stop">Vorlesen stoppen</string>
 </resources>

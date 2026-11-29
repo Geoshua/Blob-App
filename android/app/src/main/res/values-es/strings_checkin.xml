@@ -11,7 +11,6 @@
     <string name="checkin_trust">Es alguien de confianza</string>
     <string name="checkin_close">Cerrar</string>
     <string name="checkin_show_help">Muéstrame qué hacer</string>
-    <string name="checkin_trust_saved">De acuerdo. Durante una semana no te preguntaré por este chat.</string>
     <string name="checkin_voice_play">Léemelo</string>
     <string name="checkin_voice_stop">Dejar de leer</string>
     <string name="checkin_more">Siguiente</string>

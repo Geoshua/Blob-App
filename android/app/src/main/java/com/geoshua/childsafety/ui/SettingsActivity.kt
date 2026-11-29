@@ -10,7 +10,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Toast
+import com.geoshua.childsafety.BuildConfig
 import com.geoshua.childsafety.R
+import com.geoshua.childsafety.capture.CaptureHub
+import com.geoshua.childsafety.core.trust.Familiarity
+import com.geoshua.childsafety.intervention.InterventionHub
+import java.text.DateFormat
+import java.util.Date
 import com.geoshua.childsafety.core.handoff.Language
 import com.geoshua.childsafety.core.handoff.Region
 import com.geoshua.childsafety.core.settings.Gender
@@ -57,6 +63,7 @@ class SettingsActivity : BuddyActivity() {
         column.addView(languageCard())
         column.addView(regionCard())
         column.addView(genderCard())
+        column.addView(answersCard())
         column.addView(small(getString(R.string.settings_private)).apply { gravity = Gravity.CENTER })
     }
 
@@ -153,6 +160,43 @@ class SettingsActivity : BuddyActivity() {
         } else {
             card.addView(choice(getString(R.string.settings_prefer_not), chosen == null) { pick(null) })
             for (state in States.ALL) card.addView(choice(States.nameOf(state), chosen == state) { pick(state) })
+        }
+        return card
+    }
+
+    /**
+     * What the child told the buddy about contacts (SPEC-app.md 3.9), each with a way to take it
+     * back. Only the app, the answer and the end of the quiet time are kept, never a name: demo
+     * builds add the sender's name from memory while the app is running.
+     */
+    private fun answersCard(): LinearLayout {
+        val card = card(heading(getString(R.string.answers_title)))
+        val gate = InterventionHub.gate
+        val entries = gate?.entries().orEmpty()
+        if (gate == null || entries.isEmpty()) {
+            card.addView(body(getString(R.string.answers_empty)))
+            return card
+        }
+        card.addView(body(getString(R.string.answers_why)))
+        val names = if (BuildConfig.SHOW_CONTENT) CaptureHub.flagLog.bySender().associate { it.contactKey to it.senderLabel } else emptyMap()
+        val date = DateFormat.getDateInstance(DateFormat.MEDIUM)
+        val now = System.currentTimeMillis()
+        for ((key, entry) in entries) {
+            val app = entry.app.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+            val status = getString(
+                when (entry.status) {
+                    Familiarity.KNOWN_OK -> R.string.answers_known_ok
+                    Familiarity.KNOWN_NOT_OK -> R.string.answers_known_not_ok
+                    Familiarity.UNKNOWN -> R.string.answers_unknown
+                },
+            )
+            val quiet = entry.quietUntilMillis?.takeIf { it > now }
+                ?.let { ", " + getString(R.string.answers_quiet_until, date.format(Date(it))) }.orEmpty()
+            card.addView(body(listOfNotNull(names[key], app).joinToString(" · ") + "\n" + status + quiet))
+            card.addView(quietButton(getString(R.string.answers_undo), strong = true) {
+                gate.undo(key)
+                render()
+            })
         }
         return card
     }

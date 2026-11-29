@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="familiar_ask">Kennst du die Person?</string>
+    <string name="familiar_known_ok">Ja, und die Nachrichten sind okay</string>
+    <string name="familiar_known_not_ok">Ja, aber die Nachrichten sind nicht okay</string>
+    <string name="familiar_unknown">Nein, kenne ich nicht</string>
+    <string name="familiar_period_ask">Wie lange soll ich bei diesem Chat nicht nachfragen?</string>
+    <string name="familiar_period_day">1 Tag</string>
+    <string name="familiar_period_week">1 Woche</string>
+    <string name="familiar_period_month">1 Monat</string>
+    <string name="familiar_saved_quiet">Okay. So lange bleibe ich bei diesem Chat still. Du kannst das in den Einstellungen ändern.</string>
+    <string name="familiar_saved_unknown">Danke, dass du es mir gesagt hast. Du kannst mich jederzeit öffnen.</string>
+    <string name="answers_title">Chats, von denen du mir erzählt hast</string>
+    <string name="answers_why">Du hast gesagt, dass du diese Personen kennst. Tippe auf eine, um deine Antwort zurückzunehmen.</string>
+    <string name="answers_empty">Du hast mir noch von keinem Chat erzählt.</string>
+    <string name="answers_known_ok">Bekannt, Nachrichten okay</string>
+    <string name="answers_known_not_ok">Bekannt, Nachrichten nicht okay</string>
+    <string name="answers_unknown">Nicht bekannt</string>
+    <string name="answers_quiet_until">still bis %1$s</string>
+    <string name="answers_undo">Diese Antwort zurücknehmen</string>
+</resources>

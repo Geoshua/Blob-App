@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The familiarity question and "chats you told me about" (SPEC-app.md 3.9). English and German so far;
+     the five draft languages fall back to English until these are translated. -->
+<resources>
+    <!-- Familiarity question (SPEC-app.md 3.9). The app never says a person "is safe": it is the child's answer. -->
+    <string name="familiar_ask">Do you know this person?</string>
+    <string name="familiar_known_ok">Yes, and the messages are okay</string>
+    <string name="familiar_known_not_ok">Yes, but the messages are not okay</string>
+    <string name="familiar_unknown">No, I don\'t know them</string>
+    <string name="familiar_period_ask">How long should I not ask about this chat?</string>
+    <string name="familiar_period_day">1 day</string>
+    <string name="familiar_period_week">1 week</string>
+    <string name="familiar_period_month">1 month</string>
+    <string name="familiar_saved_quiet">Okay. I\'ll stay quiet about this chat for that long. You can change this in the settings.</string>
+    <string name="familiar_saved_unknown">Thanks for telling me. You can open me any time.</string>
+    <string name="answers_title">Chats you told me about</string>
+    <string name="answers_why">You said you know these people. Tap one to take your answer back.</string>
+    <string name="answers_empty">You have not told me about any chat yet.</string>
+    <string name="answers_known_ok">Known, messages okay</string>
+    <string name="answers_known_not_ok">Known, messages not okay</string>
+    <string name="answers_unknown">Not known</string>
+    <string name="answers_quiet_until">quiet until %1$s</string>
+    <string name="answers_undo">Take this answer back</string>
+</resources>

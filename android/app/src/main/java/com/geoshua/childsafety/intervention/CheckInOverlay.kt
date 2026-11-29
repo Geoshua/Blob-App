@@ -67,6 +67,9 @@ class CheckInOverlay(private val service: AccessibilityService) {
         fun onAction(action: GuideAction)
         fun onStartGuide()
         fun onTrust()
+
+        /** An answer of a [showChoices] screen was tapped. */
+        fun onChoice(index: Int)
         fun onFinish()
         fun onSpeaker()
 
@@ -156,6 +159,27 @@ class CheckInOverlay(private val service: AccessibilityService) {
                 col.addView(header(null, voice = false, speaking = false))
                 col.addView(body(text))
                 col.addView(primaryButton(ctx.getString(R.string.checkin_close)) { callbacks?.onFinish() })
+            }
+        }
+        rebuild?.invoke()
+    }
+
+    /**
+     * A short question with tap answers that is not part of a question tree: "Do you know this
+     * person?" and "For how long?" (SPEC-app.md 3.9). Every answer looks the same.
+     */
+    fun showChoices(title: String, choices: List<String>) {
+        tucked = false
+        blob?.stopBreathing()
+        placeBlob(BlobMood.LISTENING)
+        rebuild = {
+            showCard(focusable = true) { col ->
+                col.addView(header(null, voice = false, speaking = false, menu = false))
+                col.addView(title(title))
+                choices.forEachIndexed { i, choice ->
+                    col.addView(secondaryButton(choice) { callbacks?.onChoice(i) })
+                }
+                col.addView(backButton())
             }
         }
         rebuild?.invoke()

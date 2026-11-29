@@ -10,10 +10,9 @@
     <string name="checkin_more">Next</string>
     <string name="checkin_back">Back</string>
     <string name="checkin_step_of">Step %1$d of %2$d</string>
-    <string name="checkin_trust">This is someone I trust</string>
+    <string name="checkin_trust">I know this person</string>
     <string name="checkin_close">Close</string>
     <string name="checkin_show_help">Show me what to do</string>
-    <string name="checkin_trust_saved">Okay. I won\'t ask about this chat for a week.</string>
     <string name="checkin_voice_play">Read this to me</string>
     <string name="checkin_voice_stop">Stop reading</string>
 </resources>

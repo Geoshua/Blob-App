@@ -87,8 +87,9 @@ Research supports the child-first stance: in 75 parental-control apps, 89% of fe
 3. **Stage 1, always-on encoder:** multilingual model of roughly 100 to 300 MB over a sliding window, tuned for high recall. Reference: Sony's open grooming scorer (precision 0.93 in its top 10%, on Sony's own data).
 4. **Stage 2, on-demand LLM:** Gemma-class 1B to E2B via LiteRT-LM, fed only the flagged window, returning structured labels. It selects a questionnaire branch; it does not write text for the child.
 5. **Stage 3, per-contact risk state:** accumulates over turns with time decay; unknown contact raises weight. Kept in memory or as a content-free score.
-6. **Images:** on-device nudity classifier, combined with text context. No age estimation (26.6% accuracy for ages 13 to 17 in one study).
-7. **Intervention:** overlay check-in, scripted tree, explanation, helpline handoff, optional content-free parent alert.
+6. **Familiarity layer:** the child says if they know a contact and are fine with the messages, and picks a quiet period (1 day to 1 month). It silences soft flags only; sextortion, blackmail and strong grooming patterns always get through. Content-free (contact key, answer, end date). See `SPEC-app.md` 3.9.
+7. **Images:** on-device nudity classifier, combined with text context. No age estimation (26.6% accuracy for ages 13 to 17 in one study).
+8. **Intervention:** overlay check-in, scripted tree, explanation, helpline handoff, optional content-free parent alert.
 
 ## 7. Phases
 
@@ -114,6 +115,7 @@ Research supports the child-first stance: in 75 parental-control apps, 89% of fe
 - Scripted questionnaire and explanation texts with a helpline and a child-trauma psychologist.
 - Tests with teenagers on tone, trust and whether they would keep it installed.
 - Parent-alert rules per age band, signed off by counsel.
+- Wording and limits of the familiarity question and quiet period, reviewed by the helpline: may a child silence a contact at all, and is 30 days the right maximum.
 
 ### Phase 4: closed pilot (6 to 8 weeks)
 - DPIA complete. 20 to 50 families recruited with a partner organisation.
@@ -129,7 +131,8 @@ Research supports the child-first stance: in 75 parental-control apps, 89% of fe
 |---|---|
 | §184b/c exposure through photo handling | Legal opinion first; memory-only analysis; drop the feature if needed |
 | Google rejects Accessibility use or the listing | Ask early; design to work on notification access alone |
-| False alarms destroy the child's trust | High threshold, per-contact accumulation, cap on check-ins, pilot metrics |
+| False alarms destroy the child's trust | High threshold, per-contact accumulation, cap on check-ins, familiarity layer with quiet period, pilot metrics |
+| Child silences the one contact who is the danger (known groomer, classmate blackmailer) | Hard threats never silenced, strong grooming ends the quiet period, periods expire, child can undo |
 | Missed case creates liability | No "protects" claims; position as a prompt to seek help |
 | App reused for coercive control | Always visible, no content to parents, no remote access |
 | OS and messengers close the capture route | Accept; keep the helpline and education value independent of capture |
